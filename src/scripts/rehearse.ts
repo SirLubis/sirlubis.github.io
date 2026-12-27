@@ -8,7 +8,7 @@ const PARTS = [
   '.sidebar > *',
   FIRST,
   `${FIRST} .title-bar > *`,
-  `${FIRST} .commands`,
+  `${FIRST} .player-tabs`,
   `${FIRST} .window-body`,
 ];
 /** Jeda antarbagian, dalam milidetik. */

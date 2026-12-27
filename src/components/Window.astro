@@ -12,46 +12,58 @@ interface Props {
   /** Semua bagian yang ada isinya, untuk panel kiri dan panah. */
   icons: IconId[];
   kinds: Kind[];
-  /** Aplikasi yang memakai seluruh jendelanya, tanpa daftar bagian di kiri. */
-  solo?: boolean;
+  /**
+   * Susunannya, seperti program yang berbeda di komputer lama:
+   * `folder` penjelajah berkas, `panel` ala Panel Kontrol, `player` ala pemutar media, `page` tanpa daftar di kiri,
+   * dan `app` untuk aplikasi dan game, yang bukan bagian portofolio.
+   */
+  frame?: 'folder' | 'panel' | 'player' | 'page' | 'app';
 }
 
-const { id, lang, icons, kinds, solo = false } = Astro.props;
+const { id, lang, icons, kinds, frame = 'page' } = Astro.props;
 const ui = UI[lang];
+const isApp = frame === 'app';
+const isPlayer = frame === 'player';
 /** Jendela yang isinya sudah penuh gambar. */
 const PICTURED: WindowId[] = ['unggulan', 'tentang', 'proyek', 'galeri', 'kontak', ...EXTRAS];
-// Tempat Sampah, aplikasi, dan pilihan latar bukan bagian portofolio, jadi panahnya mati.
+// Tempat Sampah bukan bagian portofolio, jadi panahnya mati.
 const sections: WindowId[] = icons.includes(id as IconId) ? icons : [id];
+const arrows = [
+  { action: 'previous', label: ui['window.previous'], path: 'M19 12H7M12 6l-6 6 6 6', off: id === sections[0], sound: 'back' },
+  { action: 'next', label: ui['window.next'], path: 'M5 12h12M12 6l6 6-6 6', off: id === sections.at(-1), sound: undefined },
+];
 ---
 
 {/* Slot `commands` mengisi bilah perintah, slot `details` mengisi panel bawah. */}
-<section class="window" data-window={id} role="dialog" aria-labelledby={`judul-${id}`} hidden>
+<section class="window" data-window={id} data-frame={frame} role="dialog" aria-labelledby={`judul-${id}`} hidden>
   <header class="title-bar" data-title-bar>
-    <div class="window-nav">
-      <button
-        type="button"
-        data-window-action="previous"
-        data-sound="back"
-        aria-label={ui['window.previous']}
-        disabled={id === sections[0]}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H7M12 6l-6 6 6 6"></path></svg>
-      </button>
-      <button
-        type="button"
-        data-window-action="next"
-        aria-label={ui['window.next']}
-        disabled={id === sections.at(-1)}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h12M12 6l6 6-6 6"></path></svg>
-      </button>
-    </div>
-    <div class="address">
-      <Icon name={id} size={20} />
-      <span class="crumb" aria-hidden="true">{ui['site.title']}</span>
-      <h2 id={`judul-${id}`}>{ui[`section.${id}`]}</h2>
-    </div>
-    {icons.includes('proyek') && <SearchBox lang={lang} />}
+    {
+      !isApp && !isPlayer && (
+        <div class="window-nav">
+          {arrows.map(({ action, label, path, off, sound }) => (
+            <button type="button" data-window-action={action} data-sound={sound} aria-label={label} disabled={off}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
+            </button>
+          ))}
+        </div>
+      )
+    }
+    {
+      isApp || isPlayer ? (
+        <div class="caption">
+          <Icon name={id} size={20} />
+          <h2 id={`judul-${id}`}>{ui[`section.${id}`]}</h2>
+        </div>
+      ) : (
+        <div class="address">
+          <Icon name={id} size={20} />
+          <span class="crumb" aria-hidden="true">{ui['site.title']}</span>
+          <h2 id={`judul-${id}`}>{ui[`section.${id}`]}</h2>
+          {frame === 'folder' && <span class="crumb-file" data-folder-name hidden />}
+        </div>
+      )
+    }
+    {!isApp && !isPlayer && icons.includes('proyek') && <SearchBox lang={lang} />}
     <div class="window-buttons">
       <button type="button" data-window-action="minimize" aria-label={ui['window.minimize']}>
         <span aria-hidden="true">&#8211;</span>
@@ -70,15 +82,42 @@ const sections: WindowId[] = icons.includes(id as IconId) ? icons : [id];
       </button>
     </div>
   </header>
-  <div class:list={['window-body', { 'is-solo': solo }]}>
+  <div class:list={['window-body', { 'is-solo': isApp }]}>
     {
-      Astro.slots.has('commands') && (
-        <div class="commands">
-          <slot name="commands" />
+      isPlayer && (
+        <div class="player-tabs">
+          <div class="window-nav">
+            {arrows.map(({ action, label, path, off, sound }) => (
+              <button type="button" data-window-action={action} data-sound={sound} aria-label={label} disabled={off}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
+              </button>
+            ))}
+          </div>
+          <NavPane current={id} icons={icons} lang={lang} plain />
+          {icons.includes('proyek') && <SearchBox lang={lang} />}
         </div>
       )
     }
-    {!solo && <NavPane current={id} icons={icons} kinds={kinds} lang={lang} />}
+    {
+      frame === 'panel' ? (
+        <div class="side-panel">
+          {Astro.slots.has('commands') && (
+            <div class="commands">
+              <h3>{ui['window.tasks']}</h3>
+              <slot name="commands" />
+            </div>
+          )}
+          <NavPane current={id} icons={icons} lang={lang} title={Astro.slots.has('commands') ? ui['window.also'] : undefined} plain />
+        </div>
+      ) : (
+        Astro.slots.has('commands') && (
+          <div class="commands">
+            <slot name="commands" />
+          </div>
+        )
+      )
+    }
+    {frame === 'folder' && <NavPane current={id} icons={icons} kinds={kinds} lang={lang} />}
     {/* Gambar samar di pojok, seperti folder komputer lama. */}
     {!PICTURED.includes(id) && <span class="watermark"><Icon name={id} size={176} /></span>}
     {/* tabindex: supaya isi yang panjang bisa digulir dengan keyboard. */}

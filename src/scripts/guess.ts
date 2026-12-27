@@ -1,6 +1,5 @@
 import { clue, distanceKm, draw, fromSpot, FULL, GOOD, MAP, medal, MEDALS, points, quick, QUICK, reveal, ROUNDS, secondsLeft, streak, toSpot, WORLD, type Medal, type Rule, type Spot } from '../lib/guess';
 import { PEAKS, type PeakId } from '../lib/relief';
-import { setupBack } from './back';
 import { reliefWorks, setupRelief } from './relief';
 import type { Sound } from './sound';
 import { readItem, saveItem } from './storage';
@@ -126,7 +125,6 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
     record = Number(readItem(store, bestKey(current))) || 0;
     if (fresh) fresh.disabled = false;
     if (back) back.hidden = false;
-    canGoBack(true);
     find('credit').textContent = current === 'satelit' ? 'NASA, EOX (CC BY 4.0)' : 'NASA Blue Marble';
     [round, score, good, hints, done] = [0, 0, 0, HINTS, []];
     cross = { x: 0.5, y: 0.5 };
@@ -147,10 +145,8 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
     openMenu();
     menu.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
   }
-  const canGoBack = setupBack(frame, back?.textContent?.trim() ?? '', goBack);
 
   function openMenu(): void {
-    canGoBack(false);
     if (back) back.hidden = true;
     stopClock();
     relief.close();

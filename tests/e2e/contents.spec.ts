@@ -11,7 +11,7 @@ const EMAIL = 'rafielubis@gmail.com';
 
 const win = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true });
 const content = (page: Page, name: string) => win(page, name).locator('.window-content');
-const works = (page: Page) => content(page, 'Proyek').locator('article h3').filter({ visible: true });
+const works = (page: Page) => content(page, 'Proyek').locator('[data-file] strong').filter({ visible: true });
 
 async function openWindow(page: Page, name: string) {
   await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
@@ -48,6 +48,8 @@ test.describe('isi jendela', () => {
   test.describe('Proyek', () => {
     test('kepala tiap karya berisi gambar, keterangan singkat, dan tautannya', async ({ page }) => {
       await openWindow(page, 'Proyek');
+      const folder = win(page, 'Proyek').locator('[data-files]');
+      await folder.getByRole('link', { name: 'Kost For You' }).click();
       const work = page.locator('#proyek-kost-for-you');
       await expect(work.getByRole('img', { name: /^Halaman peta Kost For You/ })).toBeVisible();
       await expect(work.getByText('WebGIS pencari kos', { exact: true })).toBeVisible();
@@ -61,13 +63,16 @@ test.describe('isi jendela', () => {
       );
       await expect(work.locator('dt')).toHaveText(['Tujuan', 'Peran', 'Hasil', 'Kendala yang diselesaikan', 'Alat']);
       // Karya kelompok tetap ditandai.
-      await expect(page.locator('#proyek-contoh-proyek').getByText('Karya kelompok')).toBeVisible();
       await expect(work.getByText('Karya kelompok')).toHaveCount(0);
+      await page.keyboard.press('Backspace');
+      await folder.locator('[data-project="contoh-proyek"]').click();
+      await expect(page.locator('#proyek-contoh-proyek').getByText('Karya kelompok')).toBeVisible();
     });
 
     test('gambarnya di sebelah judul, dan di atas judul di HP', async ({ page }) => {
       await page.setViewportSize(LAPTOPS[0]!);
       await openWindow(page, 'Proyek');
+      await win(page, 'Proyek').locator('[data-files]').getByRole('link', { name: 'Kost For You' }).click();
       const work = page.locator('#proyek-kost-for-you');
       const boxes = async () => ({ image: await boxOf(work.locator('.work-stage img[alt^="Halaman"]')), title: await boxOf(work.locator('h3')) });
 

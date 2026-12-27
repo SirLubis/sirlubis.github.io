@@ -13,7 +13,7 @@ const { site, lang } = Astro.props;
 const ui = UI[lang];
 ---
 
-{/* Diisi dan ditampilkan oleh scripts/project-filter.ts. */}
+{/* Diisi dan ditampilkan oleh scripts/folder.ts. */}
 <div class="filter-status" data-search-status>
   <p role="status" data-search-count data-template={ui['search.count']}></p>
   <button type="button" data-search-clear>{ui['search.clear']}</button>

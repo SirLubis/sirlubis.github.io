@@ -3718,7 +3718,6 @@ body[data-busy] * {
 }
 
 /* Bertumpuk di tempat yang sama, supaya panelnya tidak naik turun saat karyanya berganti. */
-[data-cover-links]:not([data-current]),
 .cover-details > :not([data-current]) {
   visibility: hidden;
 }
@@ -8607,11 +8606,6 @@ body:not([data-stage]) {
     padding-block: 0.3125rem;
   }
 
-  .commands [data-cover-links] {
-    flex-wrap: wrap;
-    gap: 0;
-  }
-
   .commands :is(a, button) {
     padding: 0.25rem 0.625rem;
   }
@@ -8651,7 +8645,7 @@ body:not([data-stage]) {
     overflow: hidden auto;
   }
 
-  [data-window='unggulan'] .commands {
+  .player-tabs {
     position: sticky;
     top: 0;
     z-index: 2;
@@ -8689,30 +8683,6 @@ body:not([data-stage]) {
   .cover-details .figures li:nth-child(odd) {
     border-left: 0;
     box-shadow: none;
-  }
-
-  /* Nama karyanya dua baris, supaya semuanya terlihat tanpa digeser. Kilapnya tipis di atas tulisannya. */
-  [data-window='proyek'] .commands {
-    background: linear-gradient(#4996c6, #1d689f 0.5rem, #17598f 48%, #0a4a86 50%, #155f99);
-  }
-
-  [data-window='proyek'] .commands > div {
-    display: grid;
-    grid-template-columns: repeat(3, auto);
-    align-items: center;
-    line-height: 1.25;
-    text-align: center;
-  }
-
-  /* Pemandangannya di baris pertama, tindakannya di baris kedua. */
-  [data-window='akuarium'] .commands > div {
-    flex-wrap: wrap;
-    row-gap: 0;
-  }
-
-  /* Empat karya: dua di atas, dua di bawah, supaya tidak ada yang tertinggal sendirian. */
-  [data-window='proyek'] .commands > div:has(> :nth-child(4):last-child) {
-    grid-template-columns: 1fr 1fr;
   }
 
   /* Tujuan dan alat sudah jelas dari isinya. Namanya tinggal untuk pembaca layar. */
@@ -9026,16 +8996,21 @@ body:not([data-stage]) {
   }
 }
 
-/* Laptop yang sangat pendek atau HP miring: rincian disembunyikan supaya karyanya tetap terlihat. */
+/* Laptop yang sangat pendek atau HP miring: rinciannya tinggal tombolnya, supaya karyanya tetap terlihat. */
 @media (min-width: 560px) and (max-height: 30rem) {
-  .cover-details {
+  .cover-details > div {
+    justify-content: center;
+    padding: 0.125rem 0.5rem;
+  }
+
+  .cover-details > div > :not(.cover-links) {
     display: none;
   }
 
   .covers {
     --titles: 2.5rem;
     --widest: 54cqw;
-    --mirror: 2.5rem;
+    --mirror: 1.5rem;
   }
 
   .cover-titles {

@@ -15,8 +15,8 @@ const pane = (page: Page, name: string) => win(page, name).getByRole('navigation
 const icon = (page: Page, name: string) =>
   page.locator('.icons').getByRole('button', { name, exact: true });
 const search = (page: Page, name: string) => win(page, name).getByRole('searchbox', { name: 'Cari karya' });
-/** Judul karya yang tampil di jendela Proyek. */
-const shown = (page: Page) => proyek(page).locator('article h3').filter({ visible: true });
+/** Nama berkas karya yang tampil di jendela Proyek. */
+const shown = (page: Page) => proyek(page).locator('[data-file] strong').filter({ visible: true });
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
@@ -66,12 +66,14 @@ test.describe('panel kiri', () => {
 
   test('hanya menampilkan jenis yang ada karyanya', async ({ page }) => {
     await goToDesktop(page);
-    await expect(pane(page, 'Karya Unggulan').locator('[data-kind]')).toHaveText(['Website', 'Peta dan data']);
+    await icon(page, 'Proyek').click();
+    await expect(pane(page, 'Proyek').locator('[data-kind]')).toHaveText(['Website', 'Peta dan data']);
   });
 
-  test('jenis karya membuka Proyek yang tersaring, dan bisa dilepas lagi', async ({ page }) => {
+  test('jenis karya di jendela lain membuka Proyek yang tersaring, dan bisa dilepas lagi', async ({ page }) => {
     await goToDesktop(page);
-    await pane(page, 'Karya Unggulan').getByRole('button', { name: 'Peta dan data' }).click();
+    await icon(page, 'Tempat Sampah').dispatchEvent('click');
+    await pane(page, 'Tempat Sampah').getByRole('button', { name: 'Peta dan data' }).click();
     await expect(shown(page)).toHaveText(['Kost For You: Undip Edition', 'Peta Batimetri', 'Jangkauan Mal Slawi', 'Peta Rawan Banjir']);
     const kind = pane(page, 'Proyek').getByRole('button', { name: 'Peta dan data' });
     await expect(kind).toHaveAttribute('aria-pressed', 'true');
@@ -148,7 +150,7 @@ test.describe('Karya Unggulan', () => {
       await page.addInitScript((count) => {
         document.addEventListener('readystatechange', () => {
           if (document.readyState !== 'interactive') return;
-          for (const part of ['[data-cover]', '[role="tab"]', '[data-cover-links]', '[role="tabpanel"]']) {
+          for (const part of ['[data-cover]', '[role="tab"]', '[role="tabpanel"]']) {
             for (const extra of [...document.querySelectorAll(part)].slice(count)) extra.remove();
           }
         });
@@ -171,18 +173,18 @@ test.describe('Karya Unggulan', () => {
 });
 
 for (const size of [{ width: 768, height: 1024 }, { width: 1366, height: 650 }, PHONE]) {
-  test(`semua nama karya di menu Proyek terlihat di ${size.width}x${size.height}, dalam semua bahasa`, async ({ page }) => {
+  test(`semua nama karya di folder Proyek terlihat utuh di ${size.width}x${size.height}, dalam semua bahasa`, async ({ page }) => {
     await page.setViewportSize(size);
     for (const lang of LOCALES) {
       await goToDesktop(page, lang);
       await page.locator('[data-window="unggulan"] [data-window-action="close"]').click();
       await page.locator('.icons [data-open="proyek"]').click();
-      const bar = page.locator('[data-window="proyek"] .commands');
-      await expect(bar).toBeVisible();
-      const hidden = await bar.locator('a').evaluateAll((links) =>
-        links
-          .filter((link) => link.getBoundingClientRect().right > link.closest('.commands')!.getBoundingClientRect().right + 1)
-          .map((link) => link.textContent),
+      const files = page.locator('[data-window="proyek"] [data-files]');
+      await expect(files).toBeVisible();
+      const hidden = await files.locator('strong').evaluateAll((names) =>
+        names
+          .filter((name) => name.scrollWidth > name.clientWidth + 1 || name.getBoundingClientRect().right > name.closest('a')!.getBoundingClientRect().right + 1)
+          .map((name) => name.textContent),
       );
       expect(hidden, lang).toEqual([]);
     }
@@ -339,10 +341,12 @@ test('tidak ada tulisan yang terpotong, dalam semua bahasa', async ({ page }) =>
         const frame = window.getBoundingClientRect();
         const found: string[] = [];
         const parts = window.querySelectorAll<HTMLElement>(
-          '.nav-pane button, .nav-pane h3, .commands a, [role="tab"], .address h2, .cover-details h3, .cover-details dd',
+          '.nav-pane button, .cover-links a, [role="tab"], .title-bar h2, .cover-details h3, .cover-details dd',
         );
         for (const part of parts) {
           if (!part.offsetParent) continue;
+          // Tab bagian yang tidak muat boleh digeser, asal bisa dicapai.
+          if (part.closest('.player-tabs')) part.scrollIntoView({ block: 'nearest', inline: 'nearest' });
           const box = part.getBoundingClientRect();
           const text = part.textContent!.trim().slice(0, 30);
           if (part.scrollWidth > part.clientWidth + 1) found.push(`terpotong: ${text}`);
@@ -353,7 +357,7 @@ test('tidak ada tulisan yang terpotong, dalam semua bahasa', async ({ page }) =>
         for (const other of document.querySelectorAll<HTMLElement>('.window')) {
           const { hidden } = other;
           other.hidden = false;
-          const title = other.querySelector('.address h2')!;
+          const title = other.querySelector('.title-bar h2')!;
           if (title.scrollWidth > title.clientWidth + 1) found.push(`judul terpotong: ${title.textContent}`);
           other.hidden = hidden;
         }
@@ -412,19 +416,15 @@ test.describe('HP', () => {
           const bad: string[] = [];
           const cover = box('[data-cover][data-current]');
           if (cover.width < least) bad.push(`gambar hanya selebar ${Math.round(cover.width)}`);
-          if (cover.top < box('[data-window="unggulan"] .commands').bottom) bad.push('gambar tertutup perintah');
+          if (cover.top < box('[data-window="unggulan"] .player-tabs').bottom) bad.push('gambar tertutup bilah tab');
           if (cover.bottom > box('.cover-titles').top + 1) bad.push('gambar tertutup judul');
-          for (const link of window.querySelectorAll('[data-cover-links][data-current] a')) {
-            const { bottom } = link.getBoundingClientRect();
-            if (bottom > box('[data-window="unggulan"] .commands').bottom) bad.push(`perintah terpotong: ${link.textContent!.trim()}`);
-          }
           for (const title of window.querySelectorAll('.cover-titles button')) {
             if (title.getBoundingClientRect().bottom > box('.taskbar').top + 1) bad.push(`judul terpotong: ${title.textContent!.trim()}`);
           }
           if (box('[data-window="unggulan"] .search-box').right > innerWidth - 6) bad.push('kotak cari menempel ke tepi');
 
           // Rinciannya boleh di bawah, asal bisa digulir sampai habis.
-          const last = window.querySelector<HTMLElement>('.cover-details [data-current] dd:last-of-type')!;
+          const last = window.querySelector<HTMLElement>('.cover-details [data-current] .cover-links')!;
           if (last.offsetParent) {
             last.scrollIntoView({ block: 'end' });
             if (last.getBoundingClientRect().bottom > box('.taskbar').top + 1) bad.push('rincian tidak bisa dicapai');

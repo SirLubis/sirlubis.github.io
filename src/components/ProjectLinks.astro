@@ -13,6 +13,6 @@ const ui = UI[lang];
 const page = localePath(import.meta.env.BASE_URL, lang, `proyek/${project.slug}/`);
 ---
 
-{project.demoUrl && <a href={project.demoUrl}>{ui['project.demo']}</a>}
-{project.repoUrl && <a href={project.repoUrl}>{ui['project.repo']}</a>}
-<a href={page} data-project={project.slug}>{ui['project.detail']}</a>
+{project.demoUrl && <a class="blue-button" href={project.demoUrl}>{ui['project.demo']}</a>}
+{project.repoUrl && <a class="blue-button" href={project.repoUrl}>{ui['project.repo']}</a>}
+<a class="blue-button" href={page} data-project={project.slug}>{ui['project.detail']}</a>

@@ -58,7 +58,7 @@ for (const size of [LAPTOP, PHONE]) {
         await page.locator(`.icons [data-open="${id}"]`).dispatchEvent('click');
         const problems = await frame(page, id).evaluate((element) => {
           const bounds = element.getBoundingClientRect();
-          const parts = [...element.querySelectorAll<HTMLElement>('.commands button, .player-bar *, .beat-tools *, .player-now *, .earth-time *, .earth-zoom *, .guess-menu h3, .guess-menu strong, .guess-bar, .paint-tools *, .paint-now, .tank-hint, .tank-tools button, .tank-turn, .tank-shelf, .title-bar h2')];
+          const parts = [...element.querySelectorAll<HTMLElement>('.commands button, .player-bar *, .beat-tools *, .player-now *, .earth-time *, .earth-zoom *, .guess-menu h3, .guess-menu strong, .guess-bar, .paint-tools *, .paint-now, .tank-hint, .tank-views button, .tank-tools button, .tank-turn, .tank-shelf, .title-bar h2')];
           return parts.flatMap((part) => {
             const { left, right, top, bottom, width } = part.getBoundingClientRect();
             if (!width || part.closest('.visually-hidden, .paint-size span')) return [];
@@ -259,10 +259,10 @@ test.describe('Jelajah Bumi', () => {
     // Esc keluar dari terbang dulu, baru dari pemandangannya. Jendelanya tetap terbuka.
     await relief.locator('[data-relief-view]').press('Escape');
     await expect(relief).toHaveAttribute('data-mode', 'look');
-    const arrow = app.locator('[data-window-action="previous"]');
-    await arrow.click();
+    const back = app.locator('[data-earth-back]');
+    await back.click();
     await expect(relief).toBeHidden();
-    await expect(arrow).toBeDisabled();
+    await expect(back).toBeHidden();
     await expect(app.locator('[data-earth-globe]')).toBeVisible();
   });
 

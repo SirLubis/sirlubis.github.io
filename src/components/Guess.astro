@@ -8,6 +8,7 @@ import plane from '../images/game/pesawat.webp';
 import { SCENES, sceneAt, WONDERS } from '../lib/citra';
 import { CITIES, FAR_RULE, MEDALS, NATURE, NEAR_RULE, PLACES, ROUNDS, type Place } from '../lib/guess';
 import { t, type Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
 import Relief from './Relief.astro';
 
 interface Props {
@@ -90,7 +91,12 @@ const medal = Object.fromEntries(MEDALS.map(([id]) => [id, medals[`../images/gam
       </div>
     </div>
     <div class="guess-menu" data-guess-menu>
-      <h3>{ui['guess.pick']}</h3>
+      {/* Seperti layar pembuka permainan: lambangnya, namanya, lalu pilihannya. */}
+      <div class="guess-logo">
+        <Icon name="tebak" size={96} />
+        <p>{ui['section.tebak']}</p>
+        <h3>{ui['guess.pick']}</h3>
+      </div>
       <ul>
         {
           modes.map(({ id, picture }) => (

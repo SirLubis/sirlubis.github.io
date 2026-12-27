@@ -149,7 +149,7 @@ test.describe('tanpa gerakan', () => {
       const frame = page.locator(`[data-window="${id}"]`);
       await expect(frame.locator('.nav-pane')).toBeHidden();
       const cut = await frame.evaluate((element) =>
-        [...element.querySelectorAll<HTMLElement>('.address h2, .window-content')].filter((part) => part.scrollWidth > part.clientWidth + 1).map((part) => part.className || part.tagName),
+        [...element.querySelectorAll<HTMLElement>('.title-bar h2, .window-content')].filter((part) => part.scrollWidth > part.clientWidth + 1).map((part) => part.className || part.tagName),
       );
       expect(cut, id).toEqual([]);
     }

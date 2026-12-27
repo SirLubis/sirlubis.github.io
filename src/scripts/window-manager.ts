@@ -2,7 +2,7 @@ import { EXTRAS, type WindowId } from '../lib/content';
 import { createShake } from '../lib/shake';
 import * as windows from '../lib/windows';
 import type { FlipCard } from './flip-3d';
-import type { ProjectFilter } from './project-filter';
+import type { ProjectFolder } from './folder';
 
 /** Jarak jendela baru dari tepi ruangnya. */
 const GAP = 12;
@@ -27,7 +27,7 @@ const byId = (root: ParentNode, key: 'window' | 'task' | 'open', within = '') =>
 export function createWindowManager(
   root: HTMLElement,
   openDelay: () => number,
-  projects?: ProjectFilter,
+  projects?: ProjectFolder,
   /** Tepi kanan ikon desktop, dalam piksel. */
   iconsRight = () => 0,
 ) {
@@ -246,13 +246,15 @@ export function createWindowManager(
     if (id && action === 'close') close(id);
     if (id && action === 'minimize') minimize(id);
     if (id && action === 'maximize') update(windows.toggleMaximize(ws, id));
-    if (id && action === 'previous') step(id, -1);
+    // Di dalam folder Proyek, panahnya kembali ke daftar karyanya dulu.
+    if (id === 'proyek' && action === 'previous' && projects?.opened) projects.open(null);
+    else if (id && action === 'previous') step(id, -1);
     if (id && action === 'next') step(id, 1);
 
     const section = target.closest<HTMLElement>('[data-switch]')?.dataset.switch;
     if (id && section) swap(id, section as WindowId);
 
-    // Di jendela Proyek sendiri, jenis karya ditangani project-filter.ts.
+    // Di jendela Proyek sendiri, jenis karya ditangani folder.ts.
     const kind = target.closest<HTMLElement>('[data-kind]')?.dataset.kind;
     if (id && id !== 'proyek' && kind) {
       projects?.set({ query: '', kind });
@@ -268,9 +270,8 @@ export function createWindowManager(
     const project = target.closest<HTMLElement>('[data-project]');
     if (project && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       event.preventDefault();
-      const work = document.getElementById(`proyek-${project.dataset.project}`);
-      if (work?.hidden) projects?.set(ALL);
-      open('proyek', work);
+      projects?.open(project.dataset.project!);
+      open('proyek');
     }
   });
 
@@ -409,6 +410,7 @@ export function createWindowManager(
     start(hash: string): void {
       const target = hash ? document.getElementById(hash.slice(1)) : null;
       const id = target ? windowOf(target) : undefined;
+      if (id === 'proyek' && target?.dataset.work) projects?.open(target.dataset.work);
       if (id) show(id, target);
       else if (elements.has('unggulan')) show('unggulan');
     },

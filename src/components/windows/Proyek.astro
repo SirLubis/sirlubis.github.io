@@ -26,8 +26,7 @@ const base = import.meta.env.BASE_URL;
       class="work"
       id={`proyek-${project.slug}`}
       data-work={project.slug}
-      data-work-kind={project.kind}
-      data-kind-name={project.kind && ui[`kind.${project.kind}`]}
+      hidden
     >
       <header class="work-stage">
         <ProjectPicture project={project} lang={lang} />

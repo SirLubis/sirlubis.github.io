@@ -75,13 +75,14 @@ async function expectWorkAtTop(page: Page, slug: string) {
 test.describe('tanpa gerakan', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
-  test('nama karya di jendela Proyek membuka karyanya, dan bisa dibuka di tab baru', async ({ page }) => {
+  test('berkas di jendela Proyek membuka karyanya, dan bisa dibuka di tab baru', async ({ page }) => {
     await goToDesktop(page);
     await icons(page).getByRole('button', { name: 'Proyek' }).click();
-    const work = (name: string) => win(page, 'Proyek').locator('.commands').getByRole('link', { name, exact: true });
+    const work = (name: string) => win(page, 'Proyek').locator('[data-files]').getByRole('link', { name });
     await expect(work('LAero PDF')).toHaveAttribute('href', '/portofolio/id/proyek/laero-pdf/');
     await work('LAero PDF').click();
     await expectWorkAtTop(page, 'laero-pdf');
+    await win(page, 'Proyek').getByRole('button', { name: 'Kembali' }).last().click();
     await work('Kost For You: Undip Edition').click();
     await expectWorkAtTop(page, 'kost-for-you');
   });

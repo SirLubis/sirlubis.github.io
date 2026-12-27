@@ -8,22 +8,26 @@ interface Props {
   /** Jendela tempat panel ini berada. */
   current: WindowId;
   icons: IconId[];
-  kinds: Kind[];
+  /** Jenis karya, hanya di penjelajah berkas. */
+  kinds?: Kind[];
   lang: Locale;
+  title?: string;
+  /** Tulisannya saja, tanpa ikon. */
+  plain?: boolean;
 }
 
-const { current, icons, kinds, lang } = Astro.props;
+const { current, icons, kinds = [], lang, title, plain = false } = Astro.props;
 const ui = UI[lang];
 ---
 
 <nav class="nav-pane" aria-label={ui['window.sections']}>
-  <h3>{ui['window.sections']}</h3>
+  <h3>{title ?? ui['window.sections']}</h3>
   <ul>
     {
       icons.map((icon) => (
         <li>
           <button type="button" data-switch={icon} aria-current={icon === current ? 'page' : undefined}>
-            <Icon name={icon} size={24} />
+            {!plain && <Icon name={icon} size={24} />}
             {ui[`section.${icon}`]}
           </button>
         </li>

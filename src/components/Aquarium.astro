@@ -6,8 +6,10 @@ import karang from '../images/foto/karang.webp';
 import langit from '../images/foto/langit-laut.webp';
 import laut from '../images/foto/laut.webp';
 import taman from '../images/foto/taman-karang.webp';
-import { CREATURES, KINDS } from '../lib/aquarium';
+import { Image } from 'astro:assets';
+import { CREATURES, KINDS, SCENES } from '../lib/aquarium';
 import type { Locale } from '../lib/i18n';
+import Glyph from './Glyph.astro';
 
 interface Props {
   lang: Locale;
@@ -32,6 +34,7 @@ const tools = [
   { id: 'knock', name: ui['tank.knock'] },
   { id: 'air', name: ui['tank.air'] },
 ] as const;
+const pictures = [taman, karang, karam];
 const spriteOf = (kind: number) => (kind < KINDS ? { class: 'tank-fish', style: `--column: ${kind % 4}; --row: ${Math.floor(kind / 4)}` } : { class: 'tank-big', style: `--column: ${(kind - KINDS) % 3}; --row: ${Math.floor((kind - KINDS) / 3)}` });
 const tell = all.map(({ name, latin, size, fact, kind }) => ({ name, latin, size, fact, sprite: spriteOf(kind) }));
 ---
@@ -48,6 +51,22 @@ const tell = all.map(({ name, latin, size, fact, kind }) => ({ name, latin, size
       <i></i>
       <p role="status"><strong></strong> <em lang="la"></em> <span></span> <span></span></p>
       <button type="button" aria-label={ui['window.close']} data-tank-card-close><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button>
+    </div>
+    {/* Pemandangannya dipilih dari fotonya, dan cahayanya di sebelahnya. */}
+    <div class="tank-views">
+      <div role="group" aria-label={ui['tank.scene']}>
+        {
+          SCENES.map(({ id }, i) => (
+            <button type="button" data-tank-scene aria-pressed={i === 0 ? 'true' : 'false'}>
+              <Image src={pictures[i]!} width={160} height={100} fit="cover" alt="" loading="lazy" />
+              <span>{ui[`scene.${id}`]}</span>
+            </button>
+          ))
+        }
+      </div>
+      <button type="button" data-tank-night aria-pressed="false" aria-label={ui['tank.night']} title={ui['tank.night']}><Glyph name="malam" /></button>
+      <button type="button" data-tank-full aria-label={ui['tank.full']} title={ui['tank.full']} hidden><Glyph name="layar" /></button>
+      <button type="button" data-tank-reset aria-label={ui['tank.reset']} title={ui['tank.reset']} hidden><Glyph name="semula" /></button>
     </div>
     <time class="tank-clock" data-tank-clock></time>
   </div>

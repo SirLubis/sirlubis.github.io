@@ -2,7 +2,6 @@ import { SCENES, sceneAt, type SceneId } from '../lib/citra';
 import { flight, INDONESIA, locate, opposite, project, rotate, scaleBar, shortest, sunOver, turn, type Point, type View } from '../lib/globe';
 import { pointUrl, readWeather } from '../lib/weather';
 import { dateOf, type Quake } from '../lib/quakes';
-import { setupBack } from './back';
 import { setupQuakes } from './quakes';
 import { reliefWorks, setupRelief } from './relief';
 import { createShaderSoon, type Shader } from './shader';
@@ -607,16 +606,17 @@ export function setupEarth(frame: HTMLElement, still: () => boolean, hang: (url:
     glide = { x: 0, y: 0 };
   }
 
-  // Panah kembali: dari terbang ke pemandangannya, lalu ke bola bumi.
+  // Tombol kembali: dari terbang ke pemandangannya, lalu ke bola bumi.
+  const back = frame.querySelector<HTMLButtonElement>('[data-earth-back]')!;
   const screen = app.querySelector<HTMLElement>('[data-relief]')!;
   const leave = screen.querySelector<HTMLElement>('[data-relief-leave]')!;
-  const canGoBack = setupBack(frame, leave.textContent!.trim(), () => {
+  back.addEventListener('click', () => {
     if (relief.opened) return leave.click();
     stopQuakes();
     canvas.focus({ preventScroll: true });
     wake();
   });
-  const changed = new MutationObserver(() => canGoBack(!screen.hidden || app.hasAttribute('data-quakes')));
+  const changed = new MutationObserver(() => (back.hidden = screen.hidden && !app.hasAttribute('data-quakes')));
   changed.observe(screen, { attributeFilter: ['hidden'] });
   changed.observe(app, { attributeFilter: ['data-quakes'] });
 
@@ -878,7 +878,7 @@ export function setupEarth(frame: HTMLElement, still: () => boolean, hang: (url:
     canvas.hidden = false;
     find('still').hidden = true;
     commands('fly').toggleAttribute('data-missing', !reliefWorks());
-    for (const tools of [...app.querySelectorAll<HTMLElement>('[data-earth-tools]'), ...frame.querySelectorAll<HTMLElement>('.commands button')]) tools.hidden = tools.hasAttribute('data-missing');
+    for (const tools of [...app.querySelectorAll<HTMLElement>('[data-earth-tools]'), ...frame.querySelectorAll<HTMLElement>('.commands button:not(.go-back)')]) tools.hidden = tools.hasAttribute('data-missing');
     showTime();
     travel({ ...INDONESIA, zoom: 1 });
     // Sampai di Indonesia lalu berputar lagi pelan-pelan, sampai disentuh.

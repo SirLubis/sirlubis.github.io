@@ -1,0 +1,54 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { hasText, pictureFor } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+import ContentImage from './ContentImage.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const columns = [
+  { id: 'name', name: ui['folder.name'] },
+  { id: 'kind', name: ui['folder.kind'] },
+  { id: 'tools', name: ui['project.tools'] },
+] as const;
+---
+
+{/* Isi folder Proyek: gambar mini atau baris rincian. Dipilih, diurutkan, dan dibuka oleh scripts/folder.ts. */}
+<div class="files" data-files>
+  <div class="files-head" role="group" aria-label={ui['folder.sort']}>
+    {
+      columns.map(({ id, name }) => (
+        <button type="button" data-sort={id} aria-pressed="false">
+          {name}
+        </button>
+      ))
+    }
+  </div>
+  <ul>
+    {
+      site.projects.map((project) => {
+        const image = pictureFor(project);
+        return (
+          <li data-file={project.slug} data-work-kind={project.kind}>
+            <a href={localePath(import.meta.env.BASE_URL, lang, `proyek/${project.slug}/`)} data-project={project.slug}>
+              <span class="file-face">
+                {image ? <ContentImage src={image.src} alt="" /> : <Icon name="proyek" size={64} />}
+              </span>
+              <strong data-column="name">{t(project.title, lang)}</strong>
+              <span class="file-kind" data-column="kind">{project.kind && ui[`kind.${project.kind}`]}</span>
+              <span class="file-tools" data-column="tools">{project.tools.join(', ')}</span>
+              {hasText(project.summary) && <span class="file-note">{t(project.summary, lang)}</span>}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>

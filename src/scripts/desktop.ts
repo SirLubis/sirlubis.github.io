@@ -19,7 +19,7 @@ import { TUNES } from '../lib/tunes';
 import { setupPhotos } from './photos';
 import { setupPopup } from './popup';
 import { setupPower } from './power';
-import { createProjectFilter } from './project-filter';
+import { createProjectFolder } from './folder';
 import { rehearse } from './rehearse';
 import { setupRoom } from './room';
 import { setupSlides } from './slides';
@@ -63,7 +63,7 @@ const icons = setupIcons(element('.desktop'), { store: openStorage('localStorage
 const windowManager = createWindowManager(
   element('.desktop'),
   () => pause(300),
-  projectWindow ? createProjectFilter(projectWindow) : undefined,
+  projectWindow ? createProjectFolder(projectWindow) : undefined,
   icons.right,
 );
 /** Setelah login tampil, sampai desktopnya dilukis di baliknya. Foto paginya sudah dikirim lebih dulu. */

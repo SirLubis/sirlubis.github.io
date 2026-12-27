@@ -307,7 +307,7 @@ test('folder di Tentang Saya membuka karya sejenis', async ({ page }) => {
   await page.locator('.icons').getByRole('button', { name: 'Tentang Saya' }).click();
   await win(page, 'Tentang Saya').locator('.folders [data-kind="peta"]').click();
   await expect(win(page, 'Proyek')).toBeVisible();
-  await expect(win(page, 'Proyek').locator('article h3').filter({ visible: true })).toHaveText([/^Kost For You/, 'Peta Batimetri', 'Jangkauan Mal Slawi', 'Peta Rawan Banjir']);
+  await expect(win(page, 'Proyek').locator('[data-file] strong').filter({ visible: true })).toHaveText([/^Kost For You/, 'Peta Batimetri', 'Jangkauan Mal Slawi', 'Peta Rawan Banjir']);
 });
 
 test.describe('layar Selamat datang', () => {
@@ -342,20 +342,18 @@ test.describe('layar Selamat datang', () => {
   }
 });
 
-test('"Kembali" dan panah jendela ke pilihan permainan, "Keluar" menutup jendelanya', async ({ page }) => {
+test('"Kembali" ke pilihan permainan, "Keluar" menutup jendelanya', async ({ page }) => {
   await goToDesktop(page);
   await openGame(page);
   await map(page).click();
   const back = page.locator('[data-guess-back]');
-  const arrow = game(page).locator('[data-window-action="previous"]');
-  await expect(arrow).toHaveAccessibleName('Kembali');
+  await expect(back).toHaveAccessibleName('Kembali');
   await back.click();
   await expect(page.locator('[data-guess-menu]')).toBeVisible();
   await expect(back).toBeHidden();
-  await expect(arrow).toBeDisabled();
   await expect(game(page).getByRole('button', { name: 'Permainan baru' })).toBeDisabled();
   await game(page).getByRole('button', { name: /Kota Indonesia/ }).click();
-  await arrow.click();
+  await back.click();
   await expect(page.locator('[data-guess-menu]')).toBeVisible();
   await game(page).getByRole('button', { name: 'Keluar' }).click();
   await expect(game(page)).toBeHidden();

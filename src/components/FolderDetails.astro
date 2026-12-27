@@ -1,0 +1,39 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { t, type Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+---
+
+{/* Panel rincian di bawah folder: karya yang sedang ditunjuk. Isinya sudah ada di karyanya, jadi tidak dibaca dua kali. */}
+<div class="file-details" aria-hidden="true">
+  {
+    site.projects.map((project, i) => (
+      <div data-file-details={project.slug} data-current={i === 0 ? '' : undefined}>
+        {project.icon ? <img src={project.icon.src} alt="" width="64" height="64" loading="lazy" /> : <Icon name="proyek" size={64} />}
+        <div>
+          <strong>{t(project.title, lang)}</strong>
+          {project.kind && <span>{ui[`kind.${project.kind}`]}</span>}
+        </div>
+        <dl>
+          <dt>{ui['project.goal']}</dt>
+          <dd>{t(project.goal, lang)}</dd>
+          {project.tools.length > 0 && (
+            <>
+              <dt>{ui['project.tools']}</dt>
+              <dd>{project.tools.join(', ')}</dd>
+            </>
+          )}
+        </dl>
+      </div>
+    ))
+  }
+</div>

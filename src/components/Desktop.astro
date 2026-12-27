@@ -3,7 +3,6 @@ import Aquarium from './Aquarium.astro';
 import Balloon from './Balloon.astro';
 import type { Site } from '../data';
 import { UI } from '../i18n';
-import { SCENES } from '../lib/aquarium';
 import { APPS, contactsOf, cvPath, EXTRAS, kindsOf } from '../lib/content';
 import { localePath, t, type Locale } from '../lib/i18n';
 import ClockPanel from './ClockPanel.astro';
@@ -11,6 +10,9 @@ import ContextMenu from './ContextMenu.astro';
 import CoverFlow from './CoverFlow.astro';
 import Earth from './Earth.astro';
 import FilterStatus from './FilterStatus.astro';
+import FolderDetails from './FolderDetails.astro';
+import FolderFiles from './FolderFiles.astro';
+import Glyph from './Glyph.astro';
 import Guess from './Guess.astro';
 import Icon from './Icon.astro';
 import Music from './Music.astro';
@@ -102,14 +104,7 @@ const frame = { lang, icons, kinds: kindsOf(projects) };
         const Content = WINDOWS[icon];
         if (icon === 'unggulan') {
           return (
-            <Window id={icon} {...frame}>
-              <Fragment slot="commands">
-                {featured.map((project, i) => (
-                  <div data-cover-links data-current={i === 0 ? '' : undefined}>
-                    <ProjectLinks project={project} lang={lang} />
-                  </div>
-                ))}
-              </Fragment>
+            <Window id={icon} {...frame} frame="player">
               <CoverFlow projects={featured} lang={lang} />
               <div slot="details" class="cover-details">
                 {featured.map((project, i) => (
@@ -120,6 +115,9 @@ const frame = { lang, icons, kinds: kindsOf(projects) };
                     data-current={i === 0 ? '' : undefined}
                   >
                     <ProjectSummary project={project} lang={lang} />
+                    <p class="cover-links">
+                      <ProjectLinks project={project} lang={lang} />
+                    </p>
                   </div>
                 ))}
               </div>
@@ -128,22 +126,35 @@ const frame = { lang, icons, kinds: kindsOf(projects) };
         }
         if (icon === 'proyek') {
           return (
-            <Window id={icon} {...frame}>
-              <div slot="commands">
-                {projects.map((project) => (
-                  <a href={localePath(base, lang, `proyek/${project.slug}/`)} data-project={project.slug}>
-                    {t(project.title, lang)}
-                  </a>
-                ))}
-              </div>
+            <Window id={icon} {...frame} frame="folder">
+              <Fragment slot="commands">
+                <div data-folder-bar role="group" aria-label={ui['folder.view']}>
+                  <button type="button" data-view-as="icons" aria-pressed="true">
+                    <Glyph name="besar" />{ui['folder.icons']}
+                  </button>
+                  <button type="button" data-view-as="list" aria-pressed="false">
+                    <Glyph name="daftar" />{ui['folder.list']}
+                  </button>
+                </div>
+                <div data-file-bar hidden>
+                  <button type="button" class="go-back" data-folder-back data-sound="back">
+                    <Glyph name="kembali" />{ui['relief.back']}
+                  </button>
+                  <button type="button" class="to-end" data-folder-next>
+                    {ui['folder.next']}<Glyph name="lanjut" />
+                  </button>
+                </div>
+              </Fragment>
               <FilterStatus site={site} lang={lang} />
+              <FolderFiles site={site} lang={lang} />
               <Content site={site} lang={lang} />
+              <FolderDetails slot="details" site={site} lang={lang} />
             </Window>
           );
         }
         if (icon === 'tentang') {
           return (
-            <Window id={icon} {...frame}>
+            <Window id={icon} {...frame} frame="panel">
               <div slot="commands">
                 {profile.cvFile && <a href={cvPath(profile, lang, base)}>{ui['cv.view']}</a>}
                 {contactsOf(profile).map(({ id, href }) => (
@@ -156,25 +167,26 @@ const frame = { lang, icons, kinds: kindsOf(projects) };
           );
         }
         return (
-          <Window id={icon} {...frame}>
+          <Window id={icon} {...frame} frame={icon === 'galeri' || icon === 'kontak' ? 'page' : 'panel'}>
             <Content site={site} lang={lang} />
           </Window>
         );
       })
     }
-    <Window id="bumi" solo {...frame}>
+    <Window id="bumi" {...frame} frame="app">
       <div slot="commands">
-        <button type="button" data-earth-fly hidden>{ui['earth.fly']}</button>
-        <button type="button" data-earth-shake aria-pressed="false" hidden>{ui['earth.shake']}</button>
-        <button type="button" data-earth-tour aria-pressed="false" hidden>{ui['earth.tour']}</button>
-        <button type="button" data-earth-measure aria-pressed="false" hidden>{ui['earth.measure']}</button>
-        <button type="button" data-earth-grid aria-pressed="false" hidden>{ui['earth.grid']}</button>
-        <button type="button" data-earth-clouds aria-pressed="true" hidden>{ui['earth.clouds']}</button>
-        <button type="button" data-earth-hang hidden>{ui['paint.use']}</button>
+        <button type="button" class="go-back" data-earth-back data-sound="back" hidden><Glyph name="kembali" />{ui['relief.back']}</button>
+        <button type="button" data-earth-fly hidden><Glyph name="terbang" />{ui['earth.fly']}</button>
+        <button type="button" data-earth-tour aria-pressed="false" hidden><Glyph name="tur" />{ui['earth.tour']}</button>
+        <button type="button" data-earth-measure aria-pressed="false" hidden><Glyph name="ukur" />{ui['earth.measure']}</button>
+        <button type="button" data-earth-shake aria-pressed="false" hidden><Glyph name="gempa" />{ui['earth.shake']}</button>
+        <button type="button" data-earth-clouds aria-pressed="true" hidden><Glyph name="awan" />{ui['earth.clouds']}</button>
+        <button type="button" data-earth-grid aria-pressed="false" hidden><Glyph name="garis" />{ui['earth.grid']}</button>
+        <button type="button" data-earth-hang hidden><Glyph name="latar" />{ui['paint.use']}</button>
       </div>
       <Earth site={site} lang={lang} />
     </Window>
-    <Window id="musik" solo {...frame}>
+    <Window id="musik" {...frame} frame="app">
       <div slot="commands">
         <span class="command-set" role="group" aria-label={ui['music.look']}>
           <button type="button" data-music-look aria-pressed="true">{ui['music.metro']}</button>
@@ -185,39 +197,31 @@ const frame = { lang, icons, kinds: kindsOf(projects) };
       </div>
       <Music lang={lang} />
     </Window>
-    <Window id="akuarium" solo {...frame}>
-      <div slot="commands">
-        <span class="command-set" role="group" aria-label={ui['tank.scene']}>
-          {SCENES.map(({ id }, i) => <button type="button" data-tank-scene aria-pressed={i === 0 ? 'true' : 'false'}>{ui[`scene.${id}`]}</button>)}
-        </span>
-        <button type="button" data-tank-night aria-pressed="false">{ui['tank.night']}</button>
-        <button type="button" data-tank-full hidden>{ui['tank.full']}</button>
-        <button type="button" data-tank-reset hidden>{ui['tank.reset']}</button>
-      </div>
+    <Window id="akuarium" {...frame} frame="app">
       <Aquarium lang={lang} />
     </Window>
-    <Window id="lukis" solo {...frame}>
+    <Window id="lukis" {...frame} frame="app">
       <div slot="commands">
-        <button type="button" data-paint-do="clear">{ui['paint.clear']}</button>
-        <button type="button" data-paint-do="undo" disabled>{ui['paint.undo']}</button>
-        <button type="button" data-paint-do="redo" disabled>{ui['paint.redo']}</button>
-        <button type="button" data-paint-do="save">{ui['paint.save']}</button>
-        <button type="button" data-paint-do="use">{ui['paint.use']}</button>
+        <button type="button" data-paint-do="clear"><Glyph name="baru" />{ui['paint.clear']}</button>
+        <button type="button" data-paint-do="undo" disabled><Glyph name="urung" />{ui['paint.undo']}</button>
+        <button type="button" data-paint-do="redo" disabled><Glyph name="ulang" />{ui['paint.redo']}</button>
+        <button type="button" data-paint-do="save"><Glyph name="simpan" />{ui['paint.save']}</button>
+        <button type="button" data-paint-do="use"><Glyph name="latar" />{ui['paint.use']}</button>
       </div>
       <Paint lang={lang} />
     </Window>
-    <Window id="tebak" solo {...frame}>
+    <Window id="tebak" {...frame} frame="app">
       <div slot="commands">
-        <button type="button" class="go-back" data-guess-back data-sound="back" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H7M12 6l-6 6 6 6" /></svg>{ui['relief.back']}</button>
-        <button type="button" data-guess-new>{ui['guess.new']}</button>
-        <button type="button" data-guess-leave>{ui['guess.leave']}</button>
+        <button type="button" class="go-back" data-guess-back data-sound="back" hidden><Glyph name="kembali" />{ui['relief.back']}</button>
+        <button type="button" data-guess-new><Glyph name="semula" />{ui['guess.new']}</button>
+        <button type="button" data-guess-leave><Glyph name="keluar" />{ui['guess.leave']}</button>
       </div>
       <Guess lang={lang} />
     </Window>
-    <Window id="latar" {...frame}>
+    <Window id="latar" {...frame} frame="app">
       <Wallpapers lang={lang} />
     </Window>
-    <Window id="sampah" {...frame}>
+    <Window id="sampah" {...frame} frame="folder">
       <div slot="commands">
         <button type="button" data-trash-empty>{ui['trash.action']}</button>
       </div>
