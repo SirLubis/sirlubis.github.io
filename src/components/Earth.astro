@@ -1,0 +1,179 @@
+---
+import { getImage, Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import clouds from '../images/foto/awan.webp';
+import map from '../images/foto/bumi-lebar.webp';
+import region from '../images/foto/bumi-nusantara.webp';
+import lights from '../images/foto/lampu-kota.webp';
+import still from '../images/foto/start.webp';
+import { SCENES, WONDERS } from '../lib/citra';
+import { located, pictureFor } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+import Relief from './Relief.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const places = [
+  ...located(site.profile.education).map(({ institution, location }) => ({ ...location, note: institution, slug: undefined, image: undefined })),
+  ...located(site.projects).map((project) => ({
+    ...project.location,
+    note: t(project.title, lang),
+    slug: project.slug,
+    image: pictureFor(project, 'gadget'),
+  })),
+];
+const shots = import.meta.glob<{ default: ImageMetadata }>('../images/citra/*.webp', { eager: true });
+const shot = (id: string, level: number) => shots[`../images/citra/${id}-${level}.webp`]!.default;
+const scenes = Object.fromEntries(Object.keys(SCENES).map((id) => [id, [1, 2, 3].map((level) => shot(id, level).src)]));
+const wonders = await Promise.all(
+  WONDERS.map(async (id) => ({ ...SCENES[id], id, name: ui[`wonder.${id}`], small: await getImage({ src: shot(id, 3), width: 176, height: 132, fit: 'cover', quality: 72 }) })),
+);
+const kinds = ['clear', 'hot', 'cloudy', 'overcast', 'fog', 'drizzle', 'rain', 'downpour', 'snow', 'storm'] as const;
+const words = {
+  units: { km: 'km', m: 'm', n: ui['earth.north'], s: ui['earth.south'], e: ui['earth.east'], w: ui['earth.west'] },
+  facts: Object.fromEntries(WONDERS.map((id) => [id, { name: ui[`wonder.${id}`], fact: ui[`wonder.${id}.fact`] }])),
+  weather: Object.fromEntries(kinds.map((kind) => [kind, ui[`weather.${kind}`]])),
+  height: ui['earth.height'],
+  clock: ui['earth.clock'],
+  measure: ui['earth.measureHint'],
+  sharp: ui['earth.sharp'],
+  hung: ui['earth.hung'],
+  quake: ui['earth.quake'],
+  depth: ui['earth.depth'],
+  shake: ui['earth.shakeHint'],
+  flat: ui['relief.fail'],
+};
+---
+
+{/* Jelajah Bumi. Digambar scripts/earth.ts dari foto satelit NASA. Tanpa WebGL tampil gambar diam dan daftar tempatnya. */}
+<div
+  class="earth"
+  data-earth
+  data-map={map.src}
+  data-region={region.src}
+  data-lights={lights.src}
+  data-clouds={clouds.src}
+  data-local={ui['earth.local']}
+  data-scenes={JSON.stringify(scenes)}
+  data-words={JSON.stringify(words)}
+>
+  <div class="earth-sky" data-earth-sky>
+    <img src={still.src} width={still.width} height={still.height} alt="" data-earth-still loading="lazy" />
+    <canvas tabindex="0" role="application" aria-label={ui['earth.globe']} data-earth-globe hidden></canvas>
+    <canvas class="earth-quakes" aria-hidden="true" data-earth-quakes hidden></canvas>
+    {
+      places.map(({ place, lat, lon }, i) => (
+        <button type="button" class="earth-pin" data-earth-pin={i} data-lat={lat} data-lon={lon} tabindex="-1" aria-hidden="true" hidden>
+          <span>{t(place, lang)}</span>
+        </button>
+      ))
+    }
+    {
+      wonders.map(({ name, lat, lon }, i) => (
+        <button type="button" class="earth-pin is-wonder" data-earth-pin={places.length + i} data-lat={lat} data-lon={lon} tabindex="-1" aria-hidden="true" hidden>
+          <span>{name}</span>
+        </button>
+      ))
+    }
+    <svg class="earth-ruler" aria-hidden="true" data-earth-ruler><path /></svg>
+    <span class="earth-mark" data-earth-mark hidden></span>
+    <span class="earth-line is-equator" data-earth-line="0" hidden>{ui['earth.equator']}</span>
+    <span class="earth-line" data-earth-line="23.44" hidden>{ui['earth.cancer']}</span>
+    <span class="earth-line" data-earth-line="-23.44" hidden>{ui['earth.capricorn']}</span>
+    <div class="earth-panel" role="status" data-earth-panel hidden>
+      <button type="button" class="earth-close" aria-label={ui['window.close']} data-earth-close><svg viewBox="0 0 12 12" aria-hidden="true"><path d="m2.500 2.500 7 7m0-7-7 7" /></svg></button>
+      <h3 data-earth-name></h3>
+      <p data-earth-fact></p>
+      <ul data-earth-facts></ul>
+      <div class="earth-steps">
+        <button type="button" class="blue-button is-main" data-earth-relief hidden>{ui['relief.see']}</button>
+        <button type="button" data-earth-near>{ui['earth.in']}</button>
+        <button type="button" data-earth-through>{ui['earth.through']}</button>
+      </div>
+      <p class="earth-source" data-earth-source hidden>{ui['weather.source']} <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+    </div>
+    <p class="earth-hint" role="status" data-earth-hint hidden></p>
+    <output class="earth-distance" data-earth-distance hidden></output>
+    <div class="earth-zoom" data-earth-tools hidden>
+      <button type="button" data-earth-zoom="2.2" aria-label={ui['earth.in']} title={ui['earth.in']}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>
+      </button>
+      <button type="button" data-earth-zoom="0.45" aria-label={ui['earth.out']} title={ui['earth.out']}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"></path></svg>
+      </button>
+      <button type="button" data-earth-zoom="0" aria-label={ui['earth.whole']} title={ui['earth.whole']}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11M2.500 8h11M8 2.500c-3.300 3.300-3.300 7.700 0 11c3.300-3.300 3.300-7.700 0-11"></path></svg>
+      </button>
+    </div>
+    <span class="earth-scale" aria-hidden="true" data-earth-tools data-earth-scale hidden></span>
+    <div class="earth-time" data-earth-tools hidden>
+      <label>
+        <span class="visually-hidden">{ui['earth.hours']}</span>
+        <input type="range" min="0" max="1439" step="5" data-earth-hours />
+      </label>
+      <output data-earth-clock></output>
+      <button type="button" data-earth-now>{ui['earth.now']}</button>
+    </div>
+    <p class="earth-news" role="status" data-earth-news hidden><b></b><span></span></p>
+    <div class="earth-years" data-earth-years hidden>
+      <p class="earth-legend"><span><i></i>{ui['earth.shallow']}</span><span><i></i>{ui['earth.middle']}</span><span><i></i>{ui['earth.deep']}</span><small>USGS, PB2002</small></p>
+      <button type="button" data-earth-play data-play={ui['earth.play']} data-pause={ui['earth.pause']} aria-label={ui['earth.play']}>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10l8-5Z" /><path d="M4.500 3h2.500v10H4.500Zm4.500 0h2.500v10H9Z" /></svg>
+      </button>
+      <label>
+        <span class="visually-hidden">{ui['earth.years']}</span>
+        <input type="range" step="30" data-earth-day />
+      </label>
+      <output data-earth-year></output>
+    </div>
+    <Relief lang={lang} />
+  </div>
+  <div class="earth-places">
+    <h3>{ui['earth.works']}</h3>
+    <ul>
+      {
+        places.map(({ place, note, slug, image }, i) => (
+          <li>
+            <button type="button" data-earth-place={i} aria-pressed="false">
+              <strong>{t(place, lang)}</strong>
+              <span>{note}</span>
+            </button>
+            <div class="earth-card" data-earth-card={i} hidden>
+              {image && <Image src={image.src} width={360} alt="" loading="lazy" />}
+              {slug ? (
+                <a class="blue-button" href={localePath(import.meta.env.BASE_URL, lang, `proyek/${slug}/`)} data-project={slug}>
+                  {ui['earth.work']}
+                </a>
+              ) : (
+                <button type="button" class="blue-button" data-open="tentang">{ui['section.tentang']}</button>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <h3>{ui['earth.wonders']}</h3>
+    <ul class="earth-wonders">
+      {
+        wonders.map(({ name, small }, i) => (
+          <li>
+            <button type="button" data-earth-place={places.length + i} aria-pressed="false">
+              <img src={small.src} width="88" height="66" alt="" loading="lazy" />
+              <span>{name}</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="earth-credit">
+      NASA Blue Marble, Black Marble, VIIRS. <a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2016</a>, EOX (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, {ui['earth.changed']}). Copernicus Sentinel 2016, 2023, 2024, 2026. Landsat, USGS. NASADEM, NASA. <a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">PB2002</a>, Peter Bird, Hugo Ahlenius, Nordpil (<a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener">ODC-By</a>).
+    </p>
+  </div>
+</div>

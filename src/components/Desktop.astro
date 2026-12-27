@@ -1,0 +1,242 @@
+---
+import Aquarium from './Aquarium.astro';
+import Balloon from './Balloon.astro';
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { SCENES } from '../lib/aquarium';
+import { APPS, contactsOf, cvPath, EXTRAS, kindsOf } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+import ClockPanel from './ClockPanel.astro';
+import ContextMenu from './ContextMenu.astro';
+import CoverFlow from './CoverFlow.astro';
+import Earth from './Earth.astro';
+import FilterStatus from './FilterStatus.astro';
+import Guess from './Guess.astro';
+import Icon from './Icon.astro';
+import Music from './Music.astro';
+import Paint from './Paint.astro';
+import ProjectLinks from './ProjectLinks.astro';
+import ProjectSummary from './ProjectSummary.astro';
+import Sidebar from './Sidebar.astro';
+import StartMenu from './StartMenu.astro';
+import Taskbar from './Taskbar.astro';
+import Trash from './Trash.astro';
+import VolumePanel from './VolumePanel.astro';
+import Wallpapers from './Wallpapers.astro';
+import Window from './Window.astro';
+import { WINDOWS } from './windows';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const { profile, projects, featured, icons } = site;
+const base = import.meta.env.BASE_URL;
+const frame = { lang, icons, kinds: kindsOf(projects) };
+---
+
+<section class="desktop" data-screen="desktop">
+  {/* Foto siang, senja, dan malam yang bertumpuk, tampil selagi jarum jamnya diputar. */}
+  <div class="skies" aria-hidden="true" data-skies hidden>
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+  <div class="bubbles" aria-hidden="true">
+    {Array.from({ length: 9 }, () => <span />)}
+  </div>
+
+  <div class="surface">
+    {/* Letaknya diatur scripts/icons.ts: bagian portofolio, lalu aplikasi, dan Tempat Sampah di pojok. */}
+    <ul class="icons">
+      {
+        icons.map((icon) => (
+          <li data-icon={icon} data-group="bagian">
+            <button type="button" data-open={icon} data-tip={ui[`tip.${icon}`]} aria-describedby={`tip-${icon}`}>
+              <Icon name={icon} size={64} />
+              <span class="label">{ui[`section.${icon}`]}</span>
+            </button>
+          </li>
+        ))
+      }
+      {/* Di HP ikonnya sudah penuh, jadi aplikasi lain ada di menu Start. */}
+      {
+        APPS.map((app) => (
+          <li data-icon={app} data-group="aplikasi" class:list={{ 'wide-only': app !== 'tebak' }}>
+            <button type="button" data-open={app} data-tip={ui[`tip.${app}`]} aria-describedby={`tip-${app}`}>
+              <Icon name={app} size={64} />
+              <span class="label">{ui[`section.${app}`]}</span>
+            </button>
+          </li>
+        ))
+      }
+      <li data-icon="sampah" class="wide-only">
+        <button type="button" data-open="sampah" data-tip={ui['tip.sampah']} aria-describedby="tip-sampah">
+          <Icon name="sampah" size={64} />
+          <span class="label">{ui['section.sampah']}</span>
+        </button>
+      </li>
+      <li data-icon="ringkas" data-group="aplikasi">
+        <a href={localePath(base, lang, 'ringkas/')} data-tip={ui['tip.ringkas']} aria-describedby="tip-ringkas">
+          <span class="shortcut"><Icon name="ringkas" size={64} /></span>
+          <span class="label">{ui['compact.title']}</span>
+        </a>
+      </li>
+    </ul>
+    <div hidden>
+      {([...icons, ...APPS, 'sampah', 'ringkas'] as const).map((id) => <span id={`tip-${id}`}>{ui[`tip.${id}`]}</span>)}
+    </div>
+    <p class="visually-hidden" role="status" data-icon-status data-moved={ui['icon.moved']} data-discarded={ui['icon.discarded']}></p>
+
+    <Sidebar site={site} lang={lang} />
+  </div>
+
+  <div class="windows">
+    {/* Letak jendelanya nanti, selagi diseret ke tepi layar. */}
+    <div class="snap" data-snap aria-hidden="true"></div>
+    {
+      icons.map((icon) => {
+        const Content = WINDOWS[icon];
+        if (icon === 'unggulan') {
+          return (
+            <Window id={icon} {...frame}>
+              <Fragment slot="commands">
+                {featured.map((project, i) => (
+                  <div data-cover-links data-current={i === 0 ? '' : undefined}>
+                    <ProjectLinks project={project} lang={lang} />
+                  </div>
+                ))}
+              </Fragment>
+              <CoverFlow projects={featured} lang={lang} />
+              <div slot="details" class="cover-details">
+                {featured.map((project, i) => (
+                  <div
+                    role="tabpanel"
+                    id={`rincian-${project.slug}`}
+                    aria-labelledby={`sampul-${project.slug}`}
+                    data-current={i === 0 ? '' : undefined}
+                  >
+                    <ProjectSummary project={project} lang={lang} />
+                  </div>
+                ))}
+              </div>
+            </Window>
+          );
+        }
+        if (icon === 'proyek') {
+          return (
+            <Window id={icon} {...frame}>
+              <div slot="commands">
+                {projects.map((project) => (
+                  <a href={localePath(base, lang, `proyek/${project.slug}/`)} data-project={project.slug}>
+                    {t(project.title, lang)}
+                  </a>
+                ))}
+              </div>
+              <FilterStatus site={site} lang={lang} />
+              <Content site={site} lang={lang} />
+            </Window>
+          );
+        }
+        if (icon === 'tentang') {
+          return (
+            <Window id={icon} {...frame}>
+              <div slot="commands">
+                {profile.cvFile && <a href={cvPath(profile, lang, base)}>{ui['cv.view']}</a>}
+                {contactsOf(profile).map(({ id, href }) => (
+                  <a href={href}>{{ email: ui['contact.email'], linkedin: 'LinkedIn', github: 'GitHub' }[id]}</a>
+                ))}
+                <a class="wide-only" href={localePath(base, lang, 'ringkas/')}>{ui['compact.title']}</a>
+              </div>
+              <Content site={site} lang={lang} />
+            </Window>
+          );
+        }
+        return (
+          <Window id={icon} {...frame}>
+            <Content site={site} lang={lang} />
+          </Window>
+        );
+      })
+    }
+    <Window id="bumi" solo {...frame}>
+      <div slot="commands">
+        <button type="button" data-earth-fly hidden>{ui['earth.fly']}</button>
+        <button type="button" data-earth-shake aria-pressed="false" hidden>{ui['earth.shake']}</button>
+        <button type="button" data-earth-tour aria-pressed="false" hidden>{ui['earth.tour']}</button>
+        <button type="button" data-earth-measure aria-pressed="false" hidden>{ui['earth.measure']}</button>
+        <button type="button" data-earth-grid aria-pressed="false" hidden>{ui['earth.grid']}</button>
+        <button type="button" data-earth-clouds aria-pressed="true" hidden>{ui['earth.clouds']}</button>
+        <button type="button" data-earth-hang hidden>{ui['paint.use']}</button>
+      </div>
+      <Earth site={site} lang={lang} />
+    </Window>
+    <Window id="musik" solo {...frame}>
+      <div slot="commands">
+        <span class="command-set" role="group" aria-label={ui['music.look']}>
+          <button type="button" data-music-look aria-pressed="true">{ui['music.metro']}</button>
+          <button type="button" data-music-look aria-pressed="false">{ui['music.aurora']}</button>
+          <button type="button" data-music-look aria-pressed="false">{ui['music.bars']}</button>
+        </span>
+        <button type="button" data-beat-open aria-pressed="false">{ui['beat.open']}</button>
+      </div>
+      <Music lang={lang} />
+    </Window>
+    <Window id="akuarium" solo {...frame}>
+      <div slot="commands">
+        <span class="command-set" role="group" aria-label={ui['tank.scene']}>
+          {SCENES.map(({ id }, i) => <button type="button" data-tank-scene aria-pressed={i === 0 ? 'true' : 'false'}>{ui[`scene.${id}`]}</button>)}
+        </span>
+        <button type="button" data-tank-night aria-pressed="false">{ui['tank.night']}</button>
+        <button type="button" data-tank-full hidden>{ui['tank.full']}</button>
+        <button type="button" data-tank-reset hidden>{ui['tank.reset']}</button>
+      </div>
+      <Aquarium lang={lang} />
+    </Window>
+    <Window id="lukis" solo {...frame}>
+      <div slot="commands">
+        <button type="button" data-paint-do="clear">{ui['paint.clear']}</button>
+        <button type="button" data-paint-do="undo" disabled>{ui['paint.undo']}</button>
+        <button type="button" data-paint-do="redo" disabled>{ui['paint.redo']}</button>
+        <button type="button" data-paint-do="save">{ui['paint.save']}</button>
+        <button type="button" data-paint-do="use">{ui['paint.use']}</button>
+      </div>
+      <Paint lang={lang} />
+    </Window>
+    <Window id="tebak" solo {...frame}>
+      <div slot="commands">
+        <button type="button" class="go-back" data-guess-back hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H7M12 6l-6 6 6 6" /></svg>{ui['relief.back']}</button>
+        <button type="button" data-guess-new>{ui['guess.new']}</button>
+        <button type="button" data-guess-leave>{ui['guess.leave']}</button>
+      </div>
+      <Guess lang={lang} />
+    </Window>
+    <Window id="latar" {...frame}>
+      <Wallpapers lang={lang} />
+    </Window>
+    <Window id="sampah" {...frame}>
+      <div slot="commands">
+        <button type="button" data-trash-empty>{ui['trash.action']}</button>
+      </div>
+      <Trash lang={lang} />
+    </Window>
+  </div>
+
+  {/* Panggung tumpukan jendela 3D (scripts/flip-3d.ts). */}
+  <div class="flip-stage" role="dialog" aria-label={ui['taskbar.flip']} tabindex="-1" data-flip hidden>
+    <p>
+      <strong data-flip-name aria-live="polite"></strong>
+      <span>{ui['taskbar.flipHint']}</span>
+    </p>
+  </div>
+
+  <StartMenu site={site} lang={lang} />
+  <ClockPanel lang={lang} />
+  <VolumePanel lang={lang} />
+  <Taskbar windows={[...icons, ...EXTRAS]} lang={lang} />
+  <ContextMenu lang={lang} />
+  <Balloon profile={profile} lang={lang} />
+</section>

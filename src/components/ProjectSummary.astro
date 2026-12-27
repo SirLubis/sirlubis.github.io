@@ -1,0 +1,34 @@
+---
+import type { Project } from '../data';
+import { UI } from '../i18n';
+import { t, type Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+import ProjectFigures from './ProjectFigures.astro';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+}
+
+const { project, lang } = Astro.props;
+const ui = UI[lang];
+---
+
+{project.icon ? <img src={project.icon.src} alt="" width="72" height="72" loading="lazy" /> : <Icon name="proyek" size={72} />}
+<div>
+  <h3>{t(project.title, lang)}</h3>
+  <dl>
+    <dt>{ui['project.goal']}</dt>
+    <dd>{t(project.goal, lang)}</dd>
+    {
+      project.tools.length > 0 && (
+        <>
+          <dt>{ui['project.tools']}</dt>
+          <dd>{project.tools.join(', ')}</dd>
+        </>
+      )
+    }
+  </dl>
+</div>
+{/* Hanya tampil di layar HP yang tegak: di sana ada ruang di bawah tujuannya. */}
+<ProjectFigures project={project} lang={lang} />

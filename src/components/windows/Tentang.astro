@@ -1,0 +1,94 @@
+---
+import type { Site } from '../../data';
+import { UI } from '../../i18n';
+import globe from '../../images/foto/start.webp';
+import { accountNote, hasText, toolsOf } from '../../lib/content';
+import { t, type Locale } from '../../lib/i18n';
+import Avatar from '../Avatar.astro';
+import Folders from '../Folders.astro';
+import Icon from '../Icon.astro';
+import Roles from '../Roles.astro';
+import Schools from '../Schools.astro';
+import Seeking from '../Seeking.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const { profile, projects } = site;
+const ui = UI[lang];
+const tools = toolsOf(projects);
+---
+
+<header class="hello">
+  <Avatar profile={profile} />
+  <div>
+    <h3>{profile.name}</h3>
+    <p>{accountNote(profile, lang)}</p>
+  </div>
+</header>
+<div class="hello-about">
+  {hasText(profile.about) && <p>{t(profile.about, lang)}</p>}
+  <Seeking profile={profile} lang={lang} />
+</div>
+{
+  projects.length > 0 && (
+    <section class="about-works">
+      <h4>{ui['about.works']}</h4>
+      <Folders site={site} lang={lang} />
+    </section>
+  )
+}
+{/* Seperti Panel Kontrol lama: gambar besar, judul hijau, lalu isinya. */}
+<dl class="facts">
+  {
+    profile.education.length > 0 && (
+      <div>
+        <dt><img src={globe.src} alt="" width="48" height="48" loading="lazy" />{ui['about.education']}</dt>
+        <Schools schools={profile.education} lang={lang} />
+      </div>
+    )
+  }
+  {
+    profile.experience.length > 0 && (
+      <div class="jobs">
+        <dt><Icon name="pengalaman" size={48} />{ui['section.pengalaman']}</dt>
+        {profile.experience.map(({ organization, about, roles }) => (
+          <dd class="job">
+            <p>
+              <b>{organization}</b>
+              {about && <span>{t(about, lang)}</span>}
+            </p>
+            <Roles roles={roles} lang={lang} />
+          </dd>
+        ))}
+      </div>
+    )
+  }
+  {
+    tools.length > 0 && (
+      <div>
+        <dt><Icon name="keahlian" size={48} />{ui['about.tools']}</dt>
+        <dd>{tools.join(', ')}</dd>
+      </div>
+    )
+  }
+  {
+    profile.apps.length > 0 && (
+      <div>
+        <dt><Icon name="galeri" size={48} />{ui['about.apps']}</dt>
+        <dd>{profile.apps.join(', ')}</dd>
+      </div>
+    )
+  }
+  {
+    hasText(profile.learning) && (
+      <div>
+        <dt><Icon name="cv" size={48} />{ui['gadget.learning']}</dt>
+        <dd>{t(profile.learning, lang)}</dd>
+      </div>
+    )
+  }
+</dl>

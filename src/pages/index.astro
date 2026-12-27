@@ -1,0 +1,46 @@
+---
+import { loadSite } from '../data';
+import { UI } from '../i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { htmlLang, localePath, LOCALES, t } from '../lib/i18n';
+
+const base = import.meta.env.BASE_URL;
+const { profile } = await loadSite();
+---
+
+<BaseLayout
+  lang="en"
+  title={`${profile.name} | ${UI.en['site.title']}`}
+  description={t(profile.headline, 'en')}
+>
+  <noscript>
+    <h1>{profile.name}</h1>
+    <ul>
+      {
+        LOCALES.map((locale) => (
+          <li lang={htmlLang(locale)}>
+            <a href={localePath(base, locale, 'ringkas/')}>
+              {UI[locale]['language.name']}: {UI[locale]['compact.link']}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </noscript>
+
+  <script>
+    import { localePath, pickLocale } from '../lib/i18n';
+
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem('locale');
+    } catch {
+      // Penyimpanan diblokir browser: pakai bahasa browser saja.
+    }
+
+    // replace, supaya tombol Kembali tidak memantul ke halaman ini.
+    location.replace(
+      localePath(import.meta.env.BASE_URL, pickLocale(navigator.languages, saved)),
+    );
+  </script>
+</BaseLayout>

@@ -1,0 +1,27 @@
+---
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  lang: Locale;
+  /** Pencarian di menu Start, bukan di jendela. */
+  start?: boolean;
+}
+
+const { lang, start = false } = Astro.props;
+const label = UI[lang][start ? 'start.search' : 'search.works'];
+---
+
+<form class="search-box" role="search" {...start ? { 'data-start-search': '', 'data-stay': '' } : { 'data-search': '' }}>
+  <input type="search" name="cari" placeholder={label} aria-label={label} autocomplete="off" />
+  <button type="submit" aria-label={label}>
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+      <path
+        d="M15.5 15.5 21 21M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14z"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.75"
+        stroke-linecap="round"></path>
+    </svg>
+  </button>
+</form>

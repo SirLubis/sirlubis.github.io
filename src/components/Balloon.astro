@@ -1,0 +1,33 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { hasText } from '../lib/content';
+import { t, type Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  profile: Site['profile'];
+  lang: Locale;
+}
+
+const { profile, lang } = Astro.props;
+const ui = UI[lang];
+---
+
+{/* Balon pemberitahuan di atas jam, seperti komputer lama. Dimunculkan scripts/balloon.ts. */}
+{
+  hasText(profile.seeking) && (
+    <aside class="balloon" aria-label={ui['about.seeking']} data-balloon hidden>
+      <button type="button" class="balloon-body" data-open="kontak">
+        <Icon name="pengalaman" size={40} />
+        <span>
+          <strong>{ui['about.seeking']}</strong>
+          <span class="balloon-text">{t(profile.seeking, lang)}</span>
+        </span>
+      </button>
+      <button type="button" class="balloon-close" aria-label={ui['window.close']} data-balloon-close>
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" /></svg>
+      </button>
+    </aside>
+  )
+}

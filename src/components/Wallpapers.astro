@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import { UI } from '../i18n';
+import air from '../images/foto/air.webp';
+import auroraTall from '../images/foto/aurora-hp.webp';
+import aurora from '../images/foto/aurora.webp';
+import malamTall from '../images/foto/malam-hp.webp';
+import malam from '../images/foto/malam.webp';
+import siangTall from '../images/foto/rumput-hp.webp';
+import siang from '../images/foto/rumput.webp';
+import senjaTall from '../images/foto/senja-hp.webp';
+import senja from '../images/foto/senja.webp';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+/** Foto untuk laptop, lalu untuk HP. Sama dengan yang di aero.css. */
+const choices = {
+  siang: [siang, siangTall],
+  senja: [senja, senjaTall],
+  malam: [malam, malamTall],
+  aurora: [aurora, auroraTall],
+  air: [air, air],
+} as const;
+type Choice = keyof typeof choices;
+---
+
+{/*
+  Diterapkan scripts/wallpaper.ts. Gambar besarnya baru diunduh setelah dipilih. Alamatnya harus tertulis di sini:
+  Astro membuang berkas asli yang di halaman hanya dipakai versi kecilnya, padahal aero.css memakainya.
+*/}
+<div class="wallpapers" role="group" aria-label={ui['section.latar']}>
+  <p>{ui['wallpaper.intro']}</p>
+  <ul>
+    {
+      (Object.keys(choices) as Choice[]).map((name) => (
+        <li>
+          <button
+            type="button"
+            data-wallpaper={name}
+            data-backdrops={choices[name].map(({ src }) => src).join(' ')}
+            aria-pressed={name === 'siang' ? 'true' : 'false'}
+          >
+            <Image src={choices[name][0]} width={400} height={250} quality={68} alt="" loading="lazy" />
+            <span>{ui[`wallpaper.${name}`]}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>

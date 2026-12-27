@@ -1,0 +1,32 @@
+---
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import ClockFace from './ClockFace.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const ui = UI[Astro.props.lang];
+---
+
+{/* Jam analog, mengikuti jam perangkat pengunjung. Jarumnya bisa diputar (scripts/time-travel.ts). */}
+<div class="clock" data-clock>
+  <p>
+    <time data-clock-time></time>
+    <span data-clock-date="medium"></span>
+  </p>
+  <div
+    class="clock-wheel"
+    role="slider"
+    tabindex="0"
+    aria-label={ui['clock.turn']}
+    aria-valuemin="0"
+    aria-valuemax="1439"
+    aria-valuenow="0"
+    data-tip={ui['clock.tip']}
+    data-time-wheel
+  >
+    <ClockFace id="clock" />
+  </div>
+</div>

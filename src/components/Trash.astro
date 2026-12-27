@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import { UI } from '../i18n';
+import hills from '../images/rancangan/bukit.webp';
+import flower from '../images/rancangan/bunga.webp';
+import render from '../images/rancangan/komputer-3d.webp';
+import river from '../images/rancangan/kota-air.webp';
+import blank from '../images/rancangan/layar-hitam.webp';
+import sign from '../images/rancangan/papan-nama.webp';
+import desktop from '../images/rancangan/sekarang-desktop.webp';
+import login from '../images/rancangan/sekarang-login.webp';
+import power from '../images/rancangan/sekarang-power.webp';
+import type { Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+
+/** Rancangan website ini yang dibuang, urut waktu. Potretnya dari versi lama di riwayat git, lihat docs/kredit-foto.md. */
+const designs = [
+  { name: 'trash.blank', before: blank, now: power },
+  { name: 'trash.hills', before: hills, now: desktop },
+  { name: 'trash.flower', before: flower, now: login },
+  { name: 'trash.river', before: river, now: desktop },
+  { name: 'trash.render', before: render, now: power },
+  { name: 'trash.sign', before: sign, now: power },
+] as const;
+---
+
+{/* Ikon desktop yang dibuang pengunjung, diisi scripts/trash.ts. */}
+<section class="trash-icons" data-trash-icons data-restore={ui['trash.restore']} data-back={ui['trash.back']} hidden>
+  <h3>{ui['trash.icons']}</h3>
+  <ul></ul>
+</section>
+<div class="trash" data-trash>
+  <p class="trash-intro">{ui['trash.intro']}</p>
+  {
+    designs.map(({ name, before, now }, i) => (
+      <figure data-design hidden={i > 0}>
+        <div class="versus">
+          <img src={now.src} width={now.width} height={now.height} alt="" loading="lazy" />
+          <img class="versus-old" src={before.src} width={before.width} height={before.height} alt="" loading="lazy" />
+          <span class="versus-tag">{ui['trash.before']}</span>
+          <span class="versus-tag">{ui['trash.now']}</span>
+          <input type="range" min="0" max="100" value="50" aria-label={`${ui['trash.compare']}: ${ui[name]}`} />
+        </div>
+        <figcaption>
+          <strong>{ui[name]}</strong>
+          {ui[`${name}.note`]}
+        </figcaption>
+      </figure>
+    ))
+  }
+  <ul class="film">
+    {
+      designs.map(({ name, before }, i) => (
+        <li>
+          <button type="button" data-pick aria-pressed={i === 0 ? 'true' : 'false'}>
+            <Image src={before} width={240} quality={62} alt="" />
+            <span>{ui[name]}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+<div role="status">
+  <div class="trash-done" data-trash-done hidden>
+    <Icon name="sampah-kosong" size={128} />
+    <p>{ui['trash.done']}</p>
+    <button type="button" data-trash-undo>{ui['trash.undo']}</button>
+  </div>
+</div>

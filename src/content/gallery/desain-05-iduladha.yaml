@@ -1,0 +1,28 @@
+category: desain
+title:
+  id: "Cakrawala Geo: hikmah Iduladha"
+  en: "Cakrawala Geo: lessons from Eid al-Adha"
+  ja: "Cakrawala Geo：犠牲祭の教え"
+  zh: "Cakrawala Geo：宰牲节的启示"
+  es: "Cakrawala Geo: lecciones del Eid al-Adha"
+  pt: "Cakrawala Geo: lições do Eid al-Adha"
+  hi: "Cakrawala Geo: ईद-उल-अज़हा की सीख"
+note:
+  id: "Sampul seri konten HMD Geografi UI, 2026"
+  en: "Cover of a content series for HMD Geografi UI, the geography student association, 2026"
+  ja: "地理学科学生会 HMD Geografi UI の連載コンテンツの表紙、2026 年"
+  zh: "地理系学生会 HMD Geografi UI 系列内容的封面，2026 年"
+  es: "Portada de una serie de contenidos para HMD Geografi UI, la asociación de estudiantes de Geografía, 2026"
+  pt: "Capa de uma série de conteúdo para a HMD Geografi UI, a associação de estudantes de Geografia, 2026"
+  hi: "भूगोल छात्र संघ HMD Geografi UI की सामग्री श्रृंखला का कवर, 2026"
+alt:
+  id: "Sampul hijau ke ungu tentang hikmah Iduladha, dengan foto dua orang berjongkok di samping seekor domba."
+  en: "Green-to-purple cover on the lessons of Eid al-Adha, with a photo of two people crouching beside a sheep."
+  ja: "緑から紫へ変わる、犠牲祭の教えについての表紙。羊のそばにしゃがむ 2 人の写真を使っている。"
+  zh: "绿紫渐变封面，主题是宰牲节的启示，配有两人蹲在一只羊旁边的照片。"
+  es: "Portada de verde a morado sobre las lecciones del Eid al-Adha, con la foto de dos personas agachadas junto a una oveja."
+  pt: "Capa de verde a roxo sobre as lições do Eid al-Adha, com a foto de duas pessoas agachadas ao lado de uma ovelha."
+  hi: "हरे से बैंगनी रंग का कवर, ईद-उल-अज़हा की सीख पर, भेड़ के पास बैठे दो लोगों की तस्वीर के साथ।"
+src: "../gambar/desain-iduladha.jpg"
+published: true
+group: false

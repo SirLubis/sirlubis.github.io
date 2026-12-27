@@ -1,0 +1,23 @@
+# Contoh untuk pengujian. Tidak pernah tampil di website asli (sample: true).
+title:
+  id: "[CONTOH] Judul proyek"
+  en: "[SAMPLE] Project title"
+goal:
+  id: "[CONTOH] Masalah yang ingin diselesaikan."
+role:
+  id: "[CONTOH] Bagian yang Anda kerjakan."
+result:
+  id: "[CONTOH] Hasil akhirnya."
+challenge:
+  id: "[CONTOH] Kendala dan cara menyelesaikannya."
+tools: ["[CONTOH] Alat"]
+images:
+  - src: "../gambar/contoh.png"
+    alt:
+      id: "[CONTOH] Keterangan gambar"
+demoUrl: "https://example.com/"
+featuredOrder: 9
+published: true
+group: true
+groupPermission: true
+sample: true

@@ -1,0 +1,35 @@
+---
+import type { Project } from '../data';
+import { UI, type UiKey } from '../i18n';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+  /** Baris yang sudah ditulis di tempat lain. */
+  without?: UiKey;
+}
+
+const { project, lang, without } = Astro.props;
+const ui = UI[lang];
+const rows: [UiKey, string][] = [
+  ['project.goal', t(project.goal, lang)],
+  ['project.role', t(project.role, lang)],
+  ['project.result', t(project.result, lang)],
+  ['project.challenge', t(project.challenge, lang)],
+  ['project.tools', project.tools.join(', ')],
+];
+---
+
+<dl>
+  {
+    rows
+      .filter(([key, value]) => value && key !== without)
+      .map(([key, value]) => (
+        <div>
+          <dt>{ui[key]}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))
+  }
+</dl>

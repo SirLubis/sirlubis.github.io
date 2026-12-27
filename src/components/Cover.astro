@@ -1,0 +1,14 @@
+---
+import { COVERS, paintOf } from '../lib/covers';
+
+interface Props {
+  file: string;
+}
+
+const cover = COVERS[Astro.props.file]!;
+---
+
+<svg class="cover" viewBox="0 0 48 48" aria-hidden="true">
+  <rect width="48" height="48" fill={cover.hues[0]}></rect>
+  {cover.shapes.map(([d, paint]) => <path d={d} fill={paintOf(cover, paint)}></path>)}
+</svg>

@@ -1,0 +1,10 @@
+# Contoh untuk pengujian. Tidak pernah tampil di website asli (sample: true).
+category: peta
+title:
+  id: "[CONTOH] Judul peta"
+alt:
+  id: "[CONTOH] Keterangan peta"
+src: "../gambar/contoh.png"
+published: true
+group: false
+sample: true

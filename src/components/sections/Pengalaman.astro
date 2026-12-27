@@ -1,0 +1,24 @@
+---
+import type { Site } from '../../data';
+import { t, type Locale } from '../../lib/i18n';
+import Roles from '../Roles.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+---
+
+{
+  site.profile.experience.map(({ organization, about, roles }) => (
+    <article class="job">
+      <header>
+        <h3>{organization}</h3>
+        {about && <p>{t(about, lang)}</p>}
+      </header>
+      <Roles roles={roles} lang={lang} />
+    </article>
+  ))
+}

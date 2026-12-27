@@ -1,0 +1,55 @@
+---
+import { Image } from 'astro:assets';
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { pictureFor } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const works = site.projects.flatMap((project) => {
+  const image = pictureFor(project, 'gadget');
+  return image ? [{ ...project, image }] : [];
+});
+---
+
+{
+  works.length > 0 && (
+    <section class="gadget gadget-works" data-slides aria-label={ui['section.proyek']}>
+      <ul>
+        {works.map(({ slug, title, summary, image }, i) => (
+          <li data-slide data-current={i === 0 ? '' : undefined} inert={i > 0}>
+            <a href={localePath(import.meta.env.BASE_URL, lang, `proyek/${slug}/`)} data-project={slug}>
+              <Image src={image.src} widths={[420, 840]} sizes="(max-width: 767px) 100vw, 17rem" width={840} alt="" />
+              <span class="slide-text">
+                <strong>{t(title, lang)}</strong>
+                {summary && <span>{t(summary, lang)}</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {works.length > 1 && (
+        <div class="slide-buttons">
+          <button
+            type="button"
+            data-slide-pause
+            data-label-pause={ui['gadget.pause']}
+            data-label-play={ui['gadget.play']}
+            aria-label={ui['gadget.pause']}
+          >
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z"></path><path d="M4.5 2.5 13 8l-8.5 5.500z"></path></svg>
+          </button>
+          <button type="button" data-slide-next aria-label={ui['gadget.next']}>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5 10 8l-7 5.500zM11 3h2.500v10H11z"></path></svg>
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}

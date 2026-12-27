@@ -1,0 +1,72 @@
+---
+import '../styles/aero.css';
+import '../styles/apps.css';
+import { htmlLang, LOCALES, switchLocale, type Locale } from '../lib/i18n';
+import type { Stage } from '../lib/stage';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  description: string;
+  /** Gambar pratinjau saat tautan dibagikan, jika bukan gambar bawaan website. */
+  image?: string;
+  /** Hanya halaman desktop: tahap layar sebelum JavaScript berjalan. */
+  stage?: Stage;
+}
+
+const base = import.meta.env.BASE_URL;
+const root = base.replace(/\/$/, '');
+const {
+  lang,
+  title,
+  description,
+  image = `${root}/images/pratinjau.png`,
+  stage,
+} = Astro.props;
+
+// Astro.url memakai SITE_URL saat build. Tanpa SITE_URL hasilnya alamat localhost.
+const absolute = (path: string) => new URL(path, Astro.url).href;
+---
+
+<!doctype html>
+<html lang={htmlLang(lang)}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={absolute(Astro.url.pathname)} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={absolute(image)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b57ad" />
+
+    {
+      LOCALES.map((locale) => (
+        <link
+          rel="alternate"
+          hreflang={htmlLang(locale)}
+          href={absolute(switchLocale(Astro.url.pathname, base, locale))}
+        />
+      ))
+    }
+
+    <link rel="icon" type="image/png" href={`${root}/favicon.png`} />
+    <link rel="icon" href={`${root}/favicon.ico`} />
+    {/* Pindah halaman: melebur, dan gambar karyanya ikut berpindah. Aturan ini harus sudah ada sebelum berkas CSS dimuat. */}
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
+    <slot name="head" />
+  </head>
+  <body data-stage={stage}>
+    <slot />
+  </body>
+</html>

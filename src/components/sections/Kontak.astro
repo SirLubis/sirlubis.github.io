@@ -1,0 +1,50 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { UI } from '../../i18n';
+import type { Site } from '../../data';
+import { contactsOf, cvPath } from '../../lib/content';
+import type { Locale } from '../../lib/i18n';
+import ContactButton from '../ContactButton.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const { profile } = site;
+const ui = UI[lang];
+const cv = cvPath(profile, lang, import.meta.env.BASE_URL);
+// Dibuat dari PDF-nya oleh scripts/pratinjau-cv.ps1.
+const sheets = import.meta.glob<ImageMetadata>('../../images/cv/*.png', { eager: true, import: 'default' });
+const sheet = cv && sheets[`../../images/cv/${cv.split('/').pop()!.replace(/\.pdf$/, '.png')}`];
+---
+
+<div class="contact-panel">
+  <ul class="contact-tasks">
+    {
+      contactsOf(profile).map((contact) => (
+        <li>
+          <ContactButton contact={contact} lang={lang} />
+        </li>
+      ))
+    }
+  </ul>
+  {
+    cv && (
+      <div class="cv-preview">
+        {sheet && (
+          <a href={cv} tabindex="-1" aria-hidden="true">
+            <Image src={sheet} alt="" widths={[240, 480]} sizes="13rem" data-cv />
+          </a>
+        )}
+        <div>
+          <h3>{ui['section.cv']}</h3>
+          <a class="gel" href={cv}>{ui['cv.view']}</a>
+          <a class="gel gel-clear" href={cv} download>{ui['cv.download']}</a>
+        </div>
+      </div>
+    )
+  }
+</div>

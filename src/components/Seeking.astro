@@ -1,0 +1,22 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { hasText } from '../lib/content';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  profile: Site['profile'];
+  lang: Locale;
+}
+
+const { profile, lang } = Astro.props;
+const colon = lang === 'ja' || lang === 'zh' ? '：' : ': ';
+---
+
+{
+  hasText(profile.seeking) && (
+    <p class="seeking">
+      <strong>{UI[lang]['about.seeking']}{colon}</strong>{t(profile.seeking, lang)}
+    </p>
+  )
+}

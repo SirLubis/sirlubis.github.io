@@ -1,0 +1,59 @@
+---
+import BackLink from '../../components/BackLink.astro';
+import Flip from '../../components/Flip.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Seeking from '../../components/Seeking.astro';
+import { SECTIONS } from '../../components/sections';
+import { loadSite } from '../../data';
+import { UI } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { accountNote, contactsOf, cvPath } from '../../lib/content';
+import { LOCALES, t, type Locale } from '../../lib/i18n';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Locale };
+const ui = UI[lang];
+const site = await loadSite();
+const headline = t(site.profile.headline, lang);
+const note = accountNote(site.profile, lang);
+const names = { email: ui['contact.email'], linkedin: 'LinkedIn', github: 'GitHub' };
+const cv = cvPath(site.profile, lang, import.meta.env.BASE_URL);
+// Karya unggulan tidak diulang, jadi bagian Proyek bisa saja kosong.
+const sections = site.sections.filter((icon) => icon !== 'proyek' || site.projects.length > site.featured.length);
+---
+
+<BaseLayout lang={lang} title={`${site.profile.name} | ${ui['compact.title']}`} description={headline}>
+  <div class="page">
+    <PageHero lang={lang} title={site.profile.name}>
+      <p class="hero-lead">{headline}</p>
+      {note !== headline && <p>{note}</p>}
+      <Seeking profile={site.profile} lang={lang} />
+      <p class="actions">
+        {contactsOf(site.profile).map(({ id, href }) => <a class="gel" href={href}>{names[id]}</a>)}
+        {cv && <a class="gel" href={cv}>{ui['cv.view']}</a>}
+      </p>
+      <Flip slot="beside" site={site} lang={lang} />
+    </PageHero>
+    <main>
+      {
+        sections.map((icon) => {
+          const Section = SECTIONS[icon];
+          return (
+            <section id={icon}>
+              <h2>
+                <Icon name={icon} size={48} />
+                {ui[`section.${icon}`]}
+              </h2>
+              <Section site={site} lang={lang} />
+              {icon === sections.at(-1) && <p class="page-end"><BackLink lang={lang} /></p>}
+            </section>
+          );
+        })
+      }
+    </main>
+  </div>
+</BaseLayout>

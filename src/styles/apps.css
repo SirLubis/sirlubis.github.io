@@ -1,0 +1,2873 @@
+/*
+ * Panel di bilah tugas, tumpukan jendela 3D, dan aplikasinya: Jelajah Bumi, Pemutar Musik, Akuarium, dan Lukis.
+ * Warna dan kacanya dari aero.css.
+ */
+
+/* Penggeser: alur cekung berisi cahaya biru setinggi `--level`, dengan kepala kaca. */
+:is(.flyout, .earth, .player, .paint) input[type='range'] {
+  --fill: linear-gradient(#bdf3ff, #39b9ef 45%, #0d83cf 50%, #37c5f2);
+  --track: #9db4c7;
+
+  appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:is(.flyout, .earth, .player, .paint) input[type='range']::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  border: 1px solid rgb(4 34 66 / 0.55);
+  border-radius: 0.25rem;
+  background: var(--fill) 0 / calc(0.5rem + (100% - 1rem) * var(--level, 0.5)) 100% no-repeat, var(--track);
+  box-shadow:
+    inset 0 1px 0.125rem rgb(4 34 66 / 0.4),
+    0 1px rgb(255 255 255 / 0.35);
+}
+
+:is(.flyout, .earth, .player, .paint) input[type='range']::-moz-range-track {
+  height: 0.375rem;
+  border: 1px solid rgb(4 34 66 / 0.55);
+  border-radius: 0.25rem;
+  background: var(--fill) 0 / calc(0.5rem + (100% - 1rem) * var(--level, 0.5)) 100% no-repeat, var(--track);
+}
+
+:is(.flyout, .earth, .player, .paint) input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: calc(-0.375rem);
+  border: 1px solid #2f5b7e;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 70% 45% at 50% 24%, #fff, rgb(255 255 255 / 0.2)), linear-gradient(#e3f3fc, #8fc3e4 52%, #d8f3ff);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.8),
+    0 1px 0.1875rem rgb(2 24 50 / 0.6);
+}
+
+:is(.flyout, .earth, .player, .paint) input[type='range']::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid #2f5b7e;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 70% 45% at 50% 24%, #fff, rgb(255 255 255 / 0.2)), linear-gradient(#e3f3fc, #8fc3e4 52%, #d8f3ff);
+}
+
+:is(.flyout, .earth, .player, .paint) input[type='range']:hover::-webkit-slider-thumb {
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 0 0.625rem #4fd0ff;
+}
+
+/* Panel yang dibuka dari bilah tugas: bingkai kaca, halaman putih di dalamnya. */
+.flyout {
+  right: 0.5rem;
+  bottom: calc(var(--taskbar) + 0.5rem);
+  z-index: 3;
+  max-width: calc(100% - 1rem);
+  max-height: calc(100% - var(--taskbar) - 1rem);
+  padding: 0.4375rem;
+}
+
+.flyout-page {
+  overflow: auto;
+  max-height: calc(100dvh - var(--taskbar) - 2rem);
+  border: 1px solid #0b355c;
+  border-radius: 0.25rem;
+  background: linear-gradient(#fff, #fff 70%, #e6f3fc);
+  color: var(--ink);
+}
+
+.clock-panel {
+  width: 28.5rem;
+}
+
+.clock-panel .flyout-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10.75rem;
+}
+
+.clock-panel p {
+  margin: 0;
+}
+
+.clock-today,
+.clock-far {
+  grid-column: 1 / -1;
+  padding: 0.5rem 0.75rem;
+  text-align: center;
+}
+
+.clock-far {
+  border-top: 1px solid #c9dfee;
+  background: linear-gradient(#f0f8fe, #dcedf9);
+  font-size: 0.9375rem;
+}
+
+.calendar {
+  padding: 0 0.5rem 0.75rem 0.875rem;
+}
+
+.calendar-head {
+  display: grid;
+  grid-template-columns: 2rem 1fr 2rem;
+  align-items: center;
+}
+
+.calendar-head button {
+  min-height: 2rem;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: #0b4f86;
+}
+
+.calendar-head button:hover {
+  border-color: #8cc4e8;
+  background: linear-gradient(#f3fbff, #cdeafb);
+}
+
+.calendar-head svg {
+  display: block;
+  width: 0.75rem;
+  margin: auto;
+  fill: currentcolor;
+}
+
+.calendar table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  table-layout: fixed;
+}
+
+.calendar :is(th, td) {
+  height: 1.75rem;
+  padding: 0;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.calendar th {
+  border-bottom: 1px solid #cfe0ec;
+  color: #46647c;
+  font-weight: 400;
+}
+
+.calendar td[data-other] {
+  color: #6a8093;
+}
+
+.calendar td[aria-current] {
+  border-radius: 0.1875rem;
+  background: linear-gradient(#9fdcff, #4cb0ee 48%, #1d87d3 52%, #55c2f3);
+  box-shadow:
+    inset 0 0 0 1px #1a6fae,
+    inset 0 0 0 2px rgb(255 255 255 / 0.55);
+  color: #00203c;
+  font-weight: 600;
+}
+
+.clock-big {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.625rem;
+  padding: 0 0.75rem 0.75rem 0;
+}
+
+.clock-big svg {
+  display: block;
+  width: 8.5rem;
+  filter: drop-shadow(0 0.1875rem 0.25rem rgb(6 40 78 / 0.35));
+}
+
+.clock-big time {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.volume-panel {
+  right: 4.5rem;
+}
+
+.volume-panel .flyout-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 0.375rem;
+  overflow: hidden;
+  width: 4.5rem;
+  padding: 0.625rem 0 0.5rem;
+}
+
+.volume-panel output {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Penggeser biasa yang diberdirikan. */
+.volume-slide {
+  position: relative;
+  width: 1.75rem;
+  height: 9rem;
+}
+
+.flyout .volume-slide input[type='range'] {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 9rem;
+  rotate: -90deg;
+  translate: -50% -50%;
+}
+
+.volume-panel .sound-button {
+  padding: 0.25rem 0.625rem;
+  color: #0b4f86;
+}
+
+/* Bilah tugas: pemutar kecil, dan jam yang bisa dibuka. */
+.taskbar .tray .tray-clock {
+  display: grid;
+  align-content: center;
+  gap: 0;
+  align-self: stretch;
+  padding: 0 0.625rem;
+  height: auto;
+  border-width: 0 1px;
+  border-radius: 0;
+}
+
+.mini-player {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  overflow: hidden;
+  height: 2.25rem;
+  border: 1px solid rgb(2 22 48 / 0.85);
+  border-radius: 0.25rem;
+  background: linear-gradient(#3a4c60, #0d1a29 48%, #02070f 52%, #0c2136);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+}
+
+.mini-player button,
+.mini-player button:hover {
+  height: auto;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.mini-player button:hover {
+  background: linear-gradient(rgb(255 255 255 / 0.25), rgb(127 227 255 / 0.25));
+}
+
+.mini-player .mini-title {
+  gap: 0.5rem;
+  width: 11.5rem;
+  font-size: 0.8125rem;
+}
+
+.mini-player canvas {
+  flex: none;
+  width: 1.6875rem;
+  height: 1rem;
+}
+
+.mini-player svg {
+  width: 0.875rem;
+  fill: #dff4ff;
+}
+
+:is([data-music='toggle'], [data-beat-play]):not([data-playing]) .when-playing,
+:is([data-music='toggle'], [data-beat-play])[data-playing] .when-paused {
+  display: none;
+}
+
+@media (max-width: 82rem) {
+  .mini-player .mini-title span {
+    display: none;
+  }
+
+  .mini-player .mini-title {
+    width: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .mini-player,
+  .taskbar .tray .tray-clock {
+    display: none;
+  }
+
+  /* Semua perintahnya terlihat tanpa digeser. */
+  [data-window='lukis'] .commands > div {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .volume-panel {
+    right: 0.5rem;
+  }
+}
+
+/* Klik kanan di bilah tugas: tanpa lajur gambar. */
+.context-menu.is-plain {
+  background: linear-gradient(#fff, #eef6fc);
+}
+
+.context-menu.is-plain > button {
+  grid-template-columns: 1fr;
+  padding-left: 0.75rem;
+}
+
+.context-menu.is-plain hr {
+  margin-left: 0.1875rem;
+}
+
+/* Lembar kaca di tempat jendela yang diseret akan menempel. */
+.snap {
+  position: absolute;
+  inset: 0.25rem;
+  z-index: 1000;
+  border: 1px solid rgb(255 255 255 / 0.85);
+  border-radius: 0.5rem;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.4), rgb(140 210 255 / 0.22) 42%, rgb(190 235 255 / 0.36));
+  box-shadow:
+    inset 0 0 1.5rem rgb(255 255 255 / 0.4),
+    0 0 1.5rem rgb(4 40 84 / 0.4);
+  transition:
+    inset 0.16s ease-out,
+    opacity 0.16s;
+}
+
+.snap[data-snap=''] {
+  inset: 22% 32%;
+  opacity: 0;
+}
+
+.snap[data-snap='left'] {
+  right: 50%;
+}
+
+.snap[data-snap='right'] {
+  left: 50%;
+}
+
+.is-arranging .window {
+  transition:
+    left 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Tumpukan jendela 3D. Letak kartunya dihitung scripts/flip-3d.ts. */
+.flip-stage {
+  position: absolute;
+  inset: 0 0 var(--taskbar);
+  z-index: 1;
+  outline: 0;
+  cursor: pointer;
+}
+
+.flip-stage p {
+  position: absolute;
+  bottom: clamp(1rem, 6%, 3.5rem);
+  left: clamp(1rem, 4%, 4rem);
+  max-width: min(24rem, 60%);
+  margin: 0;
+  color: #fff;
+  text-shadow:
+    0 1px 0.1875rem #001a38,
+    0 0 1rem #001a38;
+}
+
+.flip-stage strong {
+  display: block;
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  font-weight: 300;
+  line-height: 1.2;
+}
+
+.windows::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 60% 45%, rgb(2 30 70 / 0.35), rgb(1 14 40 / 0.86));
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.is-flipping:not(.is-landing) .windows::before {
+  opacity: 1;
+}
+
+.window.is-card {
+  display: flex !important;
+  inset: auto;
+  max-width: none;
+  border-radius: 0.5625rem;
+  background: linear-gradient(112deg, #d8f0ff 16%, #a9d8f6 16.2% 31%, #7fbfe9 31.2% 62%, #a9d8f6 62.2% 70%, #7fbfe9 70.2%);
+  backdrop-filter: none;
+  transition: none;
+  pointer-events: none;
+}
+
+/* Peluncur aplikasi di menu Start. */
+.start-menu .start-apps {
+  display: grid;
+  grid-auto-columns: minmax(min-content, 1fr);
+  grid-auto-flow: column;
+}
+
+.start-apps button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.125rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.3125rem 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  font-size: 0.75rem;
+  line-height: 1.25;
+}
+
+.start-apps button:is(:hover, :focus-visible) {
+  border-color: #8cc4e8;
+  background: linear-gradient(#f3fbff, #cdeafb);
+}
+
+.start-apps img {
+  display: block;
+}
+
+/* Aplikasi memakai seluruh jendelanya. */
+.window-body.is-solo {
+  grid-template:
+    'commands' auto
+    'content' minmax(0, 1fr)
+    'details' auto / minmax(0, 1fr);
+}
+
+.is-solo .window-content {
+  container-type: size;
+  overflow: hidden;
+  padding: 0;
+}
+
+.is-solo .window-content:focus-visible {
+  outline-offset: -3px;
+}
+
+.commands [aria-pressed='true'] {
+  border-color: rgb(255 255 255 / 0.6);
+  background: linear-gradient(rgb(0 34 74 / 0.5), rgb(0 60 110 / 0.35));
+  box-shadow: inset 0 1px 0.1875rem rgb(0 20 50 / 0.6);
+}
+
+/* Jelajah Bumi */
+.earth {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) 16.5rem;
+  height: 100%;
+  background: #030b1d;
+  color: #fff;
+}
+
+.earth-sky {
+  position: relative;
+  overflow: hidden;
+}
+
+.earth-sky canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.earth-sky canvas:active {
+  cursor: grabbing;
+}
+
+.earth-sky canvas:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: -4px;
+}
+
+.earth-sky > img {
+  position: absolute;
+  inset: 0;
+  width: min(70%, 22rem);
+  margin: auto;
+}
+
+/* Titiknya persis di tempatnya, namanya di sebelahnya. */
+.earth-pin,
+.earth-pin:hover {
+  position: absolute;
+  top: -0.8125rem;
+  left: -0.8125rem;
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+}
+
+.earth-pin::before {
+  content: '';
+  position: absolute;
+  inset: 0.4375rem;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 28%, #fff2c4, #ffb21e 42%, #d85c00);
+  box-shadow:
+    0 0 0 1px rgb(60 20 0 / 0.55),
+    0 0 0.625rem rgb(255 190 60 / 0.9);
+}
+
+.earth-pin[data-picked]::before {
+  inset: 0.25rem;
+}
+
+.earth-pin span {
+  position: absolute;
+  top: 50%;
+  left: 1.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-shadow:
+    0 0 0.125rem #001226,
+    0 0 0.25rem #001226,
+    0 0 0.5rem #001226;
+  translate: 0 -50%;
+  white-space: nowrap;
+}
+
+.earth-pin[data-left] span {
+  right: 1.5rem;
+  left: auto;
+}
+
+/* Keajaiban alam dan buatan: titik gel biru, supaya karya yang jingga tetap menonjol. */
+.earth-pin.is-wonder::before {
+  background: radial-gradient(circle at 40% 28%, #f2ffff, #35c6ff 42%, #0660c4);
+  box-shadow:
+    0 0 0 1px rgb(0 20 60 / 0.55),
+    0 0 0.5rem rgb(90 210 255 / 0.9);
+}
+
+.earth-ruler {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 0.1875rem rgb(0 20 50 / 0.9));
+  pointer-events: none;
+}
+
+.earth-ruler path {
+  fill: rgb(255 225 74 / 0);
+  stroke: #ffe14a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Selama garis lintangnya tampil, nama garisnya yang perlu terbaca. */
+.earth[data-grid] .earth-pin.is-wonder span {
+  visibility: hidden;
+}
+
+/* Saat mengukur, titik tempatnya tidak menghalangi klik. */
+.earth[data-measuring] .earth-pin {
+  pointer-events: none;
+}
+
+/* Penanda titik: tetesan gel merah yang ujungnya menunjuk tempatnya. */
+.earth-mark {
+  position: absolute;
+  top: -1.625rem;
+  left: -0.625rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1px solid #7a0d02;
+  border-radius: 50% 50% 0;
+  background: radial-gradient(circle at 62% 30%, #ffd9cf, #ff4a30 40%, #b81402);
+  box-shadow: 0.1875rem 0.1875rem 0.375rem rgb(0 0 0 / 0.5);
+  pointer-events: none;
+  rotate: 45deg;
+}
+
+.earth-line {
+  position: absolute;
+  top: -1.375rem;
+  left: 0;
+  color: #ffc98a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  pointer-events: none;
+  text-shadow:
+    0 0 0.125rem #001226,
+    0 0 0.375rem #001226;
+  white-space: nowrap;
+}
+
+.earth-line.is-equator {
+  color: #ffec8a;
+}
+
+.earth-panel {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  box-sizing: border-box;
+  width: min(20.5rem, 100% - 4.5rem);
+  max-height: calc(100% - 1rem);
+  z-index: 2;
+  overflow: auto;
+  padding: 0.625rem 0.875rem 0.75rem;
+  border: 1px solid rgb(190 232 255 / 0.7);
+  border-radius: 0.5rem;
+  background: linear-gradient(rgb(70 140 200 / 0.88), rgb(18 72 130 / 0.88) 2.5rem, rgb(6 38 82 / 0.9));
+  box-shadow:
+    inset 0 1px rgb(255 255 255 / 0.55),
+    0 0.375rem 1.25rem rgb(0 6 20 / 0.6);
+}
+
+.earth-panel h3 {
+  margin: 0;
+  color: #fff;
+  padding-right: 1.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-shadow: 0 1px 0.1875rem rgb(0 20 50 / 0.8);
+}
+
+.earth-panel p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.earth-panel ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  color: #d8f1ff;
+  font-size: 0.875rem;
+  list-style: none;
+}
+
+.earth-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.5rem;
+}
+
+.earth-steps button,
+.earth-close {
+  padding: 0.125rem 0.625rem;
+  border-color: rgb(255 255 255 / 0.5);
+  background: linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.08) 49%, rgb(0 30 70 / 0.35) 50%, rgb(120 225 255 / 0.3));
+  box-shadow: none;
+  color: #fff;
+}
+
+:is(.earth-steps, .earth-time) button:hover,
+.earth-close:hover {
+  border-color: #fff;
+  box-shadow: 0 0 0.625rem rgb(79 208 255 / 0.9);
+}
+
+.earth-close {
+  position: absolute;
+  top: 0.4375rem;
+  right: 0.4375rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+}
+
+.earth-close svg {
+  display: block;
+  width: 0.75rem;
+  margin: auto;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.earth-panel .earth-source {
+  color: #c4e2f8;
+  font-size: 0.75rem;
+}
+
+.earth :is(.earth-source, .earth-credit) a {
+  color: inherit;
+}
+
+.earth-hint,
+.earth-distance {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  max-width: calc(100% - 7rem);
+  margin: 0;
+  padding: 0.375rem 0.875rem;
+  border: 1px solid rgb(190 232 255 / 0.7);
+  border-radius: 1.25rem;
+  background: rgb(6 38 82 / 0.88);
+  box-shadow: 0 0.25rem 0.75rem rgb(0 6 20 / 0.6);
+  font-size: 0.9375rem;
+  text-align: center;
+  translate: -50% 0;
+}
+
+.earth-distance {
+  color: #ffe98a;
+  font-size: 1.25rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Keterangannya tidak boleh menghalangi klik ke peta di bawahnya. */
+.earth-hint {
+  pointer-events: none;
+}
+
+.earth-panel:not([hidden]) ~ .earth-hint {
+  top: auto;
+  bottom: 4.5rem;
+}
+
+.earth-scale {
+  position: absolute;
+  bottom: 3.75rem;
+  left: 0.875rem;
+  padding-bottom: 0.0625rem;
+  border: 2px solid #fff;
+  border-top: 0;
+  filter: drop-shadow(0 0 0.125rem rgb(0 12 34 / 0.9));
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Dari dekat selalu siang, jadi penggeser jamnya tidak berguna di sana. */
+.earth[data-low] .earth-time {
+  visibility: hidden;
+}
+
+.earth[data-low] .earth-scale {
+  bottom: 0.875rem;
+}
+
+.earth-zoom {
+  display: grid;
+  gap: 0.375rem;
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+}
+
+.earth-zoom button {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid #06264a;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 78% 44% at 50% 22%, rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.1) 90%, transparent),
+    radial-gradient(circle at 50% 110%, #63d6ff, #1a6ebe 52%, #0a3d82);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+
+.earth-zoom button:hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.8),
+    0 0 0.75rem #4fd0ff;
+}
+
+.earth-zoom svg {
+  display: block;
+  width: 1.125rem;
+  margin: auto;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.earth-zoom button:last-child svg {
+  stroke-width: 1.25;
+}
+
+.earth-time {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.25rem 0.75rem 0.625rem;
+  background: linear-gradient(transparent, rgb(1 8 24 / 0.82) 45%);
+}
+
+.earth-time label {
+  display: block;
+}
+
+/* Alurnya bergambar sehari penuh: malam, fajar, siang, senja, malam. */
+.earth-time input[type='range'] {
+  --fill: linear-gradient(transparent, transparent);
+  --track: linear-gradient(90deg, #0b1c44 18%, #e08a4a 25%, #8fd4fb 32% 68%, #e8803e 75%, #0b1c44 82%);
+}
+
+.earth-time output {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.earth-time button {
+  padding: 0.125rem 0.75rem;
+  border-color: rgb(255 255 255 / 0.5);
+  background: linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.08) 49%, rgb(0 30 70 / 0.35) 50%, rgb(120 225 255 / 0.3));
+  box-shadow: none;
+  color: #fff;
+}
+
+/* Gempa: titiknya digambar di atas bola bumi, tahunnya menggantikan jamnya. */
+.earth-sky .earth-quakes {
+  pointer-events: none;
+}
+
+.earth[data-quakes] :is(.earth-pin, .earth-time, .earth-scale) {
+  display: none;
+}
+
+.earth-years {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 1.25rem 0.75rem 0.625rem;
+  background: linear-gradient(transparent, rgb(1 8 24 / 0.82) 45%);
+}
+
+.earth-years button {
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid rgb(190 232 255 / 0.8);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 115%, #7fe3ff, transparent 60%), linear-gradient(#8cc8f4, #2a78c4 49%, #0c4c94 50%, #1f86d8);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.7), 0 0.125rem 0.5rem rgb(0 6 20 / 0.7);
+}
+
+.earth-years button:hover {
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.7), 0 0 0.75rem rgb(79 208 255 / 0.95);
+}
+
+.earth-years button svg {
+  display: block;
+  width: 1.125rem;
+  margin: auto;
+  fill: #fff;
+}
+
+.earth-years button[data-playing] path:first-child,
+.earth-years button:not([data-playing]) path:last-child {
+  display: none;
+}
+
+.earth-years output {
+  min-width: 3.25rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.earth-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.875rem;
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.earth-legend i {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.3125rem;
+  border-radius: 50%;
+  background: #ff5c30;
+}
+
+.earth-legend span:nth-child(2) i {
+  background: #ffd046;
+}
+
+.earth-legend span:nth-child(3) i {
+  background: #6ee2ff;
+}
+
+.earth-legend small {
+  margin-left: auto;
+  color: #b3d5ee;
+}
+
+.earth-news {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.875rem;
+  max-width: calc(100% - 5rem);
+  margin: 0;
+  line-height: 1.2;
+  text-shadow: 0 0 0.5rem #000, 0 1px 0.1875rem #000;
+}
+
+.earth-news b {
+  display: block;
+  color: #ffb27a;
+  font-size: 2.5rem;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.earth-panel:not([hidden]) ~ .earth-news {
+  display: none;
+}
+
+/* Di atas ada nama gempanya, jadi keterangannya di bawah. */
+.earth[data-quakes] .earth-hint {
+  top: auto;
+  bottom: 4.875rem;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  box-sizing: border-box;
+}
+
+/* Pemandangan 3D dan penerbangan */
+.relief {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+  background: #8fb9de;
+  color: #fff;
+}
+
+.relief canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.relief canvas:active {
+  cursor: grabbing;
+}
+
+.relief:not([data-mode='look']) canvas {
+  cursor: crosshair;
+}
+
+.relief canvas:focus-visible {
+  outline: 2px solid var(--aqua);
+  outline-offset: -4px;
+}
+
+.relief-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.125rem;
+  position: absolute;
+  top: 0.625rem;
+  left: 0.625rem;
+  padding: 0.25rem 0.875rem 0.3125rem;
+  border: 1px solid rgb(190 232 255 / 0.75);
+  border-radius: 0.5rem;
+  background: linear-gradient(rgb(70 140 200 / 0.86), rgb(18 72 130 / 0.86) 49%, rgb(6 44 94 / 0.88) 50%, rgb(12 78 140 / 0.88));
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.55), 0 0.25rem 0.875rem rgb(0 20 50 / 0.45);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 0.1875rem rgb(0 20 50 / 0.8);
+}
+
+.relief-top strong {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.relief-way {
+  position: absolute;
+  top: -1rem;
+  left: -1rem;
+  width: 2rem;
+  height: 2rem;
+  pointer-events: none;
+}
+
+.relief-way svg {
+  display: block;
+  fill: #ffc62e;
+  stroke: #5a3200;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0.125rem 0.1875rem rgb(0 20 50 / 0.6));
+}
+
+.relief-pop {
+  position: absolute;
+  top: 24%;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  color: #ffe27a;
+  font-size: 2.25rem;
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 0 0.75rem rgb(0 40 90 / 0.9), 0 0.125rem 0.25rem rgb(0 20 50 / 0.9);
+  pointer-events: none;
+}
+
+.relief-foot {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0 0.75rem 0.25rem;
+  pointer-events: none;
+}
+
+.relief-help {
+  margin: 0 0 0.125rem;
+  padding: 0.375rem 1rem;
+  border: 1px solid rgb(190 232 255 / 0.7);
+  border-radius: 1.25rem;
+  background: rgb(6 38 82 / 0.86);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.relief-card {
+  position: absolute;
+  inset: 0;
+  width: fit-content;
+  height: fit-content;
+  max-width: calc(100% - 2rem);
+  margin: auto;
+  padding: 1rem 1.75rem 1.125rem;
+  border: 1px solid rgb(190 232 255 / 0.8);
+  border-radius: 0.5rem;
+  background: linear-gradient(rgb(70 140 200 / 0.9), rgb(18 72 130 / 0.9) 3rem, rgb(6 38 82 / 0.92));
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.55), 0 0.5rem 2rem rgb(0 12 40 / 0.6);
+  text-align: center;
+}
+
+.relief-card p {
+  margin: 0;
+}
+
+.relief-card p:first-child {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.relief-ends {
+  display: flex;
+  gap: 0.5rem;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.relief small {
+  font-size: 0.6875rem;
+  text-align: center;
+  text-shadow: 0 0 0.25rem #001a38, 0 0 0.1875rem #001a38;
+}
+
+:is(.relief, .earth-steps) .is-main {
+  font-weight: 600;
+  border-color: #2c5d06;
+  background: linear-gradient(#c9f08a, #86ce33 49%, #57a80f 50%, #93dc3c);
+  color: #0e2a00;
+  text-shadow: 0 1px rgb(255 255 255 / 0.45);
+}
+
+.earth-places {
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  padding: 0.625rem;
+  border-left: 1px solid #000814;
+  background: linear-gradient(90deg, #0a2c55, #0c3a6c 0.5rem, #0a2f5a);
+  box-shadow: inset 1px 0 rgb(255 255 255 / 0.18);
+}
+
+.earth-places h3 {
+  margin: 0 0.5rem 0.375rem;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.earth-places ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.earth-places li > button {
+  display: block;
+  width: 100%;
+  padding: 0.375rem 0.5rem;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: #fff;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.earth-places li > button:hover,
+.earth-places [aria-pressed='true'] {
+  border-color: rgb(160 220 255 / 0.6);
+  background: linear-gradient(rgb(255 255 255 / 0.24), rgb(127 227 255 / 0.12));
+}
+
+.earth-places li > button span {
+  display: block;
+  color: #c4e2f8;
+  font-size: 0.875rem;
+}
+
+.earth-places ul + h3 {
+  margin-top: 0.75rem;
+}
+
+.earth-places .earth-wonders {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.earth-places .earth-wonders button {
+  height: 100%;
+  padding: 0.1875rem;
+  text-align: center;
+}
+
+.earth-wonders img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #06264a;
+  border-radius: 0.1875rem;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.45);
+}
+
+.earth-places .earth-wonders span {
+  margin-top: 0.25rem;
+  color: #fff;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+/* Nama yang akan menumpuk nama lain baru muncul setelah didekatkan. */
+.earth-pin[data-quiet] span {
+  visibility: hidden;
+}
+
+.earth-credit {
+  margin: auto 0.5rem 0;
+  padding-top: 0.75rem;
+  color: #b3d5ee;
+  font-size: 0.75rem;
+}
+
+.earth-card {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+
+.earth-card img {
+  display: block;
+  width: 100%;
+  border: 1px solid #06264a;
+  border-radius: 0.1875rem;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35);
+}
+
+/* Jendela yang lebar tapi pendek, seperti HP yang dimiringkan: daftarnya tetap di samping, tetapi ramping. */
+@container (max-width: 43rem) and (max-height: 20rem) {
+  .earth {
+    grid-template-columns: minmax(0, 1fr) min(10rem, 40%);
+  }
+
+  .earth-places .earth-wonders {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .earth:has(.relief:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .earth:has(.relief:not([hidden])) .earth-places {
+    display: none;
+  }
+
+  /* Tidak ada tempat untuk keterangan dan nama gempanya sekaligus. */
+  .earth[data-quakes] .earth-hint {
+    display: none;
+  }
+
+  .relief-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .relief-help {
+    margin: 0;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .relief small {
+    flex: 1 0 100%;
+  }
+}
+
+@container (max-width: 43rem) and (min-height: 20.01rem) {
+  .earth {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  /* Terbang memakai seluruh layarnya. */
+  .earth:has(.relief:not([hidden], [data-mode='look'])) .earth-places {
+    display: none;
+  }
+
+  .earth-places {
+    padding: 0.5rem;
+    border-top: 1px solid #000814;
+    border-left: 0;
+    box-shadow: inset 0 1px rgb(255 255 255 / 0.18);
+  }
+
+  .earth-places :is(h3, .earth-credit) {
+    display: none;
+  }
+
+  .earth-places ul,
+  .earth-places .earth-wonders {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+  }
+
+  .earth-places .earth-wonders {
+    margin-top: 0.25rem;
+  }
+
+  .earth-places .earth-wonders button {
+    width: 5rem;
+  }
+
+  .earth-panel {
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .earth-panel p {
+    font-size: 0.875rem;
+  }
+
+  /* Di layar kecil keterangan keajaibannya hanya sepadat ini, supaya fotonya kelihatan. */
+  .earth-panel [data-earth-near][hidden] + [data-earth-through] {
+    display: none;
+  }
+
+  .earth-places li {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  .earth-card {
+    padding: 0 0.5rem;
+    white-space: nowrap;
+  }
+
+  .earth-card img {
+    display: none;
+  }
+}
+
+/* Pemutar Musik: panggung bergaya Frutiger Metro (scripts/metro.ts), daftar lagunya, dan papan tombol hitam mengilap. */
+.player {
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) 20rem;
+  height: 100%;
+  background: #fff;
+}
+
+.player-stage {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #fff 35%, var(--song-paper, #9fe3fb));
+}
+
+.player-stage > canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+[data-player-metro] {
+  touch-action: pan-y;
+}
+
+[data-player-metro][data-grab] {
+  cursor: grab;
+}
+
+[data-player-metro][data-grab]:active {
+  cursor: grabbing;
+}
+
+.player-stage > canvas[hidden] {
+  display: none;
+}
+
+/* Judulnya dicetak besar di kertasnya, seperti poster. */
+.player-now {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 46%;
+  margin: 1.125rem 1.25rem;
+  color: var(--song-ink, #063a6b);
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.player-now strong {
+  display: block;
+  font-size: clamp(1.25rem, 5.4cqh + 0.25rem, 2.125rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.015em;
+}
+
+.player-now span {
+  display: block;
+  margin-top: 0.375rem;
+  font-size: 1rem;
+}
+
+/* Selama gambarnya disiapkan, latarnya sudah malam. */
+:is([data-look='1'], [data-look='2']) .player-stage {
+  background: #031528;
+}
+
+:is([data-look='1'], [data-look='2']) .player-now {
+  color: #fff;
+  text-shadow: 0 0.0625rem 0.5rem #00121e;
+}
+
+:is([data-look='1'], [data-look='2']) .player-hint {
+  display: none;
+}
+
+.player-hint {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
+  margin: 0;
+  padding: 0.25rem 0.875rem 0.3125rem;
+  border: 1px solid rgb(2 24 48 / 0.6);
+  border-radius: 1rem;
+  background: linear-gradient(rgb(70 110 146 / 0.92), rgb(18 48 80 / 0.94) 49%, rgb(3 20 40 / 0.96) 50%, rgb(16 58 96 / 0.94));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  color: #fff;
+  font-size: 0.875rem;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.player-list {
+  overflow: auto;
+  margin: 0;
+  padding: 0.375rem;
+  border-left: 1px solid #8fb2cc;
+  background: linear-gradient(90deg, #dcebf7, #fff 0.75rem);
+  list-style: none;
+}
+
+.player-list button {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  padding: 0.3125rem 0.625rem 0.3125rem 0.3125rem;
+  border: 1px solid transparent;
+  border-radius: 0.1875rem;
+  background: none;
+  box-shadow: none;
+  color: #40596e;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.player-list strong {
+  display: block;
+  color: #0a2b47;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.cover {
+  display: block;
+  width: 100%;
+  border-radius: 0.125rem;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.9),
+    0 0 0 2px rgb(20 60 96 / 0.35);
+}
+
+.player-list button:hover {
+  border-color: #a9d8f3;
+  background: linear-gradient(#fafdff, #e6f5fd);
+}
+
+.player-list [aria-current] {
+  border-color: #56b4e4;
+  background: linear-gradient(#e6f6fe, #c5e9fb 49%, #aeddf7 50%, #c9ecfb);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  color: #153c5a;
+}
+
+.player-bar {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template: auto auto / minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 0.75rem;
+  padding: 0 1rem 0.5rem;
+  border-top: 1px solid #000;
+  background: linear-gradient(#4a5c70, #1b2938 1.5rem, #060c14 calc(50% + 0.25rem), #0a1a2b 88%, #14385a);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.4);
+}
+
+.player-seek {
+  display: block;
+  grid-column: 1 / -1;
+}
+
+.player-seek input[type='range'] {
+  --track: #03080f;
+}
+
+.player-bar p {
+  margin: 0;
+  color: #cfe6f7;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pesan gagalnya menggantikan waktunya. */
+.player-bar :is(.player-time, .player-note) {
+  grid-area: 2 / 1;
+}
+
+.player-bar .player-note {
+  color: #ffd9a0;
+}
+
+.player-bar:has(.player-note:not(:empty)) .player-time {
+  visibility: hidden;
+}
+
+.player-keys {
+  grid-area: 2 / 2;
+}
+
+.player-volume {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: clamp(5.75rem, 27cqw, 8.75rem);
+}
+
+.player-bar .player-volume {
+  grid-area: 2 / 3;
+  justify-self: end;
+  width: min(100%, 8.75rem);
+}
+
+.player-volume button {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #e9f7ff;
+}
+
+.player-volume button:hover {
+  filter: drop-shadow(0 0 0.375rem #4fd0ff);
+}
+
+.player-volume svg {
+  width: 1.375rem;
+  margin: auto;
+}
+
+.player .player-volume input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+}
+
+.player-bar .player-volume input[type='range'] {
+  --track: #03080f;
+}
+
+.player-keys {
+  display: flex;
+  align-items: center;
+}
+
+:is(.player-keys button, .beat-play) {
+  flex: none;
+  padding: 0;
+  border: 1px solid #02060c;
+  background:
+    radial-gradient(ellipse 80% 44% at 50% 18%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.05) 90%, transparent),
+    linear-gradient(#33475c, #0a1420);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+:is(.player-keys, .beat-play) svg {
+  display: block;
+  margin: auto;
+  fill: #e9f7ff;
+}
+
+.player-skip {
+  width: 3rem;
+  height: 2.125rem;
+}
+
+.player-skip:first-child {
+  margin-right: -0.375rem;
+  border-radius: 1.0625rem 0 0 1.0625rem;
+}
+
+.player-skip:last-child {
+  margin-left: -0.375rem;
+  border-radius: 0 1.0625rem 1.0625rem 0;
+}
+
+.player-skip svg {
+  width: 1.125rem;
+}
+
+:is(.player-keys .player-play, .beat-play) {
+  z-index: 1;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 74% 42% at 50% 22%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.12) 92%, transparent),
+    radial-gradient(circle at 50% 108%, #7de9ff, #1b84d4 46%, #08386f 78%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.5),
+    0 0 0 0.1875rem #0a121b,
+    0 0 0 0.25rem rgb(255 255 255 / 0.28);
+}
+
+:is(.player-keys button, .beat-play):hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 0 0.875rem #4fd0ff;
+}
+
+:is(.player-play, .beat-play) svg {
+  width: 1.75rem;
+}
+
+.earth :focus-visible,
+.player-bar :focus-visible {
+  outline-color: var(--aqua);
+}
+
+/* Papan beat: menggantikan daftar lagunya, panggungnya tetap bergerak di sebelahnya. */
+.player[data-beating] {
+  grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+}
+
+.player[data-beating] :is(.player-list, .player-bar, .player-now, .player-hint) {
+  display: none;
+}
+
+.player-beat {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: auto;
+  border-left: 1px solid #8fb2cc;
+  background: linear-gradient(#fff, #e4f2fb);
+}
+
+.player-beat[hidden] {
+  display: none;
+}
+
+.beat-tools {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.375rem 0.875rem;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid #a9c8de;
+  background: linear-gradient(#f7fcff, #d9ecf8 49%, #c4e0f2 50%, #dcf0fb);
+  box-shadow: inset 0 1px #fff;
+}
+
+.beat-play {
+  grid-row: 1 / 3;
+  width: 3.25rem;
+  height: 3.25rem;
+}
+
+.beat-samples {
+  display: flex;
+  grid-column: 2 / -1;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.beat-samples button {
+  padding: 0.125rem 0.75rem 0.1875rem;
+  font-size: 0.875rem;
+}
+
+.beat-tools .player-volume button {
+  color: #0a4a80;
+}
+
+.beat-tempo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 14rem) 2.25rem;
+  align-items: center;
+  gap: 0.625rem;
+  color: #0a2b47;
+  font-size: 0.875rem;
+}
+
+.beat-tempo output {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.beat-board {
+  display: grid;
+  gap: 0.1875rem;
+  min-height: 13rem;
+  padding: 0.625rem 0.875rem 0.75rem;
+  touch-action: none;
+}
+
+.beat-board > div {
+  --hue: #f0307c;
+
+  display: grid;
+  grid-template-columns: 5.25rem repeat(16, minmax(0, 1fr));
+}
+
+.beat-board > [data-row='bass'] { --hue: #7a3fd6; }
+.beat-board > [data-row='hat'] { --hue: #ff9a00; }
+.beat-board > [data-row='snare'] { --hue: #58b80a; }
+.beat-board > [data-row='kick'] { --hue: #0a7fd0; }
+
+.beat-board span {
+  overflow: hidden;
+  align-self: center;
+  padding-right: 0.5rem;
+  color: #0a2b47;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tiap empat kotak satu ketukan. */
+.beat-board > div > div {
+  display: grid;
+  padding: 0 0.09375rem;
+}
+
+.beat-board > div > div:nth-child(4n + 2):not(:nth-child(2)) {
+  border-left: 1px solid #8fb2cc;
+}
+
+.beat-board button {
+  position: relative;
+  min-width: 0;
+  min-height: 1.5rem;
+  padding: 0;
+  border: 1px solid #b4cbdc;
+  border-radius: 0.1875rem;
+  background: linear-gradient(#fff, #e8f1f8);
+  box-shadow: none;
+}
+
+.beat-board button:hover {
+  border-color: var(--hue);
+}
+
+.beat-board [data-now] {
+  background: linear-gradient(#e2f5ff, #bfe6fa);
+}
+
+.beat-board [aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--hue), #001a33 35%);
+  background:
+    linear-gradient(rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12) 48%, transparent 50%),
+    var(--hue);
+}
+
+.beat-board [aria-pressed='true'][data-now] {
+  background: radial-gradient(circle, #fff 12%, var(--hue) 78%);
+  box-shadow: 0 0 0.625rem var(--hue);
+}
+
+.command-set {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+}
+
+@container (max-width: 43rem) {
+  .player {
+    grid-template: minmax(0, 1fr) auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .player-bar {
+    grid-row: 2;
+    padding: 0 0.75rem 0.5rem;
+  }
+
+  .player-list {
+    grid-row: 3;
+    border-left: 0;
+  }
+
+  .player-now {
+    max-width: 42%;
+    margin: 0.75rem 0.875rem;
+  }
+
+  .player-now strong {
+    font-size: clamp(1.125rem, 3.6cqh, 1.75rem);
+  }
+
+  .player-now span {
+    font-size: 0.875rem;
+  }
+
+  .player[data-beating] {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  .player-beat {
+    border-top: 1px solid #8fb2cc;
+    border-left: 0;
+  }
+
+  .beat-tools,
+  .beat-board {
+    padding-inline: 0.5rem;
+  }
+
+  .beat-board > div {
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+  }
+
+  /* Tetap terbaca pembaca layar. Di layar sempit warnanya dan bunyinya yang menandai barisnya. */
+  .beat-board span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+  }
+
+  .beat-board button {
+    min-height: 1.75rem;
+  }
+}
+
+@container (max-width: 23rem) {
+  .player-bar {
+    column-gap: 0.375rem;
+  }
+
+  .player-volume {
+    gap: 0;
+  }
+
+  .player-volume button {
+    width: 1.5rem;
+  }
+}
+
+/* Jendela yang sangat pendek: panggungnya mengalah, lagunya tetap bisa dipilih. */
+@container (max-width: 43rem) and (max-height: 25rem) {
+  .player {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .player:not([data-beating]) .player-stage {
+    display: none;
+  }
+
+  .player-bar {
+    grid-row: 1;
+  }
+
+  .player-list {
+    grid-row: 2;
+  }
+}
+
+@container (max-height: 23rem) {
+  .player-hint {
+    display: none;
+  }
+}
+
+/* Akuarium: airnya dan penghuninya di dua kanvas bertumpuk. Bilahnya seperti bilah pemutar musik: hitam mengilap,
+   dengan tombol gel dan rak berisi semua jenisnya. */
+.tank {
+  display: grid;
+  overflow: hidden;
+  height: 100%;
+  background: #04101d;
+  color: #fff;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+}
+
+.tank-glass {
+  position: relative;
+  overflow: hidden;
+  background: #0a7fc4 url('../images/foto/taman-karang.webp') 53% 88% / cover;
+}
+
+.tank[data-place='laut'] .tank-glass {
+  background: #0a5fa8 url('../images/foto/karang.webp') 53% 0 / cover;
+}
+
+.tank[data-place='karam'] .tank-glass {
+  background: #1a6ca8 url('../images/foto/kapal-karam.webp') 77% 100% / cover;
+}
+
+/* Kacanya: pantulan jendela tipis di sudut atas, dan bayangan bingkai di tepinya. */
+.tank-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.05) 17%, transparent 17.2%, transparent 21%, rgb(255 255 255 / 0.08) 21.2%, rgb(255 255 255 / 0.03) 27%, transparent 27.2%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3), inset 0 0 2.5rem rgb(0 20 60 / 0.5);
+  pointer-events: none;
+}
+
+.tank canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: none;
+  transition: opacity 260ms;
+}
+
+.tank[data-ready] canvas {
+  opacity: 1;
+}
+
+.tank[data-moving] canvas {
+  opacity: 0;
+}
+
+.tank[data-moving] .tank-glass {
+  background: #04101d;
+}
+
+.tank canvas:focus-visible + * {
+  outline: 2px solid #fff;
+  outline-offset: 0.25rem;
+}
+
+.tank :is(.tank-hint, .tank-tag) {
+  position: absolute;
+  max-width: calc(100% - 1.5rem);
+  margin: 0;
+  padding: 0.3125rem 0.875rem;
+  border: 1px solid rgb(2 40 80 / 0.7);
+  border-radius: 1.25rem;
+  background: linear-gradient(rgb(120 200 245 / 0.5), rgb(20 96 160 / 0.62) 49%, rgb(4 60 116 / 0.78) 50%, rgb(28 120 186 / 0.72));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.42),
+    0 0.125rem 0.5rem rgb(0 24 52 / 0.45);
+  pointer-events: none;
+  text-shadow: 0 0 0.25rem #00294f;
+}
+
+.tank .tank-hint {
+  bottom: 0.75rem;
+  left: 50%;
+  width: max-content;
+  font-size: 0.9375rem;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.tank .tank-tag {
+  top: 0;
+  left: 0;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.tank-spot {
+  position: absolute;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin: -0.875rem;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgb(0 40 80 / 0.7),
+    inset 0 0 0 1px rgb(0 40 80 / 0.7);
+  pointer-events: none;
+}
+
+/* Getaran ketukan di kacanya. */
+.tank-ring {
+  position: absolute;
+  width: 5rem;
+  height: 5rem;
+  margin: -2.5rem;
+  border: 2px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 0.75rem rgb(255 255 255 / 0.12),
+    inset 0 0 0 0.875rem rgb(255 255 255 / 0.5);
+  animation: tank-ring 520ms cubic-bezier(0.1, 0.7, 0.3, 1) both;
+  pointer-events: none;
+}
+
+@keyframes tank-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.12);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
+/* Kartu kenalannya, seperti balon keterangan: kertas biru muda yang mengilap. */
+.tank-card {
+  display: grid;
+  position: absolute;
+  z-index: 1;
+  top: 0.75rem;
+  left: 0.75rem;
+  align-items: center;
+  gap: 0 0.75rem;
+  width: min(25rem, calc(100% - 1.5rem));
+  padding: 0.5rem 0.625rem 0.5625rem 0.75rem;
+  border: 1px solid #0b3f6d;
+  border-radius: 0.5rem;
+  background: linear-gradient(#fff, #eaf6fe 48%, #d3ebfb 50%, #e4f4fd);
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 0.25rem 1rem rgb(0 20 46 / 0.55);
+  color: #17405f;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto;
+}
+
+.tank-card[hidden] {
+  display: none;
+}
+
+/* Fotonya di atas biru air, supaya ubur-ubur yang bening pun terlihat. */
+.tank-card i {
+  display: block;
+  width: 100%;
+  border: 1px solid #0b5f96;
+  border-radius: 0.25rem;
+  background-color: #1f86c0;
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.tank-card p {
+  margin: 0;
+}
+
+.tank-card strong {
+  color: #0b3f6d;
+  font-size: 1rem;
+}
+
+.tank-card em {
+  color: #3a6382;
+}
+
+.tank-card span {
+  display: block;
+}
+
+.tank-card button {
+  align-self: start;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.1875rem;
+  background: none;
+  box-shadow: none;
+}
+
+.tank-card button:is(:hover, :focus-visible) {
+  border-color: #56b4e4;
+  background: linear-gradient(#fff, #c5e9fb);
+}
+
+.tank-card svg {
+  display: block;
+  width: 0.75rem;
+  margin: auto;
+  fill: none;
+  stroke: #17405f;
+  stroke-linecap: round;
+  stroke-width: 1.75;
+}
+
+.tank-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.4375rem 0.75rem;
+  border-top: 1px solid #000;
+  background: linear-gradient(#4a5c70, #1b2938 1.5rem, #060c14 calc(50% + 0.25rem), #0a1a2b 88%, #14385a);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.4);
+}
+
+.tank-tools {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.tank-tools button {
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid #02060c;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 74% 42% at 50% 22%, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06) 92%, transparent),
+    linear-gradient(#3d5268, #0a1420);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.28),
+    0 0 0 0.125rem rgb(255 255 255 / 0.12);
+}
+
+.tank-tools [aria-pressed='true'] {
+  background:
+    radial-gradient(ellipse 74% 42% at 50% 22%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.12) 92%, transparent),
+    radial-gradient(circle at 50% 108%, #7de9ff, #1b84d4 46%, #08386f 78%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 0 0 0.125rem rgb(255 255 255 / 0.3),
+    0 0 0.75rem #2aa9ee;
+}
+
+.tank-tools button:hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 0 0.875rem #4fd0ff;
+}
+
+.tank-tools svg {
+  display: block;
+  width: 1.625rem;
+  margin: auto;
+  fill: #f2faff;
+  filter: drop-shadow(0 1px 1px rgb(0 20 50 / 0.7));
+}
+
+.tank-shelf {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 3.25rem;
+  border: 1px solid #000;
+  border-radius: 0.5rem;
+  background: linear-gradient(#02070d, #0b1e31 60%, #15395a);
+  box-shadow:
+    inset 0 0.125rem 0.375rem #000,
+    0 1px rgb(255 255 255 / 0.2);
+}
+
+.tank-row {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+/* Yang masih ada di luar raknya memudar di tepi. */
+.tank-shelf[data-long] .tank-row {
+  mask: linear-gradient(90deg, transparent, #000 1rem calc(100% - 1rem), transparent);
+}
+
+.tank-row > div {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline: 0.625rem;
+}
+
+.tank-row > :first-child {
+  margin-left: auto;
+}
+
+.tank-row > :last-child {
+  margin-right: auto;
+}
+
+.tank-row > div + div {
+  border-left: 1px solid rgb(255 255 255 / 0.24);
+}
+
+.tank-row span {
+  margin-right: 0.375rem;
+  color: #cfe6f7;
+  font-size: 0.8125rem;
+}
+
+.tank-row button {
+  display: grid;
+  flex: none;
+  width: 3.375rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  place-items: center;
+}
+
+.tank-row i {
+  display: block;
+  width: 3rem;
+  filter: drop-shadow(0 0.125rem 0.125rem #000);
+  transition: transform 180ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+.tank-row .tank-big {
+  width: 2.75rem;
+}
+
+.tank-fish {
+  aspect-ratio: 8 / 5;
+  background: url('../images/foto/ikan.webp') calc(var(--column) / 3 * 100%) calc(var(--row) / 2 * 100%) / 400% 300%;
+}
+
+.tank-big {
+  aspect-ratio: 8 / 7;
+  background: url('../images/foto/laut.webp') calc(var(--column) / 2 * 100%) calc(var(--row) / 2 * 100%) / 300% 300%;
+}
+
+.tank-row button:is(:hover, :focus-visible) {
+  border-radius: 0.375rem;
+  background: radial-gradient(ellipse at 50% 100%, rgb(79 208 255 / 0.65), transparent 72%);
+}
+
+.tank-row button:is(:hover, :focus-visible) i {
+  transform: scale(1.14);
+}
+
+.tank-row button:active i {
+  transform: scale(0.96);
+}
+
+.tank-row button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.tank-turn {
+  display: none;
+  flex: none;
+  width: 1.625rem;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.08) 49%, transparent 50%, rgb(79 208 255 / 0.2));
+  box-shadow: none;
+}
+
+.tank-turn:first-child {
+  border-radius: 0.4375rem 0 0 0.4375rem;
+}
+
+.tank-turn:last-child {
+  border-radius: 0 0.4375rem 0.4375rem 0;
+}
+
+.tank-shelf[data-long] .tank-turn {
+  display: block;
+}
+
+.tank-turn svg {
+  display: block;
+  width: 0.75rem;
+  margin: auto;
+  fill: #f2faff;
+}
+
+.tank-turn:disabled svg {
+  opacity: 0.3;
+}
+
+.tank-turn:hover:enabled {
+  background: linear-gradient(rgb(255 255 255 / 0.45), rgb(79 208 255 / 0.35));
+}
+
+.tank-bar :focus-visible {
+  outline-color: var(--aqua);
+}
+
+[data-tank-night][aria-pressed='true'] {
+  border-color: rgb(255 255 255 / 0.6);
+  background: linear-gradient(rgb(2 24 60 / 0.75), rgb(0 60 120 / 0.6));
+}
+
+.tank-clock {
+  display: none;
+}
+
+.tank:fullscreen .tank-clock {
+  display: block;
+  position: absolute;
+  right: 2.5rem;
+  bottom: 1.5rem;
+  font-size: clamp(3rem, 9vw, 7.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 0 1.5rem rgb(0 30 70 / 0.8), 0 0.125rem 0.25rem rgb(0 30 70 / 0.7);
+}
+
+.tank[data-idle] {
+  cursor: none;
+  grid-template-rows: minmax(0, 1fr) 0;
+}
+
+.tank[data-idle] canvas {
+  cursor: none;
+}
+
+.tank[data-idle] :is(.tank-bar, .tank-hint, .tank-card) {
+  display: none;
+}
+
+@container (max-width: 46rem) {
+  .tank-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.4375rem;
+    padding: 0.4375rem 0.5rem;
+  }
+
+  .tank-shelf {
+    flex: none;
+    order: -1;
+  }
+
+  .tank-tools {
+    justify-content: center;
+    gap: 1.25rem;
+  }
+
+  .tank .tank-hint {
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+}
+
+@container (max-height: 26rem) {
+  .tank-bar {
+    flex-direction: row;
+    align-items: center;
+    padding-block: 0.25rem;
+  }
+
+  .tank-shelf {
+    flex: 1;
+    order: 0;
+    height: 2.75rem;
+  }
+
+  .tank-row button {
+    height: 2.625rem;
+  }
+
+  .tank-tools {
+    gap: 0.375rem;
+  }
+
+  .tank-tools button {
+    width: 2.625rem;
+    height: 2.625rem;
+  }
+
+  .tank-card span:last-child {
+    display: none;
+  }
+}
+
+/* Jendela yang sangat pendek: airnya lebih penting dari bilahnya. */
+@container (max-height: 10rem) {
+  .tank-bar {
+    display: none;
+  }
+}
+
+/* Lukis: semua alatnya di satu bilah kaca, dibagi per kelompok dengan namanya di bawah. */
+.paint {
+  --colour: #38b6ff;
+
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+}
+
+.paint-bar {
+  display: flex;
+  border-bottom: 1px solid #7fa9c6;
+  background: linear-gradient(#fbfeff, #e4f2fb 44%, #cde5f5 45%, #dceefa 82%, #f0f9fe);
+  box-shadow:
+    inset 0 1px #fff,
+    0 1px 0.375rem rgb(4 34 66 / 0.35);
+  z-index: 1;
+}
+
+.paint-group {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  flex: none;
+  gap: 0.25rem;
+  padding: 0.4375rem 0.625rem 0.1875rem;
+  border-right: 1px solid #a3c4db;
+  box-shadow: inset -1px 0 #fff;
+}
+
+.paint-group p {
+  margin: 0;
+  color: #1d4c73;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.paint-group.is-colours {
+  flex: 1;
+  min-width: 0;
+}
+
+.paint-group.is-mirror {
+  border-right: 0;
+  box-shadow: none;
+}
+
+.paint-tools {
+  display: grid;
+  grid-template-columns: repeat(5, 2.5rem);
+  gap: 0.125rem;
+}
+
+/* Tombolnya baru tampak kacanya saat ditunjuk atau dipilih, jadi yang menonjol gambarnya. */
+.paint-tools button,
+.paint-options button,
+.paint-kinds button {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+.paint-tools img {
+  display: block;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: auto;
+  transition: scale 0.16s ease-out;
+}
+
+.paint-tools button:hover img {
+  scale: 1.14;
+}
+
+:is(.paint-tools, .paint-options, .paint-kinds) button:hover {
+  border-color: #8cc4e8;
+  background: linear-gradient(#fff, #d9f0fd 49%, #bfe4f9 50%, #dcf3fe);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8);
+}
+
+:is(.paint-tools, .paint-options, .paint-kinds) button[aria-pressed='true'] {
+  border-color: #c98a12;
+  background: linear-gradient(#fff6d8, #ffe08f 49%, #ffc94a 50%, #ffeaa6);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.75),
+    inset 0 0.125rem 0.25rem rgb(150 90 0 / 0.25);
+}
+
+.paint-size {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  width: 6.5rem;
+}
+
+.paint-dot {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: 3.25rem;
+}
+
+/* Contoh goresannya, dengan warna dan kilap gel yang sama. */
+.paint-dot i {
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 62% 34% at 46% 26%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.12) 92%, transparent),
+    radial-gradient(circle at 50% 92%, color-mix(in srgb, #fff 45%, var(--colour)), var(--colour) 62%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 38%, var(--colour)),
+    0 0.125rem 0.25rem rgb(3 30 66 / 0.4);
+}
+
+.paint-colours {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+/* Warna sekarang: tetesan gel yang besar. Diklik untuk mencampur warna sendiri. */
+.paint-now {
+  position: relative;
+  flex: none;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 96%, color-mix(in srgb, #fff 62%, var(--colour)), var(--colour) 58%, color-mix(in srgb, #000 26%, var(--colour)));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 45%, var(--colour)),
+    0 0 0 0.1875rem #fff,
+    0 0 0 0.25rem #6f9cbc,
+    0 0.25rem 0.5rem 0.125rem rgb(3 30 66 / 0.35);
+  cursor: pointer;
+}
+
+.paint-now::after {
+  content: '';
+  position: absolute;
+  inset: 5% 15% 52%;
+  border-radius: 50%;
+  background: linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.15));
+  pointer-events: none;
+}
+
+.paint-now input {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.paint-now:focus-within {
+  outline: 2px solid #0a58a6;
+  outline-offset: 0.375rem;
+}
+
+/* Butiran cat di cekungan nampannya. */
+.paint-wells {
+  display: grid;
+  flex: 0 1 25rem;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  gap: 0.25rem 0.1875rem;
+  min-width: 0;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #8db3cd;
+  border-radius: 1.75rem;
+  background: linear-gradient(#a9c9de, #d3e6f3 30%, #ecf6fc);
+  box-shadow:
+    inset 0 0.1875rem 0.375rem rgb(4 34 66 / 0.4),
+    0 1px #fff;
+}
+
+.paint-wells button {
+  aspect-ratio: 1;
+  width: 100%;
+  max-width: 1.875rem;
+  height: auto;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 66% 38% at 48% 24%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.1) 92%, transparent),
+    radial-gradient(circle at 50% 100%, color-mix(in srgb, #fff 58%, var(--well)), var(--well) 56%, color-mix(in srgb, #000 20%, var(--well)));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 40%, var(--well)),
+    0 0.125rem 0.1875rem rgb(3 30 66 / 0.45);
+  transition:
+    translate 0.16s ease-out,
+    scale 0.16s ease-out;
+}
+
+.paint-wells button:hover {
+  scale: 1.16;
+  translate: 0 -0.0625rem;
+}
+
+.paint-wells button[aria-pressed='true'] {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 40%, var(--well)),
+    0 0 0 4px #0a58a6;
+}
+
+.paint-options {
+  display: grid;
+  grid-template-columns: repeat(2, 2.5rem);
+  gap: 0.125rem;
+}
+
+:is(.paint-options, .paint-kinds) svg {
+  display: block;
+  width: 1.625rem;
+  height: 1.625rem;
+  margin: auto;
+}
+
+:is(.paint-options, .paint-kinds.is-lines) path {
+  fill: none;
+  stroke: #12507f;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.paint-desk {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  padding: 0.75rem;
+  background: linear-gradient(#8fb6d3, #b9d6ea);
+}
+
+.paint-desk canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  background: #fff;
+  box-shadow: 0 0.1875rem 0.75rem rgb(4 34 66 / 0.5);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* Garis cerminnya terlihat samar di atas kertas, tidak ikut tergambar. */
+.paint-desk::after {
+  content: '';
+  position: absolute;
+  inset: 0.75rem;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.paint-desk:is([data-mirror='2'], [data-mirror='4'])::after {
+  background: repeating-linear-gradient(#2b7db8 0 0.375rem, transparent 0 0.75rem) center / 1px 100% no-repeat;
+}
+
+.paint-desk[data-mirror='4']::after {
+  background:
+    repeating-linear-gradient(#2b7db8 0 0.375rem, transparent 0 0.75rem) center / 1px 100% no-repeat,
+    repeating-linear-gradient(90deg, #2b7db8 0 0.375rem, transparent 0 0.75rem) center / 100% 1px no-repeat;
+}
+
+.paint-desk[data-mirror='12']::after {
+  inset: 50% auto auto 50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 1px solid #2b7db8;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+
+.paint-cross {
+  position: absolute;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 20 50 / 0.7);
+  pointer-events: none;
+  translate: -50% -50%;
+}
+
+/* Pilihan cap dan bentuk, di kaca kecil di atas kertasnya. */
+.paint-kinds {
+  display: flex;
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  z-index: 1;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border: 1px solid #6f9cbc;
+  border-radius: 0.5rem;
+  background: linear-gradient(rgb(255 255 255 / 0.96), rgb(228 243 252 / 0.94) 49%, rgb(200 227 244 / 0.94) 50%, rgb(232 246 254 / 0.96));
+  box-shadow: 0 0.25rem 0.75rem rgb(4 34 66 / 0.45);
+  translate: -50% 0;
+}
+
+.paint-kinds[hidden] {
+  display: none;
+}
+
+.paint-kinds:not(.is-lines) path {
+  fill: var(--colour);
+  stroke: color-mix(in srgb, #000 40%, var(--colour));
+  stroke-width: 0.09;
+  stroke-linejoin: round;
+}
+
+/* Jendela sempit dan HP: kertasnya di atas, alatnya di dekat jempol. */
+@container (max-width: 47rem) {
+  .paint {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  .paint-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-row: 2;
+    border-top: 1px solid #7fa9c6;
+    border-bottom: 0;
+    box-shadow: inset 0 1px #fff;
+  }
+
+  .paint-group {
+    padding: 0.375rem 0.5rem;
+    border-right: 0;
+    box-shadow: none;
+  }
+
+  .paint-group p {
+    display: none;
+  }
+
+  .paint-group:is(.is-tools, .is-colours) {
+    grid-column: 1 / -1;
+  }
+
+  .paint-group.is-colours {
+    order: 1;
+    padding-top: 0;
+  }
+
+  .paint-tools {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .paint-tools button {
+    width: 100%;
+    height: 2.75rem;
+  }
+
+  .paint-size {
+    grid-template: auto / 3rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    width: auto;
+  }
+
+  .paint-options {
+    grid-template-columns: repeat(4, 2.5rem);
+  }
+
+  .paint-now {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .paint-wells {
+    flex: 1;
+    max-width: 30rem;
+  }
+
+  .paint-desk {
+    padding: 0.5rem;
+  }
+
+  .paint-desk::after {
+    inset: 0.5rem;
+  }
+}
+
+@container (min-width: 27.5rem) and (max-width: 47rem) {
+  .paint-tools {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+}
+
+/* Jendela yang pendek: alatnya satu baris, dan bilahnya bisa digeser. */
+@container (max-height: 23rem) {
+  .paint-bar {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .paint-group p {
+    display: none;
+  }
+
+  .paint-group {
+    padding-block: 0.25rem;
+  }
+
+  .paint-tools {
+    grid-template-columns: repeat(10, 2.5rem);
+  }
+
+  .paint-options {
+    grid-template-columns: repeat(4, 2.5rem);
+  }
+
+  .paint-size {
+    grid-template: auto / 3rem 6rem;
+    align-items: center;
+    width: auto;
+  }
+
+  .paint-dot {
+    height: 2.5rem;
+  }
+
+  .paint-now {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .paint-wells {
+    flex: none;
+    grid-template-rows: auto;
+    grid-auto-columns: 1.625rem;
+  }
+
+  .paint-group.is-colours {
+    flex: none;
+  }
+}
+
+/* Jendela yang disempitkan: daftar bagian di kiri dan kotak carinya mengalah. Di HP aturannya ada di aero.css. */
+.window {
+  container: window / inline-size;
+}
+
+.crumb {
+  flex: none;
+}
+
+@media (min-width: 768px) {
+  @container window (max-width: 40rem) {
+    .window-body {
+      grid-template:
+        'commands' auto
+        'content' minmax(0, 1fr)
+        'details' auto / minmax(0, 1fr);
+    }
+
+    .nav-pane,
+    .title-bar .search-box {
+      display: none;
+    }
+  }
+}

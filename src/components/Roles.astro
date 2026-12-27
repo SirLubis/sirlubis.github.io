@@ -1,0 +1,26 @@
+---
+import type { Site } from '../data';
+import { roleLine } from '../lib/content';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  roles: Site['profile']['experience'][number]['roles'];
+  lang: Locale;
+}
+
+const { roles, lang } = Astro.props;
+---
+
+<ol class="roles">
+  {
+    roles.map((role) => (
+      <li class="role">
+        <span class="role-when">{role.period}</span>
+        <div>
+          <strong>{roleLine(role, lang)}</strong>
+          {role.description && <p>{t(role.description, lang)}</p>}
+        </div>
+      </li>
+    ))
+  }
+</ol>

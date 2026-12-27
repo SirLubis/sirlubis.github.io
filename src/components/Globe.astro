@@ -1,0 +1,11 @@
+---
+import mapSmall from '../images/foto/bumi-satelit-hp.webp';
+import map from '../images/foto/bumi-satelit.webp';
+import region from '../images/foto/indonesia.webp';
+import lights from '../images/foto/lampu-kota.webp';
+import still from '../images/foto/start.webp';
+---
+
+{/* Gambar diam tampil sampai kanvasnya siap digambar oleh `scripts/globe.ts`. */}
+<img src={still.src} width={still.width} height={still.height} alt="" />
+<canvas data-texture={map.src} data-texture-small={mapSmall.src} data-lights={lights.src} data-region={region.src} hidden></canvas>

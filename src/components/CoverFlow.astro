@@ -1,0 +1,43 @@
+---
+import type { Project } from '../data';
+import { UI } from '../i18n';
+import { t, type Locale } from '../lib/i18n';
+import ProjectPicture from './ProjectPicture.astro';
+
+interface Props {
+  projects: Project[];
+  lang: Locale;
+}
+
+const { projects, lang } = Astro.props;
+// Karya kedua di kanan, ketiga di kiri. Sama dengan `offset()` di scripts/cover-flow.ts.
+const OFFSETS = [0, 1, -1];
+---
+
+<div class="covers">
+  <ul class="cover-stage">
+    {
+      projects.map((project, i) => (
+        <li data-cover data-current={i === 0 ? '' : undefined} style={`--offset: ${OFFSETS[i]}`}>
+          <ProjectPicture project={project} lang={lang} place="unggulan" />
+        </li>
+      ))
+    }
+  </ul>
+  <div class="cover-titles" role="tablist" aria-label={UI[lang]['section.unggulan']}>
+    {
+      projects.map((project, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`sampul-${project.slug}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          aria-controls={`rincian-${project.slug}`}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {t(project.title, lang)}
+        </button>
+      ))
+    }
+  </div>
+</div>

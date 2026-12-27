@@ -1,0 +1,87 @@
+---
+import { UI } from '../i18n';
+import ikan from '../images/foto/ikan.webp';
+import karam from '../images/foto/kapal-karam.webp';
+import karang from '../images/foto/karang.webp';
+import langit from '../images/foto/langit-laut.webp';
+import laut from '../images/foto/laut.webp';
+import taman from '../images/foto/taman-karang.webp';
+import { CREATURES, KINDS } from '../lib/aquarium';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+const all = CREATURES.map(({ id, latin, size, way }, kind) => ({
+  kind,
+  way,
+  latin,
+  name: ui[`fish.${id}`],
+  size: ui['tank.size'].replace('{size}', size < 100 ? `${size} cm` : `${(size / 100).toLocaleString(lang)} m`),
+  fact: ui[`fact.${id}`],
+}));
+const groups = [
+  { title: ui['tank.add'], kinds: all.slice(0, KINDS) },
+  { title: ui['tank.call'], kinds: all.slice(KINDS).filter(({ way }) => way !== 'school') },
+];
+const tools = [
+  { id: 'food', name: ui['tank.feed'] },
+  { id: 'knock', name: ui['tank.knock'] },
+  { id: 'air', name: ui['tank.air'] },
+] as const;
+const spriteOf = (kind: number) => (kind < KINDS ? { class: 'tank-fish', style: `--column: ${kind % 4}; --row: ${Math.floor(kind / 4)}` } : { class: 'tank-big', style: `--column: ${(kind - KINDS) % 3}; --row: ${Math.floor((kind - KINDS) / 3)}` });
+const tell = all.map(({ name, latin, size, fact, kind }) => ({ name, latin, size, fact, sprite: spriteOf(kind) }));
+---
+
+{/* Akuarium, dijalankan scripts/aquarium.ts. Tanpa WebGL2 pemandangannya tetap terlihat, hanya ikannya tidak berenang. */}
+<div class="tank" data-tank data-scenes={JSON.stringify([taman.src, karang.src, karam.src])} data-sky={langit.src} data-shoal={ikan.src} data-sea={laut.src} data-tell={JSON.stringify(tell)}>
+  <div class="tank-glass">
+    <canvas data-tank-water></canvas>
+    <canvas tabindex="0" role="application" aria-label={ui['tank.water']} data-tank-life></canvas>
+    <p class="tank-hint" data-tank-hint>{ui['tank.hint']}</p>
+    <p class="tank-tag" aria-hidden="true" data-tank-tag hidden></p>
+    <span class="tank-spot" aria-hidden="true" data-tank-spot hidden></span>
+    <div class="tank-card" data-tank-card hidden>
+      <i></i>
+      <p role="status"><strong></strong> <em lang="la"></em> <span></span> <span></span></p>
+      <button type="button" aria-label={ui['window.close']} data-tank-card-close><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"></path></svg></button>
+    </div>
+    <time class="tank-clock" data-tank-clock></time>
+  </div>
+  <div class="tank-bar">
+    <div class="tank-tools" role="group" aria-label={ui['tank.tools']}>
+      {
+        tools.map(({ id, name }, i) => (
+          <button type="button" data-tank-tool={id} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={name} title={name}>
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+              {id === 'food' && <path d="M17.500 3.200 27.800 9a1.800 1.800 0 0 1 .7 2.500l-6.300 11a1.800 1.800 0 0 1-2.500.700L9.400 17.400a1.800 1.800 0 0 1-.7-2.500l6.300-11a1.800 1.800 0 0 1 2.500-.700zm-.200 3.600-1.500 2.700 8 4.500 1.500-2.700zM7.200 18.800l3 1.700-1 1.700-3-1.700zM12.600 22l2.600 1.500-1 1.700-2.600-1.500zM5 24.300l2.300 1.300-.9 1.600-2.300-1.300zM10.300 27.200l2 1.200-.8 1.500-2-1.200z" />}
+              {id === 'knock' && <path d="M14 11.500a2 2 0 0 1 4 0v7l5.700 1.300a3 3 0 0 1 2.300 3.400l-.9 5.800H14.800L9.500 22a1.900 1.900 0 0 1 2.900-2.400L14 21.200zM16 5.200a6.300 6.300 0 0 0-5.200 9.800l-1.700 1.100a8.300 8.300 0 1 1 13.800 0L21.200 15A6.300 6.300 0 0 0 16 5.200zM16 1a10.500 10.500 0 0 0-8.700 16.300l-1.600 1.100a12.500 12.500 0 0 1 3.200-17.200z" />}
+              {id === 'air' && <path fill-rule="evenodd" d="M12 13a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm-3 3.400a5 5 0 0 0-2.200 4.200h1.800a3.200 3.200 0 0 1 1.500-2.700zM23 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm-1.800 2.400a2.900 2.900 0 0 0-1.300 2.500h1.400a1.600 1.600 0 0 1 .8-1.400zM13.500 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" />}
+            </svg>
+          </button>
+        ))
+      }
+    </div>
+    <div class="tank-shelf">
+      <button type="button" class="tank-turn" aria-label={ui['tank.back']} data-tank-turn="-1"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1 3 6l5 5z"></path></svg></button>
+      <div class="tank-row" data-tank-row>
+        {
+          groups.map(({ title, kinds }, i) => (
+            <div role="group" aria-labelledby={`tank-group-${i}`}>
+              <span id={`tank-group-${i}`}>{title}</span>
+              {kinds.map(({ kind, name }) => (
+                <button type="button" data-tank-fish={kind} aria-label={name} title={name}>
+                  <i {...spriteOf(kind)} />
+                </button>
+              ))}
+            </div>
+          ))
+        }
+      </div>
+      <button type="button" class="tank-turn" aria-label={ui['tank.next']} data-tank-turn="1"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 1l5 5-5 5z"></path></svg></button>
+    </div>
+  </div>
+</div>

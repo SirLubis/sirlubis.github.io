@@ -1,0 +1,27 @@
+---
+import { UI } from '../../i18n';
+import type { Site } from '../../data';
+import { t, type Locale } from '../../lib/i18n';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+---
+
+<ul>
+  {
+    site.profile.certificates.map((item) => (
+      <li>
+        <strong>{t(item.title, lang)}</strong>, {item.issuer} ({item.year})
+        {item.proofUrl && (
+          <p>
+            <a href={item.proofUrl}>{UI[lang]['certificate.proof']}</a>
+          </p>
+        )}
+      </li>
+    ))
+  }
+</ul>

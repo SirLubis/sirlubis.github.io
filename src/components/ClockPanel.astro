@@ -1,0 +1,50 @@
+---
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import ClockFace from './ClockFace.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+---
+
+{/* Dibuka dari jam di bilah tugas. Kalendernya diisi scripts/calendar.ts. */}
+<div
+  id="clock-panel"
+  class="flyout clock-panel"
+  role="group"
+  aria-label={ui['calendar.open']}
+  data-calendar
+  data-ahead={ui['calendar.ahead']}
+  data-behind={ui['calendar.behind']}
+  hidden
+>
+  <div class="flyout-page" data-stay>
+    <p class="clock-today" data-calendar-today></p>
+    <div class="calendar">
+      <div class="calendar-head">
+        <button type="button" data-calendar-by="-1" aria-label={ui['calendar.previous']}>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8.5 1 3 6l5.5 5z"></path></svg>
+        </button>
+        <button type="button" data-calendar-by="0" title={ui['calendar.today']} aria-live="polite">
+          <span data-calendar-month></span>
+        </button>
+        <button type="button" data-calendar-by="1" aria-label={ui['calendar.next']}>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 1 9 6l-5.5 5z"></path></svg>
+        </button>
+      </div>
+      <table>
+        <thead><tr data-calendar-names></tr></thead>
+        <tbody data-calendar-days></tbody>
+      </table>
+    </div>
+    <div class="clock-big" data-clock>
+      <ClockFace id="big-clock" />
+      <p><time data-clock-time="full"></time></p>
+    </div>
+    <p class="clock-far" data-calendar-far hidden></p>
+  </div>
+</div>

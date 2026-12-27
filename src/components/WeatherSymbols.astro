@@ -1,0 +1,63 @@
+---
+// Gambar kecil untuk ramalan cuaca. Awan dan mataharinya mengilap seperti ikon lain di desktop.
+const drops = {
+  drizzle: ['M17 31l-1.4 3.6', 'M27 31l-1.4 3.6'],
+  rain: ['M14 30.5l-2.2 5.6', 'M22 30.5l-2.2 5.6', 'M30 30.5l-2.2 5.6'],
+  downpour: ['M11 30l-3 8', 'M17.5 30l-3 8', 'M24 30l-3 8', 'M30.5 30l-3 8', 'M37 30l-3 8'],
+  storm: ['M12 30.5l-2.2 5.6', 'M35 30.5l-2.2 5.6'],
+};
+const CLOUD = 'M13 30a8 8 0 0 1-.9-15.9A11.5 11.5 0 0 1 33.7 11.2 9.5 9.5 0 0 1 35.5 30z';
+const SHINE = 'M12.8 17a6.5 6.5 0 0 1 2.3-.4A9.3 9.3 0 0 1 32 14.2c-5-3.6-12-3.4-19.2 2.8z';
+---
+
+<svg width="0" height="0" aria-hidden="true" class="symbols">
+  <defs>
+    <radialGradient id="matahari" cx=".4" cy=".32" r=".75">
+      <stop offset="0" stop-color="#fffbd6"></stop>
+      <stop offset=".45" stop-color="#ffd84a"></stop>
+      <stop offset="1" stop-color="#f28a0c"></stop>
+    </radialGradient>
+    <linearGradient id="awan-putih" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"></stop>
+      <stop offset="1" stop-color="#b4d3ea"></stop>
+    </linearGradient>
+    <linearGradient id="awan-kelabu" x2="0" y2="1">
+      <stop offset="0" stop-color="#dfe8ef"></stop>
+      <stop offset="1" stop-color="#7f97aa"></stop>
+    </linearGradient>
+  </defs>
+  <symbol id="cuaca-clear" viewBox="0 0 48 40">
+    <g stroke="#ffcf3f" stroke-width="3" stroke-linecap="round">
+      {Array.from({ length: 8 }, (_, i) => <path d="M24 3.5v4" transform={`rotate(${i * 45} 24 20)`} />)}
+    </g>
+    <circle cx="24" cy="20" r="9.5" fill="url(#matahari)"></circle>
+  </symbol>
+  <symbol id="cuaca-hot" viewBox="0 0 48 40"><use href="#cuaca-clear"></use></symbol>
+  <symbol id="cuaca-cloudy" viewBox="0 0 48 40">
+    <circle cx="33" cy="13" r="9" fill="url(#matahari)"></circle>
+    <g transform="translate(-1 6)"><path d={CLOUD} fill="url(#awan-putih)"></path></g>
+  </symbol>
+  <symbol id="cuaca-overcast" viewBox="0 0 48 40">
+    <g transform="translate(9 -1) scale(.86)"><path d={CLOUD} fill="url(#awan-kelabu)"></path></g>
+    <g transform="translate(-2 6)"><path d={CLOUD} fill="url(#awan-putih)"></path></g>
+  </symbol>
+  <symbol id="cuaca-fog" viewBox="0 0 48 40">
+    <path d={CLOUD} fill="url(#awan-putih)"></path>
+    <path d="M8 34h28M14 38.5h26" stroke="#cfe0ec" stroke-width="2.6" stroke-linecap="round"></path>
+  </symbol>
+  {
+    Object.entries(drops).map(([kind, lines]) => (
+      <symbol id={`cuaca-${kind}`} viewBox="0 0 48 40">
+        <path d={lines.join('')} stroke="#74d3ff" stroke-width="2.6" stroke-linecap="round" />
+        <path d={CLOUD} fill="url(#awan-kelabu)" />
+        <path d={SHINE} fill="#fff" opacity=".55" />
+        {kind === 'storm' && <path d="M25 24l-7 9h5l-2.5 6.5 8.5-9.5h-5.5l3.5-6z" fill="#ffd84a" />}
+      </symbol>
+    ))
+  }
+  <symbol id="cuaca-snow" viewBox="0 0 48 40">
+    <path d={CLOUD} fill="url(#awan-kelabu)"></path>
+    <path d={SHINE} fill="#fff" opacity=".55"></path>
+    <g fill="#fff"><circle cx="14" cy="34" r="2.1"></circle><circle cx="23" cy="37" r="2.1"></circle><circle cx="32" cy="34" r="2.1"></circle></g>
+  </symbol>
+</svg>

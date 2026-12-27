@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import { MIRRORS, SHAPES, STAMPS, stampPath, TOOLS } from '../lib/paint';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+const pictures = import.meta.glob<{ default: ImageMetadata }>('../images/alat/*.webp', { eager: true });
+const pictureOf = (tool: string) => pictures[`../images/alat/${tool}.webp`]!.default;
+/** Garis tepi tiap bentuk, di kotak 24 kali 24. */
+const outlines: Record<(typeof SHAPES)[number], string> = {
+  line: 'M4 20 20 4',
+  arrow: 'M4 20 19 5M10 5h9v9',
+  box: 'M4 6h16v12H4z',
+  oval: 'M12 5c5 0 9 3 9 7s-4 7-9 7-9-3-9-7 4-7 9-7z',
+};
+/** Garis cerminnya. */
+const axes: Record<(typeof MIRRORS)[number], string> = {
+  1: 'M5 19C7 9 12 16 19 5',
+  2: 'M12 2v20M3 17c2-7 4-3 6-10M21 17c-2-7-4-3-6-10',
+  4: 'M12 2v20M2 12h20M4 9c2-1 3-2 5-5M20 9c-2-1-3-2-5-5M4 15c2 1 3 2 5 5M20 15c-2 1-3 2-5 5',
+  12: 'M12 12V2M12 12l8.660-5M12 12l8.660 5M12 12v10M12 12l-8.660 5M12 12l-8.660-5',
+};
+/** Gelap di atas, terang di bawahnya. */
+const palette = [
+  ['#000000', '#ffffff'],
+  ['#5f6f7d', '#c3ced8'],
+  ['#8a1c0c', '#e52413'],
+  ['#d3590a', '#ff9a1f'],
+  ['#c99a00', '#ffe14a'],
+  ['#2c6e1f', '#6cc92b'],
+  ['#0b7d74', '#4fe0c8'],
+  ['#0b4f9c', '#38b6ff'],
+  ['#3a2a9c', '#8d7bff'],
+  ['#8c1a78', '#ff7ac8'],
+  ['#6b3d16', '#d9a066'],
+];
+---
+
+{/* Lukis, dijalankan scripts/paint.ts. Gambarnya tetap di browser pengunjung. */}
+<div class="paint" data-paint>
+  <div class="paint-bar">
+    <div class="paint-group is-tools" role="group" aria-label={ui['paint.tools']}>
+      <div class="paint-tools">
+        {
+          TOOLS.map((tool, i) => (
+            <button type="button" data-paint-tool={tool} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={ui[`paint.${tool}`]} title={ui[`paint.${tool}`]}>
+              <Image src={pictureOf(tool)} width={72} alt="" />
+            </button>
+          ))
+        }
+      </div>
+      <p aria-hidden="true" data-paint-name>{ui['paint.gel']}</p>
+    </div>
+    <div class="paint-group is-size">
+      <div class="paint-size">
+        <span class="paint-dot" aria-hidden="true"><i data-paint-dot></i></span>
+        <input type="range" min="2" max="70" value="22" aria-label={ui['paint.size']} data-paint-size />
+      </div>
+      <p aria-hidden="true">{ui['paint.size']}</p>
+    </div>
+    <div class="paint-group is-colours" role="group" aria-label={ui['paint.colour']}>
+      <div class="paint-colours">
+        <label class="paint-now" title={ui['paint.mix']}>
+          <input type="color" value="#38b6ff" aria-label={ui['paint.mix']} data-paint-mix />
+        </label>
+        <div class="paint-wells">
+          {
+            palette.flat().map((colour) => (
+              <button type="button" style={`--well: ${colour}`} data-paint-colour={colour} aria-label={colour} />
+            ))
+          }
+        </div>
+      </div>
+      <p aria-hidden="true">{ui['paint.colour']}</p>
+    </div>
+    <div class="paint-group is-mirror" role="group" aria-label={ui['paint.mirror']}>
+      <div class="paint-options">
+        {
+          MIRRORS.map((many) => (
+            <button type="button" data-paint-mirror={many} aria-pressed={many === 1 ? 'true' : 'false'} aria-label={ui[`paint.mirror${many}`]} title={ui[`paint.mirror${many}`]}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={axes[many]} /></svg>
+            </button>
+          ))
+        }
+      </div>
+      <p aria-hidden="true">{ui['paint.mirror']}</p>
+    </div>
+  </div>
+  <div class="paint-desk" data-paint-desk>
+    <canvas tabindex="0" role="application" aria-label={ui['paint.paper']} data-paint-paper></canvas>
+    <span class="paint-cross" data-paint-cross hidden></span>
+    {/* Pilihan bentuk, hanya untuk alat Cap dan Bentuk. */}
+    <div class="paint-kinds" role="group" aria-label={ui['paint.stamp']} data-paint-kinds="stamp" hidden>
+      {
+        STAMPS.map((kind, i) => (
+          <button type="button" data-paint-kind={kind} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={ui[`stamp.${kind}`]} title={ui[`stamp.${kind}`]}>
+            <svg viewBox="-1.15 -1.15 2.3 2.3" aria-hidden="true"><path d={stampPath(kind)} /></svg>
+          </button>
+        ))
+      }
+    </div>
+    <div class="paint-kinds is-lines" role="group" aria-label={ui['paint.shape']} data-paint-kinds="shape" hidden>
+      {
+        SHAPES.map((kind, i) => (
+          <button type="button" data-paint-kind={kind} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={ui[`shape.${kind}`]} title={ui[`shape.${kind}`]}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d={outlines[kind]} /></svg>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</div>

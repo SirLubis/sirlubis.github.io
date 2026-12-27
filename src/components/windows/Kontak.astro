@@ -1,0 +1,92 @@
+---
+import type { Site } from '../../data';
+import { UI } from '../../i18n';
+import { accountNote, contactsOf, cvPath } from '../../lib/content';
+import type { Locale } from '../../lib/i18n';
+import Avatar from '../Avatar.astro';
+import ContactButton from '../ContactButton.astro';
+import Icon from '../Icon.astro';
+import Seeking from '../Seeking.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const { profile } = site;
+const ui = UI[lang];
+const cv = cvPath(profile, lang, import.meta.env.BASE_URL);
+---
+
+{/* Airnya digerakkan scripts/water.ts. Tanpa WebGL, fotonya tetap tampil sebagai latar. */}
+<div class="pool" data-water>
+  <canvas hidden aria-hidden="true"></canvas>
+  <div class="contact-card" data-floating data-contact-card>
+    <div class="contact-person">
+      <Avatar profile={profile} />
+      <div>
+        <h3>{profile.name}</h3>
+        <p>{accountNote(profile, lang)}</p>
+        <Seeking profile={profile} lang={lang} />
+      </div>
+    </div>
+    <ul class="contact-tasks">
+      {
+        contactsOf(profile).map((contact) => (
+          <li class:list={{ 'task-wide': contact.id === 'email' }}>
+            <ContactButton contact={contact} lang={lang} />
+            {/* Komputer tanpa program email: alamatnya tinggal disalin. */}
+            {contact.id === 'email' && (
+              <button
+                type="button"
+                class="task-button task-copy"
+                data-copy={contact.text}
+                aria-label={`${ui['contact.copy']}: ${ui['contact.email']}`}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8.5 3.5h8l3.5 3.5v10h-11.5zM16 3.5v4h4M8.5 7h-4.5v13.5h11.5v-3.5" />
+                  <path d="M4.5 12.5l5 5 10-11" />
+                </svg>
+                <span>{ui['contact.copy']}</span>
+                <span>{ui['contact.copied']}</span>
+              </button>
+            )}
+          </li>
+        ))
+      }
+      {
+        cv && (
+          <>
+            <li>
+              <a class="task-button" href={cv}>
+                <Icon name="cv" size={48} />
+                <strong>{ui['cv.view']}</strong>
+              </a>
+            </li>
+            <li>
+              <a class="task-button" href={cv} download>
+                {/* Bola kaca hijau dengan panah turun, seperti tombol unduh lama. */}
+                <svg viewBox="0 0 48 48" aria-hidden="true">
+                  <circle cx="24" cy="24" r="21" fill="#0d5c1c" />
+                  <circle cx="24" cy="24" r="19.5" fill="url(#unduh)" />
+                  <path d="M24 11v18M15.5 22.5l8.5 8.5 8.5-8.5M14.5 36.5h19" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                  <ellipse cx="24" cy="14.5" rx="14.5" ry="9" fill="#fff" opacity=".34" />
+                  <defs>
+                    <radialGradient id="unduh" cx=".5" cy="1.05" r="1">
+                      <stop stop-color="#b9f25a" />
+                      <stop offset=".45" stop-color="#3fae2c" />
+                      <stop offset="1" stop-color="#14741f" />
+                    </radialGradient>
+                  </defs>
+                </svg>
+                <strong>{ui['cv.download']}</strong>
+              </a>
+            </li>
+          </>
+        )
+      }
+    </ul>
+    <p class="visually-hidden" role="status" data-text={ui['contact.copied']}></p>
+  </div>
+</div>

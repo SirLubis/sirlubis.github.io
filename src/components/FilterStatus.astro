@@ -1,0 +1,32 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import { searchIdeas } from '../lib/search';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+---
+
+{/* Diisi dan ditampilkan oleh scripts/project-filter.ts. */}
+<div class="filter-status" data-search-status>
+  <p role="status" data-search-count data-template={ui['search.count']}></p>
+  <button type="button" data-search-clear>{ui['search.clear']}</button>
+</div>
+<div class="filter-empty" data-search-empty hidden>
+  <p>{ui['search.empty']}</p>
+  <p class="actions">
+    {
+      searchIdeas(site.projects, lang).map((idea) => (
+        <button type="button" data-search-idea={idea}>
+          {idea}
+        </button>
+      ))
+    }
+  </p>
+</div>

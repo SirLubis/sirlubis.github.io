@@ -1,0 +1,40 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { kindsOf, schoolLine, toolsOf } from '../lib/content';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+// Hanya dari data yang sudah ada. Baris yang kosong tidak tampil.
+const rows: [string, string[]][] = [
+  [
+    ui['about.education'],
+    site.profile.education.map((school) => schoolLine(school, lang)),
+  ],
+  [ui['about.kinds'], [kindsOf(site.projects).map((kind) => ui[`kind.${kind}`]).join(', ')]],
+  [ui['about.tools'], [toolsOf(site.projects).join(', ')]],
+  [ui['about.apps'], [site.profile.apps.join(', ')]],
+];
+---
+
+<dl class="facts">
+  {
+    rows
+      .map(([name, values]) => [name, values.filter(Boolean)] as const)
+      .filter(([, values]) => values.length > 0)
+      .map(([name, values]) => (
+        <div>
+          <dt>{name}</dt>
+          {values.map((value) => (
+            <dd>{value}</dd>
+          ))}
+        </div>
+      ))
+  }
+</dl>

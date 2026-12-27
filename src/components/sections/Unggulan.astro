@@ -1,0 +1,14 @@
+---
+import type { Site } from '../../data';
+import type { Locale } from '../../lib/i18n';
+import Exhibit from '../Exhibit.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+---
+
+{site.featured.map((project) => <Exhibit project={project} lang={lang} />)}

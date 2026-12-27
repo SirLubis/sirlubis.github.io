@@ -1,0 +1,22 @@
+---
+import type { Site } from '../data';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  schools: Site['profile']['education'];
+  lang: Locale;
+}
+
+const { schools, lang } = Astro.props;
+---
+
+{
+  schools.map(({ institution, program, period, note }) => (
+    <dd class="school">
+      <strong>{institution}</strong>
+      {program && <span>{t(program, lang)}</span>}
+      {period && <span>{t(period, lang)}</span>}
+      {note && <span>{t(note, lang)}</span>}
+    </dd>
+  ))
+}

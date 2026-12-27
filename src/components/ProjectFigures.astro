@@ -1,0 +1,26 @@
+---
+import type { Project } from '../data';
+import { UI } from '../i18n';
+import { htmlLang, t, type Locale } from '../lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+}
+
+const { project, lang } = Astro.props;
+const number = new Intl.NumberFormat(htmlLang(lang));
+---
+
+{
+  project.figures.length > 0 && (
+    <ul class="figures" aria-label={UI[lang]['project.figures']}>
+      {project.figures.map(({ value, label }) => (
+        <li>
+          <strong>{number.format(value)}</strong>
+          {t(label, lang)}
+        </li>
+      ))}
+    </ul>
+  )
+}

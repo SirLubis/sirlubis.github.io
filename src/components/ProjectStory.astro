@@ -1,0 +1,41 @@
+---
+import type { Project } from '../data';
+import ContentImage from './ContentImage.astro';
+import { UI } from '../i18n';
+import { keepTogether, t, type Locale } from '../lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+  heading: 'h2' | 'h4';
+}
+
+const { project, lang, heading: Heading } = Astro.props;
+---
+
+{/* Urutan kerjanya. Tiap langkah berdampingan dengan gambar buktinya. */}
+{
+  project.steps.length > 0 && (
+    <section class="steps">
+      <Heading>{UI[lang]['project.steps']}</Heading>
+      <ol>
+        {project.steps.map((step, i) => {
+          const picture = project.images.find((image) => image.step === i + 1);
+          return (
+            <li>
+              <p>{t(step, lang)}</p>
+              {picture && (
+                <figure>
+                  <div class="cover-face">
+                    <ContentImage src={picture.src} alt={t(picture.alt, lang)} />
+                  </div>
+                  {picture.caption && <figcaption>{keepTogether(t(picture.caption, lang))}</figcaption>}
+                </figure>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )
+}

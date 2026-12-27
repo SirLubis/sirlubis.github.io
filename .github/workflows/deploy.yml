@@ -1,0 +1,44 @@
+# Setiap kali branch main di-push: tes, buat website, lalu terbitkan ke GitHub Pages.
+# Panduan resmi: https://docs.astro.build/en/guides/deploy/github/
+name: Terbitkan ke GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Bisa juga dijalankan manual dari tab Actions.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Alamatnya mengikuti nama akun dan nama repository, jadi tidak perlu diisi.
+      # Untuk alamat lain, isi variabel SITE_URL di Settings > Secrets and variables > Actions > Variables.
+      SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
+      # Repository bernama NAMA-AKUN.github.io tampil tanpa folder. Yang lain memakai nama repository-nya.
+      BASE_PATH: ${{ github.event.repository.name == format('{0}.github.io', github.repository_owner) && '/' || format('/{0}', github.event.repository.name) }}
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v7
+      - name: Tes, lalu buat website
+        uses: withastro/action@v6
+        with:
+          node-version: 26
+          # Jika ada tes yang gagal, website lama tetap tampil.
+          build-cmd: npm test && npm run build
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Terbitkan
+        id: deployment
+        uses: actions/deploy-pages@v5

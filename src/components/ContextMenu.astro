@@ -1,0 +1,47 @@
+---
+import { UI } from '../i18n';
+import { localePath, type Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+---
+
+{/* Menu klik kanan di desktop (scripts/context-menu.ts). Semua isinya juga ada di menu Start. */}
+<div class="context-menu" role="menu" aria-label={ui['menu.label']} data-context-menu hidden>
+  <button type="button" role="menuitem" data-refresh>{ui['menu.refresh']}</button>
+  <hr />
+  <button type="button" class="wide-only" role="menuitemradio" aria-checked="false" data-icon-size="besar">{ui['icon.large']}</button>
+  <button type="button" class="wide-only" role="menuitemradio" aria-checked="true" data-icon-size="">{ui['icon.medium']}</button>
+  <button type="button" class="wide-only" role="menuitemradio" aria-checked="false" data-icon-size="kecil">{ui['icon.small']}</button>
+  <button type="button" class="wide-only" role="menuitem" data-icon-sort>{ui['icon.sort']}</button>
+  <button type="button" class="wide-only" role="menuitem" data-icon-reset>{ui['icon.reset']}</button>
+  <hr class="wide-only" />
+  <button type="button" role="menuitem" data-open="latar"><Icon name="latar" size={20} />{ui['section.latar']}</button>
+  <button type="button" role="menuitem" data-open="tebak"><Icon name="tebak" size={20} />{ui['section.tebak']}</button>
+  <hr />
+  <button type="button" role="menuitem" data-open="tentang"><Icon name="tentang" size={20} />{ui['section.tentang']}</button>
+  <a role="menuitem" href={localePath(import.meta.env.BASE_URL, lang, 'ringkas/')}><Icon name="ringkas" size={20} />{ui['compact.title']}</a>
+</div>
+
+{/* Klik kanan di ikon desktop. */}
+<div class="context-menu is-plain" role="menu" aria-label={ui['icon.menu']} data-icon-menu hidden>
+  <button type="button" class="is-default" role="menuitem" data-icon-do="open">{ui['icon.open']}</button>
+  <hr />
+  <button type="button" class="wide-only" role="menuitem" data-icon-do="discard">{ui['icon.discard']}</button>
+</div>
+
+{/* Klik kanan di bilah tugas. Yang pertama untuk tombol yang diklik. */}
+<div class="context-menu is-plain" role="menu" aria-label={ui['taskbar.menu']} data-taskbar-menu hidden>
+  <button type="button" class="is-default" role="menuitem" data-task-do data-open-label={ui['taskbar.open']} data-close-label={ui['taskbar.close']} hidden></button>
+  <hr hidden />
+  <button type="button" role="menuitem" data-arrange="cascade">{ui['taskbar.cascade']}</button>
+  <button type="button" role="menuitem" data-arrange="tile">{ui['taskbar.tile']}</button>
+  <button type="button" role="menuitem" data-flip-open>{ui['taskbar.flip']}</button>
+  <hr />
+  <button type="button" role="menuitem" data-show-desktop>{ui['taskbar.showDesktop']}</button>
+</div>

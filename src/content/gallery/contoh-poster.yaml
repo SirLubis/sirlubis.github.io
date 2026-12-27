@@ -1,0 +1,10 @@
+# Contoh untuk pengujian. Tidak pernah tampil di website asli (sample: true).
+category: poster
+title:
+  id: "[CONTOH] Judul poster"
+alt:
+  id: "[CONTOH] Keterangan poster"
+src: "../gambar/contoh.png"
+published: true
+group: false
+sample: true

@@ -1,0 +1,54 @@
+---
+import { UI } from '../i18n';
+import type { IconId, Kind, WindowId } from '../lib/content';
+import type { Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Jendela tempat panel ini berada. */
+  current: WindowId;
+  icons: IconId[];
+  kinds: Kind[];
+  lang: Locale;
+}
+
+const { current, icons, kinds, lang } = Astro.props;
+const ui = UI[lang];
+---
+
+<nav class="nav-pane" aria-label={ui['window.sections']}>
+  <h3>{ui['window.sections']}</h3>
+  <ul>
+    {
+      icons.map((icon) => (
+        <li>
+          <button type="button" data-switch={icon} aria-current={icon === current ? 'page' : undefined}>
+            <Icon name={icon} size={24} />
+            {ui[`section.${icon}`]}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  {
+    kinds.length > 0 && (
+      <>
+        <h3>{ui['about.kinds']}</h3>
+        <ul>
+          {kinds.map((kind) => (
+            <li>
+              {/* Di jendela Proyek menjadi saringan, di jendela lain membuka Proyek yang tersaring. */}
+              <button
+                type="button"
+                data-kind={kind}
+                aria-pressed={current === 'proyek' ? 'false' : undefined}
+              >
+                {ui[`kind.${kind}`]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</nav>

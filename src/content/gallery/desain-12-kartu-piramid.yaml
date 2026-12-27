@@ -1,0 +1,28 @@
+category: desain
+title:
+  id: "Kartu Biro Piramid"
+  en: "Biro Piramid card"
+  ja: "Biro Piramid の紹介カード"
+  zh: "Biro Piramid 介绍卡片"
+  es: "Tarjeta de Biro Piramid"
+  pt: "Cartão do Biro Piramid"
+  hi: "Biro Piramid का कार्ड"
+note:
+  id: "Elemen website HMD Geografi UI, 2025"
+  en: "Website element for HMD Geografi UI, the geography student association, 2025"
+  ja: "地理学科学生会 HMD Geografi UI のウェブサイト用素材、2025 年"
+  zh: "地理系学生会 HMD Geografi UI 网站的页面元素，2025 年"
+  es: "Elemento del sitio web de HMD Geografi UI, la asociación de estudiantes de Geografía, 2025"
+  pt: "Elemento do site da HMD Geografi UI, a associação de estudantes de Geografia, 2025"
+  hi: "भूगोल छात्र संघ HMD Geografi UI की वेबसाइट का एक हिस्सा, 2025"
+alt:
+  id: "Kartu lebar berlogo piramida emas di atas biru, dengan tiga tugas Biro Piramid di sampingnya."
+  en: "Wide card with a gold pyramid emblem on blue, and the three duties of Biro Piramid beside it."
+  ja: "青地に金のピラミッドのマークを置いた横長のカード。隣に Biro Piramid の 3 つの役割を並べている。"
+  zh: "横向卡片，蓝底上有金色金字塔标志，旁边列出 Biro Piramid 的三项职责。"
+  es: "Tarjeta ancha con un emblema de pirámide dorada sobre azul y, al lado, las tres tareas de Biro Piramid."
+  pt: "Cartão largo com um emblema de pirâmide dourada sobre azul e, ao lado, as três tarefas do Biro Piramid."
+  hi: "चौड़ा कार्ड, नीले रंग पर सुनहरे पिरामिड का चिह्न, और बगल में Biro Piramid के तीन काम।"
+src: "../gambar/desain-kartu-piramid.jpg"
+published: true
+group: false

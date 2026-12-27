@@ -1,0 +1,29 @@
+---
+import type { Project } from '../data';
+import { UI } from '../i18n';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+  heading: 'h2' | 'h4';
+}
+
+const { project, lang, heading: Heading } = Astro.props;
+---
+
+{
+  project.features.length > 0 && (
+    <section class="features">
+      <Heading>{UI[lang]['project.features']}</Heading>
+      <ul>
+        {project.features.map(({ title, note }) => (
+          <li>
+            <strong>{t(title, lang)}</strong>
+            <span>{t(note, lang)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

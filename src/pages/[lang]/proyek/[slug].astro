@@ -1,0 +1,49 @@
+---
+import BackLink from '../../../components/BackLink.astro';
+import PageHero from '../../../components/PageHero.astro';
+import ProjectDetail from '../../../components/ProjectDetail.astro';
+import { loadSite, type Project } from '../../../data';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { localePath, LOCALES, t, type Locale } from '../../../lib/i18n';
+
+export async function getStaticPaths() {
+  const { projects, profile } = await loadSite();
+  return LOCALES.flatMap((lang) =>
+    projects.map((project) => ({
+      params: { lang, slug: project.slug },
+      props: { lang, project, owner: profile.name },
+    })),
+  );
+}
+
+interface Props {
+  lang: Locale;
+  project: Project;
+  owner: string;
+}
+
+const { lang, project, owner } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const title = t(project.title, lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={`${title} | ${owner}`}
+  description={t(project.goal, lang)}
+  image={project.images[0]?.src.src}
+>
+  <div class="page">
+    {/* Desktop membuka jendela Proyek dan menggulir ke proyek ini. */}
+    <PageHero lang={lang} title={title} target={`#proyek-${project.slug}`} short>
+      <p slot="above"><a href={localePath(base, lang, 'ringkas/')}>{owner}</a></p>
+    </PageHero>
+    <main>
+      <section>
+        <p class="project-goal">{t(project.goal, lang)}</p>
+        <ProjectDetail project={project} lang={lang} />
+        <p class="page-end"><BackLink lang={lang} target={`#proyek-${project.slug}`} /></p>
+      </section>
+    </main>
+  </div>
+</BaseLayout>

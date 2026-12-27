@@ -1,0 +1,28 @@
+category: desain
+title:
+  id: "Cakrawala Geo: kebakaran hutan dan erupsi"
+  en: "Cakrawala Geo: forest fires and eruptions"
+  ja: "Cakrawala Geo：森林火災と噴火"
+  zh: "Cakrawala Geo：森林火灾与火山喷发"
+  es: "Cakrawala Geo: incendios forestales y erupciones"
+  pt: "Cakrawala Geo: incêndios florestais e erupções"
+  hi: "Cakrawala Geo: जंगल की आग और ज्वालामुखी"
+note:
+  id: "Sampul seri konten HMD Geografi UI, 2026"
+  en: "Cover of a content series for HMD Geografi UI, the geography student association, 2026"
+  ja: "地理学科学生会 HMD Geografi UI の連載コンテンツの表紙、2026 年"
+  zh: "地理系学生会 HMD Geografi UI 系列内容的封面，2026 年"
+  es: "Portada de una serie de contenidos para HMD Geografi UI, la asociación de estudiantes de Geografía, 2026"
+  pt: "Capa de uma série de conteúdo para a HMD Geografi UI, a associação de estudantes de Geografia, 2026"
+  hi: "भूगोल छात्र संघ HMD Geografi UI की सामग्री श्रृंखला का कवर, 2026"
+alt:
+  id: "Sampul hijau ke ungu dengan dua foto miring: hutan yang terbakar pada malam hari dan gunung berapi yang meletus."
+  en: "Green-to-purple cover with two tilted photos: a forest burning at night and an erupting volcano."
+  ja: "緑から紫へ変わる表紙。夜に燃える森と噴火する火山の写真を斜めに並べている。"
+  zh: "绿紫渐变封面，斜放两张照片：夜间燃烧的森林和正在喷发的火山。"
+  es: "Portada de verde a morado con dos fotos inclinadas: un bosque en llamas de noche y un volcán en erupción."
+  pt: "Capa de verde a roxo com duas fotos inclinadas: uma floresta em chamas à noite e um vulcão em erupção."
+  hi: "हरे से बैंगनी रंग का कवर, दो तिरछी तस्वीरों के साथ: रात में जलता जंगल और फटता ज्वालामुखी।"
+src: "../gambar/desain-kebakaran-erupsi.jpg"
+published: true
+group: false

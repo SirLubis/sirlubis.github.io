@@ -1,0 +1,48 @@
+---
+import type { Project } from '../data';
+import { UI } from '../i18n';
+import { t, type Locale } from '../lib/i18n';
+import ContentImage from './ContentImage.astro';
+import ProjectFacts from './ProjectFacts.astro';
+import ProjectFeatures from './ProjectFeatures.astro';
+import ProjectFigures from './ProjectFigures.astro';
+import ProjectFindings from './ProjectFindings.astro';
+import ProjectStory from './ProjectStory.astro';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+}
+
+const { project, lang } = Astro.props;
+const ui = UI[lang];
+const [image] = project.images;
+---
+
+<div class="project">
+  {
+    image && (
+      <div>
+        <div class="cover-face" style={`view-transition-name: karya-${project.slug}`}>
+          <ContentImage src={image.src} alt={t(image.alt, lang)} />
+        </div>
+        <ProjectFigures project={project} lang={lang} />
+      </div>
+    )
+  }
+  <div>
+    {project.group && <p class="badge">{ui['project.group']}</p>}
+    <ProjectFacts project={project} lang={lang} without="project.goal" />
+    {
+      (project.demoUrl || project.repoUrl) && (
+        <p class="actions">
+          {project.demoUrl && <a class="gel" href={project.demoUrl}>{ui['project.demo']}</a>}
+          {project.repoUrl && <a class="gel gel-clear" href={project.repoUrl}>{ui['project.repo']}</a>}
+        </p>
+      )
+    }
+  </div>
+</div>
+<ProjectStory project={project} lang={lang} heading="h2" />
+<ProjectFindings project={project} lang={lang} heading="h2" />
+<ProjectFeatures project={project} lang={lang} heading="h2" />

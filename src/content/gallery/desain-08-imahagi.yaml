@@ -1,0 +1,28 @@
+category: desain
+title:
+  id: "Mengenal IMAHAGI"
+  en: "Getting to know IMAHAGI"
+  ja: "IMAHAGI を知る"
+  zh: "认识 IMAHAGI"
+  es: "Conocer IMAHAGI"
+  pt: "Conhecendo a IMAHAGI"
+  hi: "IMAHAGI को जानें"
+note:
+  id: "Sampul seri konten HMD Geografi UI, 2026"
+  en: "Cover of a content series for HMD Geografi UI, the geography student association, 2026"
+  ja: "地理学科学生会 HMD Geografi UI の連載コンテンツの表紙、2026 年"
+  zh: "地理系学生会 HMD Geografi UI 系列内容的封面，2026 年"
+  es: "Portada de una serie de contenidos para HMD Geografi UI, la asociación de estudiantes de Geografía, 2026"
+  pt: "Capa de uma série de conteúdo para a HMD Geografi UI, a associação de estudantes de Geografia, 2026"
+  hi: "भूगोल छात्र संघ HMD Geografi UI की सामग्री श्रृंखला का कवर, 2026"
+alt:
+  id: "Sampul cokelat tentang IMAHAGI, ikatan mahasiswa geografi se-Indonesia, dengan foto orang berpikir dan logo organisasinya."
+  en: "Brown cover about IMAHAGI, the Indonesian geography students’ association, with a photo of a person thinking and the association’s logo."
+  ja: "インドネシア地理学生連盟 IMAHAGI を紹介する茶色の表紙。考え込む人の写真と連盟のロゴを載せている。"
+  zh: "棕色封面，介绍印度尼西亚地理学生联合会 IMAHAGI，配有一人思考的照片和该会标志。"
+  es: "Portada marrón sobre IMAHAGI, la asociación de estudiantes de Geografía de Indonesia, con la foto de una persona pensativa y su logotipo."
+  pt: "Capa marrom sobre a IMAHAGI, a associação de estudantes de Geografia da Indonésia, com a foto de uma pessoa pensativa e o logotipo."
+  hi: "इंडोनेशिया के भूगोल छात्रों के संघ IMAHAGI पर भूरा कवर, सोचते हुए व्यक्ति की तस्वीर और संघ के लोगो के साथ।"
+src: "../gambar/desain-imahagi.jpg"
+published: true
+group: false

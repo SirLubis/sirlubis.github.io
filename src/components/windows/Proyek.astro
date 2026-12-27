@@ -1,0 +1,60 @@
+---
+import type { Site } from '../../data';
+import { UI } from '../../i18n';
+import { hasText } from '../../lib/content';
+import { localePath, t, type Locale } from '../../lib/i18n';
+import ProjectFacts from '../ProjectFacts.astro';
+import ProjectFeatures from '../ProjectFeatures.astro';
+import ProjectFigures from '../ProjectFigures.astro';
+import ProjectFindings from '../ProjectFindings.astro';
+import ProjectPicture from '../ProjectPicture.astro';
+import ProjectStory from '../ProjectStory.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const base = import.meta.env.BASE_URL;
+---
+
+{
+  site.projects.map((project) => (
+    <article
+      class="work"
+      id={`proyek-${project.slug}`}
+      data-work={project.slug}
+      data-work-kind={project.kind}
+      data-kind-name={project.kind && ui[`kind.${project.kind}`]}
+    >
+      <header class="work-stage">
+        <ProjectPicture project={project} lang={lang} />
+        <div>
+          {project.icon && <img src={project.icon.src} alt="" width="56" height="56" loading="lazy" />}
+          <h3>
+            <a href={localePath(base, lang, `proyek/${project.slug}/`)}>{t(project.title, lang)}</a>
+          </h3>
+          {hasText(project.summary) && <p class="work-summary">{t(project.summary, lang)}</p>}
+          {project.group && <p class="badge">{ui['project.group']}</p>}
+          {(project.demoUrl || project.repoUrl) && (
+            <p class="actions">
+              {project.demoUrl && (
+                <a class="blue-button" href={project.demoUrl}>{ui['project.demo']}</a>
+              )}
+              {project.repoUrl && (
+                <a class="blue-button" href={project.repoUrl}>{ui['project.repo']}</a>
+              )}
+            </p>
+          )}
+        </div>
+      </header>
+      <ProjectFigures project={project} lang={lang} />
+      <ProjectFacts project={project} lang={lang} />
+      <ProjectStory project={project} lang={lang} heading="h4" />
+      <ProjectFindings project={project} lang={lang} heading="h4" />
+      <ProjectFeatures project={project} lang={lang} heading="h4" />
+    </article>
+  ))
+}

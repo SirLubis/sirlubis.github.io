@@ -1,0 +1,292 @@
+title:
+  id: "Peta Rawan Banjir"
+  en: "Flood Susceptibility Map"
+  ja: "洪水危険度マップ"
+  zh: "洪水易发区地图"
+  es: "Mapa de zonas inundables"
+  pt: "Mapa de áreas inundáveis"
+  hi: "बाढ़ संभावित क्षेत्र का नक्शा"
+summary:
+  id: "Dari lereng, sungai, dan lahan"
+  en: "From slope, rivers, and land use"
+  ja: "傾斜・川・土地利用から"
+  zh: "基于坡度、河流和土地利用"
+  es: "Según pendiente, ríos y suelo"
+  pt: "Por declive, rios e uso do solo"
+  hi: "ढलान, नदी और भूमि उपयोग से"
+goal:
+  id: "Memetakan bagian Pancoran Mas, Depok, yang paling rawan banjir, dari kemiringan lereng, jarak ke sungai, dan penggunaan lahan."
+  en: "Map which parts of Pancoran Mas, Depok, are most prone to flooding, based on slope, distance to rivers, and land use."
+  ja: "傾斜、川からの距離、土地利用をもとに、デポック市パンチョランマスで洪水が起きやすい場所を地図にすること。"
+  zh: "根据坡度、与河流的距离和土地利用，绘制德波市潘乔兰马斯最易发生洪水的区域。"
+  es: "Trazar qué partes de Pancoran Mas, en Depok, son más propensas a inundarse, según la pendiente, la distancia a los ríos y el uso del suelo."
+  pt: "Mapear quais partes de Pancoran Mas, em Depok, são mais propensas a inundações, com base no declive, na distância dos rios e no uso do solo."
+  hi: "ढलान, नदी से दूरी और भूमि उपयोग के आधार पर देपोक के पांचोरान मास में बाढ़ की सबसे ज़्यादा संभावना वाले हिस्सों का नक्शा बनाना।"
+role:
+  id: "Tugas perorangan Praktikum Sistem Informasi Geografis: memberi skor, menumpuk data, dan menyusun petanya di QGIS. Datanya dari praktikum. Hitungan luas, uji bobot, dan gambar di halaman ini ditambahkan belakangan dengan bantuan AI."
+  en: "An individual assignment for the Geographic Information Systems practicum: scoring, overlaying the data, and laying out the map in QGIS. The data came from the class. The area figures, the weight test, and the images on this page were added later with AI assistance."
+  ja: "地理情報システム実習の個人課題。QGIS でスコア付け、データの重ね合わせ、地図の作成を行った。データは実習のもの。面積の集計、重みの検証、このページの画像は、後から AI の助けを借りて加えた。"
+  zh: "地理信息系统实习课的个人作业：在 QGIS 中评分、叠加数据并制图。数据来自课程。面积统计、权重检验和本页图片是后来借助 AI 补充的。"
+  es: "Trabajo individual de la práctica de Sistemas de Información Geográfica: puntuar, superponer los datos y componer el mapa en QGIS. Los datos son de la asignatura. Las superficies, la prueba de pesos y las imágenes de esta página se añadieron después con ayuda de IA."
+  pt: "Trabalho individual da prática de Sistemas de Informação Geográfica: pontuar, sobrepor os dados e montar o mapa no QGIS. Os dados são da disciplina. As áreas, o teste de pesos e as imagens desta página foram acrescentados depois com ajuda de IA."
+  hi: "भौगोलिक सूचना प्रणाली के प्रैक्टिकल का अकेले किया गया असाइनमेंट: QGIS में अंक देना, डेटा को एक के ऊपर एक रखना और नक्शा तैयार करना। डेटा प्रैक्टिकल का है। क्षेत्रफल की गणना, भार की जाँच और इस पेज के चित्र बाद में AI की मदद से जोड़े गए।"
+result:
+  id: "Peta tiga kelas untuk 2.979 hektare: 39% sangat rawan, 56% rawan, dan 5% cukup rawan."
+  en: "A three-class map of 2,979 hectares: 39% highly prone, 56% prone, and 5% fairly prone."
+  ja: "2,979 ヘクタールを 3 段階に分けた地図。危険度は「とても高い」39%、「高い」56%、「やや高い」5%。"
+  zh: "覆盖 2,979 公顷的三级地图：极易发 39%，易发 56%，较易发 5%。"
+  es: "Un mapa de tres clases para 2.979 hectáreas: 39% muy propensas, 56% propensas y 5% algo propensas."
+  pt: "Um mapa de três classes para 2.979 hectares: 39% muito propensos, 56% propensos e 5% um pouco propensos."
+  hi: "2,979 हेक्टेयर का तीन श्रेणियों वाला नक्शा: 39% में संभावना बहुत ज़्यादा, 56% में ज़्यादा और 5% में कुछ कम।"
+location:
+  place:
+    id: "Pancoran Mas"
+    ja: "パンチョランマス"
+    zh: "潘乔兰马斯"
+    hi: "पांचोरान मास"
+  lat: -6.40
+  lon: 106.80
+challenge:
+  id: "Tidak ada bobot yang pasti benar. Di tugasnya ketiga faktor dianggap sama penting, jadi anggapan itu diuji dengan tiga susunan bobot lain."
+  en: "No set of weights is certain to be right. The assignment treated all three factors as equally important, so that assumption was tested with three other sets of weights."
+  ja: "確実に正しい重みはない。課題では 3 つの要因を同じ重さとしたため、その前提をほかの 3 通りの重みで検証した。"
+  zh: "没有绝对正确的权重。作业中把三个因素视为同等重要，因此又用另外三组权重检验了这一假设。"
+  es: "Ningún reparto de pesos es seguro. El trabajo trató los tres factores como igual de importantes, así que ese supuesto se probó con otros tres repartos."
+  pt: "Nenhuma combinação de pesos é garantida. O trabalho tratou os três fatores como igualmente importantes, então essa suposição foi testada com outras três combinações."
+  hi: "कोई भी भार पक्के तौर पर सही नहीं होता। असाइनमेंट में तीनों कारकों को बराबर माना गया था, इसलिए उस मान्यता को भार के तीन और तरीकों से जाँचा गया।"
+# Angka yang bisa dibuktikan dari datanya.
+figures:
+  - value: 2979
+    label:
+      id: "hektare dipetakan"
+      en: "hectares mapped"
+      ja: "ヘクタールを地図化"
+      zh: "公顷制图面积"
+      es: "hectáreas en el mapa"
+      pt: "hectares mapeados"
+      hi: "हेक्टेयर का नक्शा"
+  - value: 3
+    label:
+      id: "faktor ditumpuk"
+      en: "factors overlaid"
+      ja: "要因を重ね合わせ"
+      zh: "个叠加因素"
+      es: "factores superpuestos"
+      pt: "fatores sobrepostos"
+      hi: "कारक एक साथ रखे गए"
+  - value: 1175
+    label:
+      id: "bidang hasil tumpukan"
+      en: "polygons after overlay"
+      ja: "重ね合わせ後の区画"
+      zh: "个叠加后的图斑"
+      es: "polígonos resultantes"
+      pt: "polígonos resultantes"
+      hi: "बने हुए हिस्से"
+  - value: 4
+    label:
+      id: "susunan bobot diuji"
+      en: "sets of weights tested"
+      ja: "通りの重みを検証"
+      zh: "组权重经过检验"
+      es: "repartos de pesos probados"
+      pt: "combinações de pesos testadas"
+      hi: "तरह के भार जाँचे गए"
+steps:
+  - id: "Tiap faktor diberi skor 1 sampai 3. Makin landai lerengnya, makin dekat sungainya, dan makin terbangun lahannya, makin tinggi skornya. Lahan lebih dari 200 m dari sungai mendapat 0."
+    en: "Each factor was scored from 1 to 3. The gentler the slope, the closer the river, and the more built-up the land, the higher the score. Land more than 200 m from a river gets 0."
+    ja: "各要因に 1 から 3 のスコアを付けた。傾斜がゆるく、川に近く、建物が多い土地ほど高い。川から 200 m より遠い土地は 0。"
+    zh: "每个因素按 1 到 3 评分。坡度越缓、离河越近、建设程度越高，分数越高。距河流超过 200 米的土地为 0 分。"
+    es: "Cada factor recibió de 1 a 3 puntos. Cuanto más suave la pendiente, más cerca el río y más construido el suelo, más puntos. Lo que está a más de 200 m de un río recibe 0."
+    pt: "Cada fator recebeu de 1 a 3 pontos. Quanto mais suave o declive, mais perto o rio e mais construído o solo, mais pontos. O que fica a mais de 200 m de um rio recebe 0."
+    hi: "हर कारक को 1 से 3 तक अंक मिले। ढलान जितनी कम, नदी जितनी पास और ज़मीन जितनी ज़्यादा बसी हुई, अंक उतने ज़्यादा। नदी से 200 मीटर से दूर की ज़मीन को 0 मिला।"
+  - id: "Ketiga lapisan digabung dengan Union di QGIS. Hasilnya 1.175 bidang yang masing-masing menyimpan tiga skor."
+    en: "The three layers were combined with Union in QGIS. The result is 1,175 polygons, each holding three scores."
+    ja: "QGIS の Union で 3 つのレイヤーを統合。それぞれが 3 つのスコアを持つ 1,175 の区画ができた。"
+    zh: "在 QGIS 中用 Union 合并三个图层，得到 1,175 个图斑，每个都带有三项分数。"
+    es: "Las tres capas se combinaron con Union en QGIS. El resultado son 1.175 polígonos, cada uno con tres puntuaciones."
+    pt: "As três camadas foram combinadas com Union no QGIS. O resultado são 1.175 polígonos, cada um com três pontuações."
+    hi: "QGIS में Union से तीनों परतें जोड़ी गईं। इससे 1,175 हिस्से बने, और हर एक में तीन अंक हैं।"
+  - id: "Tiap skor dikalikan 0,33 lalu dijumlahkan. Nilainya dibagi menjadi tiga kelas yang sama lebar, dengan batas 1,21 dan 2,09."
+    en: "Each score was multiplied by 0.33 and added up. The totals were split into three classes of equal width, at 1.21 and 2.09."
+    ja: "各スコアに 0.33 を掛けて合計し、1.21 と 2.09 を境に、同じ幅の 3 段階に分けた。"
+    zh: "每项分数乘以 0.33 后相加，再以 1.21 和 2.09 为界分成三个等宽等级。"
+    es: "Cada puntuación se multiplicó por 0,33 y se sumó. Los totales se dividieron en tres clases de igual amplitud, con límites en 1,21 y 2,09."
+    pt: "Cada pontuação foi multiplicada por 0,33 e somada. Os totais foram divididos em três classes de mesma largura, com limites em 1,21 e 2,09."
+    hi: "हर अंक को 0.33 से गुणा करके जोड़ा गया। कुल अंकों को 1.21 और 2.09 पर बाँटकर बराबर चौड़ाई की तीन श्रेणियाँ बनाई गईं।"
+  - id: "Hasilnya disusun menjadi peta berskala 1:42.500, lengkap dengan legenda, koordinat, dan petunjuk lokasi."
+    en: "The result was laid out as a 1:42,500 map with a legend, coordinates, and a locator map."
+    ja: "結果を縮尺 1:42,500 の地図にまとめ、凡例、座標、位置図を付けた。"
+    zh: "将结果排版成 1:42,500 的地图，配有图例、坐标和位置示意图。"
+    es: "El resultado se compuso como un mapa a escala 1:42.500, con leyenda, coordenadas y mapa de ubicación."
+    pt: "O resultado foi montado como um mapa na escala 1:42.500, com legenda, coordenadas e mapa de localização."
+    hi: "नतीजे को 1:42,500 पैमाने के नक्शे में रखा गया, जिसमें संकेत-सूची, निर्देशांक और स्थान दिखाने वाला छोटा नक्शा है।"
+  - id: "Untuk website ini, hitungannya diulang dari datanya. Bobot lereng, sungai, dan lahan lalu dinaikkan bergantian menjadi 50% untuk melihat bagian mana yang kelasnya tetap."
+    en: "For this website, the calculation was repeated from the data. Slope, river, and land use were then raised to 50% in turn to see which areas keep their class."
+    ja: "このサイトのために、データから計算をやり直した。さらに傾斜、川、土地利用の重みを順に 50% へ上げ、どこの段階が変わらないかを確かめた。"
+    zh: "为本网站根据数据重新计算了一遍，再依次把坡度、河流和土地利用的权重提高到 50%，看哪些区域的等级保持不变。"
+    es: "Para este sitio, el cálculo se repitió a partir de los datos. Luego se subió por turnos al 50% el peso de la pendiente, el río y el suelo, para ver qué zonas conservan su clase."
+    pt: "Para este site, o cálculo foi refeito a partir dos dados. Depois, o peso do declive, do rio e do solo subiu para 50%, um de cada vez, para ver quais áreas mantêm a classe."
+    hi: "इस वेबसाइट के लिए डेटा से गणना दोबारा की गई। फिर ढलान, नदी और भूमि उपयोग का भार बारी-बारी से 50% किया गया, यह देखने के लिए कि किन हिस्सों की श्रेणी नहीं बदलती।"
+# Angkanya dihitung dari data praktikumnya oleh scripts/peta-banjir.mjs, dan dicocokkan oleh
+# tests/unit/findings-banjir.test.ts
+findings:
+  - chart: distance
+    title:
+      id: "Kerawanannya mengikuti sungai"
+      en: "Susceptibility follows the rivers"
+      ja: "危険度は川に沿って高い"
+      zh: "易发程度沿河流分布"
+      es: "La propensión sigue a los ríos"
+      pt: "A propensão acompanha os rios"
+      hi: "संभावना नदियों के साथ चलती है"
+    note:
+      id: "Di lahan sampai 100 m dari sungai, 83% masuk kelas sangat rawan. Pada jarak 100–200 m tinggal 43%. Lebih jauh dari itu tidak ada sama sekali, karena skor sungainya nol. Jadi, sebagian polanya memang datang dari aturan skornya."
+      en: "Within 100 m of a river, 83% of the land is highly prone. At 100–200 m it is 43%. Beyond that there is none at all, because the river score is zero. So part of the pattern comes from the scoring rule itself."
+      ja: "川から 100 m 以内では、83% が「とても高い」に入る。100–200 m では 43%。それより遠い場所は川のスコアが 0 なので、まったくない。つまり、この傾向の一部はスコアの決め方から来ている。"
+      zh: "距河流 100 米以内的土地有 83% 属于极易发。100–200 米处为 43%。更远处则完全没有，因为河流分数为零。所以这种分布有一部分来自评分规则本身。"
+      es: "A menos de 100 m de un río, el 83% del suelo es muy propenso. Entre 100–200 m es el 43%. Más lejos no hay nada, porque la puntuación del río es cero. Así que parte del patrón viene de la propia regla."
+      pt: "A até 100 m de um rio, 83% do solo é muito propenso. Entre 100–200 m são 43%. Mais longe não há nada, porque a pontuação do rio é zero. Ou seja, parte do padrão vem da própria regra."
+      hi: "नदी से 100 मीटर तक की 83% ज़मीन सबसे ऊँची श्रेणी में है। 100–200 मीटर पर यह 43% है। उससे आगे बिल्कुल नहीं, क्योंकि वहाँ नदी का अंक शून्य है। यानी इस पैटर्न का कुछ हिस्सा अंक देने के नियम से ही आता है।"
+  - chart: weights
+    title:
+      id: "Sepertiga wilayah sangat rawan di semua bobot yang diuji"
+      en: "A third is highly prone under every weighting tested"
+      ja: "3 分の 1 は、試したどの重みでも「とても高い」"
+      zh: "三分之一的区域在所有检验权重下都极易发"
+      es: "Un tercio es muy propenso con todos los pesos probados"
+      pt: "Um terço é muito propenso com todos os pesos testados"
+      hi: "एक तिहाई हिस्सा जाँचे गए हर भार में सबसे ऊँची श्रेणी में"
+    note:
+      id: "Kalau bobot satu faktor dinaikkan menjadi 50%, kelas 15–18% wilayahnya berubah. Namun, 32% wilayah tetap sangat rawan di keempat susunan bobot yang diuji. Bagian itulah yang hasilnya paling stabil."
+      en: "Raising one factor to 50% changes the class of 15–18% of the area. Still, 32% stays highly prone under all four sets of weights tested. That is the most stable part of the result."
+      ja: "1 つの要因の重みを 50% に上げると、15–18% の範囲で段階が変わる。それでも 32% は、試した 4 通りすべてで「とても高い」のまま。結果の中で最も安定した部分である。"
+      zh: "把某一因素的权重提高到 50%，会有 15–18% 的区域改变等级。但在所检验的四组权重下，32% 的区域始终属于极易发，这是结果中最稳定的部分。"
+      es: "Subir un factor al 50% cambia la clase del 15–18% de la zona. Aun así, el 32% sigue muy propenso con los cuatro repartos probados. Es la parte más estable del resultado."
+      pt: "Subir um fator para 50% muda a classe de 15–18% da área. Ainda assim, 32% segue muito propenso nas quatro combinações testadas. É a parte mais estável do resultado."
+      hi: "किसी एक कारक का भार 50% करने पर 15–18% इलाके की श्रेणी बदल जाती है। फिर भी 32% इलाका जाँचे गए चारों तरीकों में सबसे ऊँची श्रेणी में रहता है। नतीजे का यही हिस्सा सबसे स्थिर है।"
+  - title:
+      id: "Ini model, bukan catatan banjir"
+      en: "This is a model, not a flood record"
+      ja: "これはモデルで、洪水の記録ではない"
+      zh: "这是模型，不是洪水记录"
+      es: "Es un modelo, no un registro de inundaciones"
+      pt: "É um modelo, não um registro de inundações"
+      hi: "यह मॉडल है, बाढ़ का रिकॉर्ड नहीं"
+    note:
+      id: "Petanya belum dibandingkan dengan lokasi banjir yang pernah terjadi, dan tidak menghitung curah hujan atau drainase. Data praktikumnya tergeser sekitar 230 m dari peta RBI. Letaknya sudah disesuaikan di peta utama dan peta uji bobot, tetapi petanya tidak cocok untuk menilai satu rumah. Wilayahnya kini terbagi menjadi Kecamatan Pancoran Mas dan Cipayung."
+      en: "The map has not been compared with places that actually flooded, and it leaves out rainfall and drainage. The class data sits about 230 m off Indonesia’s official base map (RBI). The main map and the weight-test map correct for that, but neither is suited to judging a single house. The area is now split between the Pancoran Mas and Cipayung districts."
+      ja: "実際に浸水した場所とはまだ比べておらず、雨量や排水も含まない。実習のデータはインドネシアの公式基本図（RBI）から約 230 m ずれている。最初の地図と重みの検証の地図では位置を直したが、家 1 軒ごとの判断には向かない。範囲は現在のパンチョランマス郡とチパユン郡にまたがる。"
+      zh: "这张图尚未与实际发生过洪水的地点对比，也没有计入降雨和排水。课程数据与印尼官方基础地图（RBI）相差约 230 米。主图和权重检验图已校正位置，但不适合用来判断某一栋房屋。该范围现分属潘乔兰马斯区和芝巴永区。"
+      es: "El mapa no se ha comparado con lugares que se inundaron de verdad, y no incluye lluvia ni drenaje. Los datos de la asignatura están a unos 230 m del mapa base oficial de Indonesia (RBI). El mapa principal y el de la prueba de pesos lo corrigen, pero no sirven para juzgar una casa concreta. La zona hoy se reparte entre los distritos de Pancoran Mas y Cipayung."
+      pt: "O mapa ainda não foi comparado com lugares que de fato inundaram, e não inclui chuva nem drenagem. Os dados da disciplina estão a cerca de 230 m do mapa-base oficial da Indonésia (RBI). O mapa principal e o do teste de pesos corrigem isso, mas não servem para avaliar uma casa específica. Hoje a área se divide entre os distritos de Pancoran Mas e Cipayung."
+      hi: "इस नक्शे की तुलना अभी उन जगहों से नहीं हुई जहाँ सच में बाढ़ आई थी, और इसमें बारिश या जल निकासी शामिल नहीं है। प्रैक्टिकल का डेटा इंडोनेशिया के आधिकारिक आधार नक्शे (RBI) से करीब 230 मीटर खिसका हुआ है। मुख्य नक्शे और भार की जाँच वाले नक्शे में जगह ठीक की गई है, पर यह किसी एक घर को परखने के लिए नहीं है। यह इलाका अब पांचोरान मास और चिपायुंग ज़िलों में बँटा है।"
+tools: ["QGIS", "Excel"]
+# Semua gambarnya dibuat QGIS dari salinan proyek tugasnya, dan grafiknya dari Excel. Perbarui dengan:
+# node scripts/peta-banjir.mjs "<folder Tugas Pekan 7>"
+images:
+  - src: "../gambar/peta-banjir.jpg"
+    alt:
+      id: "Peta tiga kelas kerawanan banjir. Merah, 39%, memanjang mengikuti sungai. Jingga, 56%, mengisi ruang di antaranya. Kuning muda, 5%, tersebar kecil-kecil."
+      en: "A map of three flood susceptibility classes. Red, 39%, runs along the rivers. Orange, 56%, fills the space between. Pale yellow, 5%, is scattered in small patches."
+      ja: "洪水危険度を 3 段階で示した地図。赤（39%）は川に沿って伸び、オレンジ（56%）がその間を埋め、薄い黄色（5%）は小さく散らばる。"
+      zh: "三级洪水易发程度地图。红色占 39%，沿河流延伸；橙色占 56%，填充其间；浅黄色占 5%，零星分布。"
+      es: "Mapa con tres clases de propensión a inundaciones. El rojo, 39%, sigue los ríos. El naranja, 56%, llena el espacio entre ellos. El amarillo claro, 5%, aparece en manchas pequeñas."
+      pt: "Mapa com três classes de propensão a inundações. O vermelho, 39%, acompanha os rios. O laranja, 56%, preenche o espaço entre eles. O amarelo-claro, 5%, aparece em pequenas manchas."
+      hi: "बाढ़ की संभावना की तीन श्रेणियों का नक्शा। लाल, 39%, नदियों के साथ फैला है। नारंगी, 56%, बीच की जगह भरता है। हल्का पीला, 5%, छोटे टुकड़ों में बिखरा है।"
+  - src: "../gambar/peta-banjir-faktor.jpg"
+    step: 1
+    alt:
+      id: "Tiga peta wilayah yang sama, diwarnai menurut skor 0 sampai 3: kemiringan lereng, jarak ke sungai, dan penggunaan lahan."
+      en: "Three maps of the same area coloured by score from 0 to 3: slope, distance to rivers, and land use."
+      ja: "同じ範囲の 3 枚の地図。傾斜、川からの距離、土地利用を 0 から 3 のスコアで色分けしている。"
+      zh: "同一区域的三张地图，按 0 到 3 分着色：坡度、与河流的距离、土地利用。"
+      es: "Tres mapas de la misma zona coloreados según la puntuación, de 0 a 3: pendiente, distancia a los ríos y uso del suelo."
+      pt: "Três mapas da mesma área coloridos pela pontuação, de 0 a 3: declive, distância dos rios e uso do solo."
+      hi: "एक ही इलाके के तीन नक्शे, 0 से 3 अंकों के हिसाब से रंगे हुए: ढलान, नदी से दूरी और भूमि उपयोग।"
+    caption:
+      id: "Makin tua warnanya, makin tinggi skornya. Putih berarti 0."
+      en: "Darker means a higher score. White means 0."
+      ja: "左から傾斜、川からの距離、土地利用。色が濃いほどスコアが高く、白は 0。"
+      zh: "从左到右：坡度、与河流的距离、土地利用。颜色越深，分数越高，白色为 0。"
+      es: "De izquierda a derecha: pendiente, distancia a los ríos y uso del suelo. Más oscuro, más puntos; blanco es 0."
+      pt: "Da esquerda para a direita: declive, distância dos rios e uso do solo. Mais escuro, mais pontos; branco é 0."
+      hi: "बाएँ से: ढलान, नदी से दूरी, भूमि उपयोग। रंग जितना गहरा, अंक उतना ज़्यादा; सफ़ेद यानी 0।"
+  - src: "../gambar/peta-banjir-lapisan.jpg"
+    step: 2
+    place: gadget
+    alt:
+      id: "Jendela QGIS dengan lapisan Union_Rawan_Banjir. Wilayahnya terbagi menjadi banyak bidang kecil bergaris hitam, berwarna merah, kuning, dan hijau."
+      en: "The QGIS window with the Union_Rawan_Banjir layer. The area is split into many small black-outlined polygons in red, yellow, and green."
+      ja: "Union_Rawan_Banjir レイヤーを開いた QGIS の画面。範囲は黒い線で囲まれた多数の小さな区画に分かれ、赤・黄・緑で塗られている。"
+      zh: "QGIS 窗口，显示 Union_Rawan_Banjir 图层。区域被黑线分成许多小图斑，以红、黄、绿三色显示。"
+      es: "Ventana de QGIS con la capa Union_Rawan_Banjir. La zona está dividida en muchos polígonos pequeños de borde negro, en rojo, amarillo y verde."
+      pt: "Janela do QGIS com a camada Union_Rawan_Banjir. A área está dividida em muitos polígonos pequenos de borda preta, em vermelho, amarelo e verde."
+      hi: "QGIS की विंडो, जिसमें Union_Rawan_Banjir परत खुली है। इलाका काली रेखाओं वाले कई छोटे हिस्सों में बँटा है, जो लाल, पीले और हरे हैं।"
+    caption:
+      id: "Salinan proyek tugasnya, dibuka lagi di QGIS. Tiap garis hitam adalah batas satu bidang."
+      en: "A copy of the assignment project, reopened in QGIS. Each black line is the edge of a polygon."
+      ja: "課題のプロジェクトのコピーを QGIS で開き直したもの。黒い線は区画の境界。"
+      zh: "作业项目的副本，在 QGIS 中重新打开。每条黑线都是图斑的边界。"
+      es: "Copia del proyecto del trabajo, abierta de nuevo en QGIS. Cada línea negra es el borde de un polígono."
+      pt: "Cópia do projeto do trabalho, reaberta no QGIS. Cada linha preta é o limite de um polígono."
+      hi: "असाइनमेंट के प्रोजेक्ट की कॉपी, QGIS में दोबारा खोली गई। हर काली रेखा एक हिस्से की सीमा है।"
+  - src: "../gambar/peta-banjir-tabel.jpg"
+    step: 3
+    alt:
+      id: "Tabel atribut di QGIS. Tiap baris memuat lereng, jarak sungai, penggunaan lahan, ketiga skornya, nilai total, dan kelas kerawanannya."
+      en: "The attribute table in QGIS. Each row holds the slope, river distance, land use, the three scores, the total, and the class."
+      ja: "QGIS の属性テーブル。各行に傾斜、川からの距離、土地利用、3 つのスコア、合計、段階が入っている。"
+      zh: "QGIS 属性表。每行包含坡度、与河流的距离、土地利用、三项分数、总分和等级。"
+      es: "Tabla de atributos en QGIS. Cada fila tiene la pendiente, la distancia al río, el uso del suelo, las tres puntuaciones, el total y la clase."
+      pt: "Tabela de atributos no QGIS. Cada linha traz o declive, a distância do rio, o uso do solo, as três pontuações, o total e a classe."
+      hi: "QGIS की एट्रिब्यूट टेबल। हर पंक्ति में ढलान, नदी से दूरी, भूमि उपयोग, तीनों अंक, कुल और श्रेणी है।"
+    caption:
+      id: "Tabel atributnya di QGIS. TOTAL_SKOR adalah nilai akhirnya, KRW_BANJIR kelasnya."
+      en: "Its attribute table in QGIS. TOTAL_SKOR is the final score, KRW_BANJIR the class."
+      ja: "QGIS の属性テーブル。TOTAL_SKOR が最終スコア、KRW_BANJIR が段階。"
+      zh: "QGIS 中的属性表。TOTAL_SKOR 是最终得分，KRW_BANJIR 是等级。"
+      es: "Su tabla de atributos en QGIS. TOTAL_SKOR es el valor final y KRW_BANJIR, la clase."
+      pt: "A tabela de atributos no QGIS. TOTAL_SKOR é o valor final e KRW_BANJIR, a classe."
+      hi: "QGIS में इसकी एट्रिब्यूट टेबल। TOTAL_SKOR अंतिम अंक है और KRW_BANJIR श्रेणी।"
+  - src: "../gambar/peta-banjir-asli.jpg"
+    step: 4
+    alt:
+      id: "Lembar peta aslinya: wilayah berwarna merah, kuning, dan hijau, dengan judul, skala, keterangan, dan peta lokasi di sebelah kanan."
+      en: "The original map sheet: the area in red, yellow, and green, with the title, scale, legend, and locator map on the right."
+      ja: "元の地図。範囲は赤・黄・緑で塗られ、右側に題名、縮尺、凡例、位置図がある。"
+      zh: "原始地图：区域以红、黄、绿三色显示，右侧有标题、比例尺、图例和位置图。"
+      es: "La lámina original: la zona en rojo, amarillo y verde, con título, escala, leyenda y mapa de ubicación a la derecha."
+      pt: "A folha original: a área em vermelho, amarelo e verde, com título, escala, legenda e mapa de localização à direita."
+      hi: "मूल नक्शा: इलाका लाल, पीले और हरे रंग में, और दाईं ओर शीर्षक, पैमाना, संकेत-सूची और स्थान का नक्शा।"
+    caption:
+      id: "Peta asli dari tugasnya."
+      en: "The original map from the assignment."
+      ja: "課題で作った元の地図。"
+      zh: "作业中的原始地图。"
+      es: "El mapa original del trabajo."
+      pt: "O mapa original do trabalho."
+      hi: "असाइनमेंट का मूल नक्शा।"
+  - src: "../gambar/peta-banjir-bobot.jpg"
+    step: 5
+    alt:
+      id: "Peta hasil uji bobot. Ungu tua, 32%, selalu sangat rawan. Merah muda, 26%, hanya pada sebagian susunan. Sisanya, 42%, tidak pernah."
+      en: "A map of the weight test. Dark purple, 32%, is always highly prone. Pink, 26%, only under some weightings. The remaining 42% never is."
+      ja: "重みの検証結果の地図。濃い紫（32%）は常に「とても高い」、ピンク（26%）は一部の重みのときだけ、残りの 42% は一度もならない。"
+      zh: "权重检验结果地图。深紫色 32% 始终极易发，粉色 26% 仅在部分权重下如此，其余 42% 从未如此。"
+      es: "Mapa de la prueba de pesos. El morado oscuro, 32%, siempre es muy propenso. El rosa, 26%, solo con algunos repartos. El 42% restante, nunca."
+      pt: "Mapa do teste de pesos. O roxo-escuro, 32%, é sempre muito propenso. O rosa, 26%, só em algumas combinações. Os 42% restantes, nunca."
+      hi: "भार की जाँच का नक्शा। गहरा बैंगनी, 32%, हमेशा सबसे ऊँची श्रेणी में। गुलाबी, 26%, सिर्फ़ कुछ भारों में। बाकी 42% कभी नहीं।"
+    caption:
+      id: "Ungu tua: sangat rawan di keempat susunan bobot. Peta dasar: RBI 1:25.000, Badan Informasi Geospasial."
+      en: "Dark purple: highly prone under all four sets of weights. Base map: RBI 1:25,000, Badan Informasi Geospasial."
+      ja: "濃い紫は 4 通りすべてで「とても高い」場所。背景地図：RBI 1:25,000、Badan Informasi Geospasial。"
+      zh: "深紫色：在四组权重下都极易发。底图：RBI 1:25,000，Badan Informasi Geospasial。"
+      es: "Morado oscuro: muy propenso con los cuatro repartos. Mapa base: RBI 1:25.000, Badan Informasi Geospasial."
+      pt: "Roxo-escuro: muito propenso nas quatro combinações. Mapa-base: RBI 1:25.000, Badan Informasi Geospasial."
+      hi: "गहरा बैंगनी: चारों भारों में सबसे ऊँची श्रेणी। आधार नक्शा: RBI 1:25,000, Badan Informasi Geospasial।"
+featuredOrder: 6
+kind: peta
+published: true
+# Dikerjakan sendiri: laporannya hanya memuat satu nama.
+group: false

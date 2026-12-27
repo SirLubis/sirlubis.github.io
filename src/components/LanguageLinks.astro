@@ -1,0 +1,45 @@
+---
+import { UI } from '../i18n';
+import { htmlLang, LOCALES, switchLocale, type Locale } from '../lib/i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+<nav class="languages" aria-label={UI[lang]['login.language']}>
+  <ul>
+    {
+      LOCALES.map((locale) => (
+        <li>
+          <a
+            href={switchLocale(Astro.url.pathname, import.meta.env.BASE_URL, locale)}
+            lang={htmlLang(locale)}
+            data-locale={locale}
+            aria-current={locale === lang ? 'page' : undefined}
+          >
+            {UI[locale]['language.name']}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  import { DESKTOP_KEY } from '../lib/stage';
+  import { openStorage, saveItem } from '../scripts/storage';
+
+  // Pilihan ini dibaca halaman akar pada kunjungan berikutnya.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.languages a')) {
+    link.addEventListener('click', () => {
+      saveItem(openStorage('localStorage'), 'locale', link.dataset.locale ?? null);
+      // Dari desktop: halaman berikutnya langsung membuka desktop lagi.
+      if (document.body.dataset.stage === 'desktop') {
+        saveItem(openStorage('sessionStorage'), DESKTOP_KEY, '1');
+      }
+    });
+  }
+</script>

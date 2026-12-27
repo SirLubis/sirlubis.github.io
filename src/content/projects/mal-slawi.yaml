@@ -1,0 +1,220 @@
+title:
+  id: "Jangkauan Mal Slawi"
+  en: "Mall Reach in Slawi"
+  ja: "スラウィのモールの商圏"
+  zh: "斯拉维商场的辐射范围"
+  es: "Alcance comercial de Slawi"
+  pt: "Alcance dos shoppings de Slawi"
+  hi: "स्लावी के मॉल की पहुँच"
+summary:
+  id: "Dari 25 wawancara pengunjung"
+  en: "From 25 visitor interviews"
+  ja: "来店者25人への聞き取りから"
+  zh: "基于 25 位顾客的访谈"
+  es: "A partir de 25 entrevistas"
+  pt: "A partir de 25 entrevistas"
+  hi: "25 ग्राहकों के इंटरव्यू से"
+goal:
+  id: "Mengetahui dari mana pengunjung tiga pusat belanja di Slawi, Kabupaten Tegal, datang, dan mengapa mereka memilihnya."
+  en: "Find out where visitors to three shopping centers in Slawi, Tegal Regency, come from, and why they choose them."
+  ja: "テガル県スラウィにある 3 つの商業施設について、来店者がどこから来て、なぜそこを選ぶのかを調べること。"
+  zh: "了解直葛县斯拉维三家购物中心的顾客来自哪里，以及为什么选择它们。"
+  es: "Averiguar de dónde vienen los visitantes de tres centros comerciales de Slawi, en la regencia de Tegal, y por qué los eligen."
+  pt: "Descobrir de onde vêm os visitantes de três centros de compras em Slawi, na regência de Tegal, e por que os escolhem."
+  hi: "तेगल ज़िले के स्लावी में तीन शॉपिंग सेंटर के ग्राहक कहाँ से आते हैं और उन्हें क्यों चुनते हैं, यह पता करना।"
+role:
+  id: "Kuliah Kerja Lapangan 2, dengan data yang dikumpulkan berkelompok: ikut mewawancarai pengunjung, membuat peta, mengolah data, dan menulis jurnal. Hitungan ulang, peta asal pengunjung, dan grafik di halaman ini ditambahkan belakangan dengan bantuan AI."
+  en: "Field course 2, with data collected as a group: took part in the visitor interviews, made maps, processed the data, and wrote the paper. The recount, the visitor-origin map, and the charts on this page were added later with AI assistance."
+  ja: "野外実習 2。データはグループで収集。来店者への聞き取りに参加し、地図の作成、データの処理、論文の執筆を行った。再集計、居住地の地図、このページのグラフは、後から AI の助けを借りて加えた。"
+  zh: "野外实习 2，数据由小组共同收集：参与顾客访谈、制作地图、处理数据并撰写论文。重新统计、顾客来源地图和本页图表是后来借助 AI 补充的。"
+  es: "Práctica de campo 2, con datos recogidos en grupo: participación en las entrevistas, mapas, tratamiento de los datos y redacción del artículo. El recuento, el mapa de origen y los gráficos de esta página se añadieron después con ayuda de IA."
+  pt: "Trabalho de campo 2, com dados coletados em grupo: participação nas entrevistas, mapas, tratamento dos dados e redação do artigo. A recontagem, o mapa de origem e os gráficos desta página foram acrescentados depois com ajuda de IA."
+  hi: "फ़ील्ड कोर्स 2, जिसका डेटा समूह ने मिलकर जुटाया: ग्राहकों के इंटरव्यू में हिस्सा लिया, नक्शे बनाए, डेटा तैयार किया और शोध-पत्र लिखा। दोबारा गिनती, ग्राहकों के मूल स्थान का नक्शा और इस पेज के चार्ट बाद में AI की मदद से जोड़े गए।"
+result:
+  id: "Peta asal 25 pengunjung. 14 orang datang dari luar Kecamatan Slawi, paling jauh dari Bumijawa, sekitar 22 km."
+  en: "A map of where 25 visitors came from. 14 came from outside Slawi District, the farthest from Bumijawa, about 22 km away."
+  ja: "来店者 25 人の居住地の地図。14 人はスラウィ郡の外から来ていて、最も遠いのは約 22 km 離れたブミジャワ。"
+  zh: "一张标出 25 位顾客来源的地图。14 人来自斯拉维区以外，最远的来自约 22 公里外的布米查瓦。"
+  es: "Un mapa del origen de 25 visitantes. 14 vinieron de fuera del distrito de Slawi; el más lejano, de Bumijawa, a unos 22 km."
+  pt: "Um mapa da origem de 25 visitantes. 14 vieram de fora do distrito de Slawi; o mais distante, de Bumijawa, a cerca de 22 km."
+  hi: "25 ग्राहकों के मूल स्थान का नक्शा। 14 लोग स्लावी उप-ज़िले के बाहर से आए, सबसे दूर बुमिजावा से, करीब 22 किमी।"
+location:
+  place:
+    id: "Slawi"
+    ja: "スラウィ"
+    zh: "斯拉维"
+    hi: "स्लावी"
+  lat: -6.98
+  lon: 109.14
+challenge:
+  id: "Asalnya hanya tercatat sampai kelurahan atau kecamatan. Titiknya ditaruh di tengah wilayah itu dan jaraknya diukur lurus, jadi angkanya perkiraan."
+  en: "Origins were recorded only down to the village or district. Each point sits at the center of that area and distances are straight lines, so the figures are estimates."
+  ja: "居住地の記録は村または郡まで。点はその区域の中心に置き、距離は直線で測ったので、数値はおおよそのもの。"
+  zh: "来源只记录到村或区。点位放在该区域的中心，距离按直线测量，因此数字为估算值。"
+  es: "El origen solo se anotó hasta la localidad o el distrito. Cada punto está en el centro de esa zona y la distancia se mide en línea recta, así que las cifras son aproximadas."
+  pt: "A origem só foi anotada até a localidade ou o distrito. Cada ponto fica no centro dessa área e a distância é em linha reta, então os números são aproximados."
+  hi: "मूल स्थान सिर्फ़ गाँव या उप-ज़िले तक दर्ज था। हर बिंदु उस इलाके के बीच में है और दूरी सीधी रेखा में नापी गई है, इसलिए आँकड़े अनुमान हैं।"
+# Angka yang bisa dibuktikan dari catatan wawancaranya.
+figures:
+  - value: 25
+    label:
+      id: "pengunjung diwawancarai"
+      en: "visitors interviewed"
+      ja: "人の来店者に聞き取り"
+      zh: "位受访顾客"
+      es: "visitantes entrevistados"
+      pt: "visitantes entrevistados"
+      hi: "ग्राहकों के इंटरव्यू"
+  - value: 3
+    label:
+      id: "pusat belanja"
+      en: "shopping centers"
+      ja: "か所の商業施設"
+      zh: "家购物中心"
+      es: "centros comerciales"
+      pt: "centros de compras"
+      hi: "शॉपिंग सेंटर"
+  - value: 14
+    label:
+      id: "orang dari luar Slawi"
+      en: "people from outside Slawi"
+      ja: "人がスラウィ郡の外から"
+      zh: "人来自斯拉维区以外"
+      es: "personas de fuera de Slawi"
+      pt: "pessoas de fora de Slawi"
+      hi: "लोग स्लावी के बाहर से"
+  - value: 22
+    label:
+      id: "km, asal terjauh"
+      en: "km to the farthest origin"
+      ja: "km、最も遠い居住地まで"
+      zh: "公里，最远来源地"
+      es: "km al origen más lejano"
+      pt: "km até a origem mais distante"
+      hi: "किमी, सबसे दूर का स्थान"
+steps:
+  - id: "Peta kerja disusun di QGIS: batas kelurahan, tutupan lahan, jalan, dan letak ketiga mal."
+    en: "A working map was made in QGIS: village boundaries, land cover, roads, and the location of the three malls."
+    ja: "QGIS で作業用の地図を作成。村の境界、土地被覆、道路、3 つのモールの位置を入れた。"
+    zh: "在 QGIS 中制作工作底图：村界、土地覆盖、道路以及三家商场的位置。"
+    es: "Se preparó un mapa de trabajo en QGIS: límites de localidades, cobertura del suelo, calles y la ubicación de los tres centros."
+    pt: "Um mapa de trabalho foi montado no QGIS: limites das localidades, cobertura do solo, ruas e a posição dos três shoppings."
+    hi: "QGIS में काम का नक्शा बनाया गया: गाँवों की सीमाएँ, भूमि आवरण, सड़कें और तीनों मॉल की जगह।"
+  - id: "Pengunjung di tiap mal ditanya asalnya, tujuannya, seberapa sering datang, dan alasan memilih mal itu."
+    en: "Visitors at each mall were asked where they came from, what they came for, how often they visit, and why they chose that mall."
+    ja: "各モールの来店者に、どこから来たか、目的、来る頻度、そのモールを選んだ理由を聞いた。"
+    zh: "在每家商场询问顾客来自哪里、来做什么、多久来一次，以及为什么选择这家商场。"
+    es: "En cada centro se preguntó a los visitantes de dónde venían, a qué iban, con qué frecuencia y por qué lo habían elegido."
+    pt: "Em cada shopping, os visitantes disseram de onde vinham, o que foram fazer, com que frequência vão e por que o escolheram."
+    hi: "हर मॉल में ग्राहकों से पूछा गया कि वे कहाँ से आए, किस काम से, कितनी बार आते हैं और वही मॉल क्यों चुना।"
+  - id: "Tiap asal dihubungkan dengan malnya oleh garis lurus di atas peta RBI 1:25.000, lalu jaraknya diukur di QGIS."
+    en: "Each origin was linked to its mall by a straight line over Indonesia’s 1:25,000 base map (RBI), then measured in QGIS."
+    ja: "インドネシアの公式基本図（RBI、1:25,000）の上で、居住地とモールを直線で結び、QGIS で距離を測った。"
+    zh: "在印尼官方 1:25,000 基础地图（RBI）上，用直线把每个来源地与对应商场相连，再用 QGIS 测量距离。"
+    es: "Cada origen se unió a su centro con una línea recta sobre el mapa base oficial 1:25.000 (RBI) y se midió en QGIS."
+    pt: "Cada origem foi ligada ao seu shopping por uma linha reta sobre o mapa-base oficial 1:25.000 (RBI) e medida no QGIS."
+    hi: "इंडोनेशिया के आधिकारिक 1:25,000 आधार नक्शे (RBI) पर हर मूल स्थान को उसके मॉल से सीधी रेखा से जोड़ा गया और QGIS में दूरी नापी गई।"
+  - id: "Alasan yang diucapkan bebas dikelompokkan menjadi empat: dekat, barang lengkap, murah, dan nyaman. Satu orang bisa menyebut lebih dari satu."
+    en: "Reasons given in people’s own words were sorted into four groups: close by, has what they need, affordable, and comfortable. One person can name more than one."
+    ja: "自由に話してもらった理由を、近い、品ぞろえ、安い、快適の 4 つに分けた。1 人が複数を挙げることもある。"
+    zh: "把顾客随口说出的原因归为四类：离得近、商品齐全、价格便宜、舒适。一个人可以提到多项。"
+    es: "Los motivos, dichos con palabras propias, se agruparon en cuatro: cercanía, tiene lo que buscan, buen precio y comodidad. Una persona puede dar más de uno."
+    pt: "Os motivos, ditos com as próprias palavras, foram agrupados em quatro: proximidade, tem o que procuram, bom preço e conforto. Uma pessoa pode citar mais de um."
+    hi: "लोगों के अपने शब्दों में बताई वजहों को चार समूहों में बाँटा गया: पास है, ज़रूरत का सामान, सस्ता और आरामदायक। एक व्यक्ति एक से ज़्यादा वजह बता सकता है।"
+  - id: "Untuk website ini, semuanya dihitung ulang langsung dari catatan wawancaranya, dan kesimpulan awalnya ikut berubah."
+    en: "For this website, everything was recounted straight from the interview notes, and the first conclusion changed with it."
+    ja: "このサイトのために、聞き取りの記録からすべてを数え直した。その結果、最初の結論も変わった。"
+    zh: "为本网站直接根据访谈记录重新统计了全部数字，最初的结论也随之改变。"
+    es: "Para este sitio, todo se volvió a contar directamente desde las notas de las entrevistas, y la primera conclusión cambió."
+    pt: "Para este site, tudo foi recontado direto das anotações das entrevistas, e a primeira conclusão mudou."
+    hi: "इस वेबसाइट के लिए सब कुछ इंटरव्यू के नोट्स से दोबारा गिना गया, और शुरुआती निष्कर्ष भी बदल गया।"
+# Angkanya dihitung dari catatan wawancaranya oleh scripts/mal-slawi.mjs, dan dicocokkan oleh
+# tests/unit/findings-slawi.test.ts
+findings:
+  - chart: visitors
+    title:
+      id: "Ketiga mal menarik orang dari luar Slawi"
+      en: "All three malls draw people from outside Slawi"
+      ja: "3 つのモールすべてに郡外から人が来る"
+      zh: "三家商场都吸引了斯拉维区以外的人"
+      es: "Los tres centros atraen a gente de fuera de Slawi"
+      pt: "Os três shoppings atraem gente de fora de Slawi"
+      hi: "तीनों मॉल स्लावी के बाहर के लोगों को खींचते हैं"
+    note:
+      id: "Mutiara Mall paling banyak, 6 dari 9 orang, termasuk dari Jatibarang di Kabupaten Brebes. Yogya dan Mutiara Heritage masing-masing 4 dari 8. Hitungan awal menyebut Mutiara Heritage hanya menarik warga Slawi. Catatan wawancaranya tidak mendukung itu."
+      en: "Mutiara Mall leads with 6 of 9 people, including some from Jatibarang in Brebes Regency. Yogya and Mutiara Heritage each have 4 of 8. The first count said Mutiara Heritage drew only Slawi residents. The interview notes do not support that."
+      ja: "最も多いのは Mutiara Mall で 9 人中 6 人。ブルブス県ジャティバランからの人もいる。Yogya と Mutiara Heritage はどちらも 8 人中 4 人。最初の集計では、Mutiara Heritage に来るのはスラウィの住民だけとしていたが、聞き取りの記録はそれを裏付けていない。"
+      zh: "Mutiara Mall 最多，9 人中有 6 人，其中包括来自勃勒伯斯县贾蒂巴朗的顾客。Yogya 和 Mutiara Heritage 各为 8 人中 4 人。最初的统计认为 Mutiara Heritage 只吸引斯拉维居民，但访谈记录并不支持这一点。"
+      es: "Mutiara Mall va primero, con 6 de 9 personas, algunas de Jatibarang, en la regencia de Brebes. Yogya y Mutiara Heritage tienen 4 de 8 cada uno. El primer recuento decía que Mutiara Heritage solo atraía a vecinos de Slawi. Las notas de las entrevistas no lo respaldan."
+      pt: "Mutiara Mall lidera, com 6 de 9 pessoas, algumas de Jatibarang, na regência de Brebes. Yogya e Mutiara Heritage têm 4 de 8 cada. A primeira contagem dizia que Mutiara Heritage só atraía moradores de Slawi. As anotações das entrevistas não confirmam isso."
+      hi: "सबसे आगे Mutiara Mall है, 9 में से 6 लोग, जिनमें ब्रेबेस ज़िले के जातिबारंग के लोग भी हैं। Yogya और Mutiara Heritage में 8 में से 4-4। पहली गिनती के मुताबिक Mutiara Heritage में सिर्फ़ स्लावी के लोग आते थे, पर इंटरव्यू के नोट्स इसकी पुष्टि नहीं करते।"
+  - chart: reasons
+    title:
+      id: "Alasannya berbeda di tiap mal"
+      en: "The reasons differ from mall to mall"
+      ja: "選ぶ理由はモールごとに違う"
+      zh: "各商场被选择的原因不同"
+      es: "Los motivos cambian según el centro"
+      pt: "Os motivos mudam de um shopping para outro"
+      hi: "हर मॉल को चुनने की वजह अलग है"
+    note:
+      id: "Mutiara Heritage dipilih karena dekat atau mudah dijangkau, disebut 7 dari 8 orang. Di Yogya, itu hanya disebut 2 dari 8. Yang paling sering disebut di sana adalah nyaman, bersih, atau pelayanannya baik, 4 dari 8. Harga murah disebut 7 dari 17 pengunjung kedua Mutiara, dan tidak satu pun di Yogya."
+      en: "Mutiara Heritage is chosen because it is close or easy to reach, named by 7 of 8 people. At Yogya only 2 of 8 say so. The most common answer there is that it is comfortable, clean, or has good service, 4 of 8. Low prices were named by 7 of 17 visitors to the two Mutiara malls, and by no one at Yogya."
+      ja: "Mutiara Heritage は「近い、行きやすい」が理由で、8 人中 7 人が挙げた。Yogya では 8 人中 2 人だけ。Yogya で最も多いのは「快適、清潔、接客がよい」で 8 人中 4 人。安さは 2 つの Mutiara では 17 人中 7 人が挙げたが、Yogya では 0 人だった。"
+      zh: "选择 Mutiara Heritage 是因为离得近或容易到达，8 人中有 7 人提到。在 Yogya，8 人中只有 2 人这样说；那里最常提到的是舒适、干净或服务好，8 人中有 4 人。两家 Mutiara 的 17 位顾客中有 7 人提到价格便宜，而 Yogya 一人也没有。"
+      es: "Mutiara Heritage se elige porque está cerca o es fácil llegar: lo dicen 7 de 8 personas. En Yogya solo 2 de 8. Allí lo más citado es que es cómodo, limpio o atiende bien, 4 de 8. El buen precio lo citan 7 de 17 visitantes de los dos Mutiara, y nadie en Yogya."
+      pt: "Mutiara Heritage é escolhido por ser perto ou fácil de chegar, dizem 7 de 8 pessoas. No Yogya, só 2 de 8. Lá, o mais citado é ser confortável, limpo ou ter bom atendimento, 4 de 8. O bom preço foi citado por 7 de 17 visitantes dos dois Mutiara, e por ninguém no Yogya."
+      hi: "Mutiara Heritage पास होने या आसानी से पहुँचने की वजह से चुना जाता है, 8 में से 7 लोगों ने यही कहा। Yogya में यह 8 में से सिर्फ़ 2 ने कहा। वहाँ सबसे ज़्यादा बताई गई वजह आराम, सफ़ाई या अच्छी सेवा है, 8 में से 4। कम दाम की बात दोनों Mutiara के 17 में से 7 ग्राहकों ने की, Yogya में किसी ने नहीं।"
+  - title:
+      id: "25 orang belum mewakili semua pengunjung"
+      en: "25 people do not stand for every visitor"
+      ja: "25 人は来店者全体を代表しない"
+      zh: "25 人不能代表所有顾客"
+      es: "25 personas no representan a todos los visitantes"
+      pt: "25 pessoas não representam todos os visitantes"
+      hi: "25 लोग सभी ग्राहकों की तस्वीर नहीं दिखाते"
+    note:
+      id: "Tiap mal hanya diwakili 8 atau 9 orang, jadi ini gambaran awal, bukan ukuran pangsa pasar. Selisih satu atau dua orang antarmal tidak berarti banyak. Pengelompokan alasannya mengikuti kata-kata yang dipakai pengunjung."
+      en: "Each mall is represented by only 8 or 9 people, so this is a first look, not a measure of market share. A gap of one or two people between malls means little. The reasons were grouped by the words visitors used."
+      ja: "モールごとの人数は 8 人か 9 人だけなので、これは最初の手がかりで、市場シェアを示すものではない。モール間の 1 人や 2 人の差に大きな意味はない。理由は来店者が使った言葉をもとに分けた。"
+      zh: "每家商场只有 8 或 9 人，因此这只是初步了解，并非市场份额的衡量。商场之间相差一两个人意义不大。原因按顾客使用的词语归类。"
+      es: "Cada centro está representado por solo 8 o 9 personas, así que es una primera mirada, no una medida de cuota de mercado. Una diferencia de una o dos personas entre centros dice poco. Los motivos se agruparon según las palabras que usaron los visitantes."
+      pt: "Cada shopping é representado por só 8 ou 9 pessoas, então é um primeiro olhar, não uma medida de participação de mercado. Uma diferença de uma ou duas pessoas entre shoppings diz pouco. Os motivos foram agrupados pelas palavras que os visitantes usaram."
+      hi: "हर मॉल से सिर्फ़ 8 या 9 लोग हैं, इसलिए यह शुरुआती झलक है, बाज़ार में हिस्सेदारी का माप नहीं। मॉल के बीच एक-दो लोगों का फ़र्क ज़्यादा मायने नहीं रखता। वजहों को ग्राहकों के इस्तेमाल किए शब्दों के आधार पर बाँटा गया।"
+tools: ["QGIS", "Excel"]
+# Peta dan grafiknya dibuat QGIS dan Excel dari catatan wawancaranya. Perbarui dengan:
+# node scripts/mal-slawi.mjs "<folder KKL 2>"
+images:
+  - src: "../gambar/mal-slawi.jpg"
+    alt:
+      id: "Peta Kabupaten Tegal dengan garis dari tempat asal tiap pengunjung ke mal di Slawi. Biru menuju Yogya, merah jingga ke Mutiara Mall, hijau ke Mutiara Heritage. Garis terpanjang datang dari Bumijawa di selatan dan Kota Tegal di utara."
+      en: "A map of Tegal Regency with a line from each visitor’s home area to a mall in Slawi. Blue leads to Yogya, orange-red to Mutiara Mall, green to Mutiara Heritage. The longest lines come from Bumijawa in the south and Tegal City in the north."
+      ja: "テガル県の地図。来店者の居住地からスラウィのモールへ線が伸びる。青は Yogya、朱色は Mutiara Mall、緑は Mutiara Heritage。最も長い線は南のブミジャワと北のテガル市から。"
+      zh: "直葛县地图，从每位顾客的来源地到斯拉维的商场各有一条线。蓝色通往 Yogya，橙红色通往 Mutiara Mall，绿色通往 Mutiara Heritage。最长的线来自南面的布米查瓦和北面的直葛市。"
+      es: "Mapa de la regencia de Tegal con una línea desde el origen de cada visitante hasta un centro de Slawi. Azul hacia Yogya, rojo anaranjado hacia Mutiara Mall, verde hacia Mutiara Heritage. Las más largas vienen de Bumijawa, al sur, y de la ciudad de Tegal, al norte."
+      pt: "Mapa da regência de Tegal com uma linha da origem de cada visitante até um shopping em Slawi. Azul leva ao Yogya, vermelho-alaranjado ao Mutiara Mall, verde ao Mutiara Heritage. As mais longas vêm de Bumijawa, ao sul, e da cidade de Tegal, ao norte."
+      hi: "तेगल ज़िले का नक्शा, जिसमें हर ग्राहक के मूल स्थान से स्लावी के मॉल तक एक रेखा है। नीली Yogya तक, नारंगी-लाल Mutiara Mall तक, हरी Mutiara Heritage तक। सबसे लंबी रेखाएँ दक्षिण के बुमिजावा और उत्तर के तेगल शहर से आती हैं।"
+  - src: "../gambar/mal-slawi-kerja.jpg"
+    step: 1
+    alt:
+      id: "Peta kerja Kecamatan Slawi. Permukiman kuning, sawah biru muda, dan tiga titik merah untuk ketiga mal di tengahnya."
+      en: "The working map of Slawi District. Settlements in yellow, rice fields in light blue, and three red dots for the malls near the middle."
+      ja: "スラウィ郡の作業用地図。集落は黄色、水田は水色、中央付近の赤い点が 3 つのモール。"
+      zh: "斯拉维区的工作底图。居民区为黄色，稻田为浅蓝色，中部的三个红点是三家商场。"
+      es: "Mapa de trabajo del distrito de Slawi. Zonas habitadas en amarillo, arrozales en celeste y tres puntos rojos para los centros."
+      pt: "Mapa de trabalho do distrito de Slawi. Áreas habitadas em amarelo, arrozais em azul-claro e três pontos vermelhos para os shoppings."
+      hi: "स्लावी उप-ज़िले का काम का नक्शा। बस्तियाँ पीली, धान के खेत हल्के नीले, और बीच में तीन लाल बिंदु तीनों मॉल हैं।"
+    caption:
+      id: "Peta kerja aslinya. Kuning permukiman, biru muda sawah, titik merah ketiga mal."
+      en: "The original working map. Yellow is settlement, light blue is rice fields, red dots are the three malls."
+      ja: "実際に使った作業用地図。黄色は集落、水色は水田、赤い点は 3 つのモール。"
+      zh: "原始工作底图。黄色为居民区，浅蓝色为稻田，红点为三家商场。"
+      es: "El mapa de trabajo original. Amarillo: zonas habitadas; celeste: arrozales; puntos rojos: los tres centros."
+      pt: "O mapa de trabalho original. Amarelo: áreas habitadas; azul-claro: arrozais; pontos vermelhos: os três shoppings."
+      hi: "असली काम का नक्शा। पीला बस्ती, हल्का नीला धान के खेत, लाल बिंदु तीनों मॉल।"
+kind: peta
+featuredOrder: 5
+published: true
+# Datanya dikumpulkan berkelompok, dan teman-temannya sudah mengizinkan. Nama teman dan narasumber tidak ditulis.
+group: true
+groupPermission: true

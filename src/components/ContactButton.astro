@@ -1,0 +1,25 @@
+---
+import type { Contact } from '../lib/content';
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import ContactIcon from './ContactIcon.astro';
+
+interface Props {
+  contact: Contact;
+  lang: Locale;
+}
+
+const { contact, lang } = Astro.props;
+const { id, href, text } = contact;
+const ui = UI[lang];
+const action =
+  id === 'email' ? ui['contact.write'] : ui['contact.open'].replace('{name}', id === 'linkedin' ? 'LinkedIn' : 'GitHub');
+---
+
+{/* Seluruhnya satu tombol: yang dilakukannya, lalu tujuannya. */}
+<a class="task-button" href={href}>
+  <ContactIcon id={id} />
+  <strong>{action}</strong>
+  {/* Alamat LinkedIn terlalu panjang untuk satu baris. */}
+  <span data-address>{id === 'linkedin' ? 'linkedin.com' : text}</span>
+</a>

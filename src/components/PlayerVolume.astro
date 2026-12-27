@@ -1,0 +1,17 @@
+---
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import SoundButton from './SoundButton.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+---
+
+{/* Volume yang sama dengan yang di bilah tugas (scripts/volume.ts). */}
+<div class="player-volume">
+  <SoundButton lang={lang} />
+  <input type="range" min="0" max="100" value="50" aria-label={UI[lang]['sound.volume']} data-volume />
+</div>

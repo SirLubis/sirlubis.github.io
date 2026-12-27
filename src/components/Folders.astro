@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { kindsOf } from '../lib/content';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const comma = { ja: '、', zh: '、' }[lang as string] ?? ', ';
+const designs = site.gallery.filter(({ category }) => category === 'desain');
+
+/** Isinya selalu dari karya yang memang ada. Yang kosong tidak punya folder. */
+const folders: { name: string; note: string; pictures: ImageMetadata[]; opens: Record<string, string> }[] = [
+  ...kindsOf(site.projects).map((kind) => {
+    const works = site.projects.filter((project) => project.kind === kind);
+    return {
+      name: ui[`kind.${kind}`],
+      note: works.map(({ title }) => t(title, lang)).join(comma),
+      pictures: works.flatMap(({ images }) => images[0]?.src ?? []),
+      opens: { 'data-kind': kind },
+    };
+  }),
+  ...(designs.length > 0
+    ? [
+        {
+          name: ui['gallery.desain'],
+          note: `${ui['section.galeri']} (${designs.length})`,
+          pictures: designs.map(({ src }) => src),
+          opens: { 'data-switch': 'galeri' },
+        },
+      ]
+    : []),
+];
+---
+
+{/* Folder kuning yang isinya mengintip, seperti gambar mini folder di Windows lama. Isinya gambar karya yang asli. */}
+<ul class="folders">
+  {
+    folders.map(({ name, note, pictures, opens }) => (
+      <li>
+        <button type="button" {...opens}>
+          <span class="folder">
+            {pictures.slice(0, 3).map((src) => (
+              <Image src={src} alt="" width={Math.min(320, src.width)} />
+            ))}
+          </span>
+          <strong>{name}</strong>
+          <span>{note}</span>
+        </button>
+      </li>
+    ))
+  }
+</ul>

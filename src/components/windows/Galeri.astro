@@ -1,0 +1,78 @@
+---
+import { Image } from 'astro:assets';
+import type { Site } from '../../data';
+import { UI } from '../../i18n';
+import { byCategory } from '../../lib/gallery';
+import { t, type Locale } from '../../lib/i18n';
+import ContentImage from '../ContentImage.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const groups = byCategory(site.gallery);
+const photos = groups.flatMap(({ items }) => items);
+---
+
+{/* Satu gambar tampil besar, seperti penampil foto komputer lama. Digerakkan scripts/photos.ts. */}
+<div class="photos" data-photos>
+  <div class="photo-stage">
+    {
+      photos.map(({ src, alt }, i) => (
+        <div class="photo" data-photo hidden={i > 0}>
+          <a href={src.src} target="_blank" title={ui['gallery.open']}>
+            <ContentImage src={src} alt={t(alt, lang)} />
+          </a>
+        </div>
+      ))
+    }
+  </div>
+  <div class="photo-bar">
+    <button type="button" data-photo-step="-1" aria-label={ui['gallery.previous']}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2.5 3.500 8l7.500 5.500z"></path></svg>
+    </button>
+    <span data-photo-count>1 / {photos.length}</span>
+    <button type="button" data-photo-step="1" aria-label={ui['gallery.next']}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5 12.500 8 5 13.500z"></path></svg>
+    </button>
+  </div>
+  <div class="photo-side">
+    <div class="photo-text" aria-live="polite">
+      {
+        photos.map(({ title, note }, i) => (
+          <p data-photo-text hidden={i > 0}>
+            <strong>{t(title, lang)}</strong>
+            {note && t(note, lang)}
+          </p>
+        ))
+      }
+    </div>
+    <div class="photo-picks">
+      {
+        groups.map(({ category, items }) => (
+          <>
+            {groups.length > 1 && <h3>{ui[`gallery.${category}`]}</h3>}
+            <ul>
+              {items.map((item) => (
+                <li>
+                  <button
+                    type="button"
+                    data-photo-pick
+                    aria-current={item === photos[0] ? 'true' : undefined}
+                    title={t(item.title, lang)}
+                  >
+                    <Image src={item.src} widths={[120, 240]} sizes="4rem" width={240} alt="" />
+                    <span class="visually-hidden">{t(item.title, lang)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ))
+      }
+    </div>
+  </div>
+</div>

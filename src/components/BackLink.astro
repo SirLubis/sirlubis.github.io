@@ -1,0 +1,31 @@
+---
+import { UI } from '../i18n';
+import { localePath, type Locale } from '../lib/i18n';
+
+interface Props {
+  lang: Locale;
+  /** Bagian desktop yang dibuka, misalnya `#proyek-laero-pdf`. */
+  target?: string;
+}
+
+const { lang, target = '' } = Astro.props;
+---
+
+{/* Dari halaman biasa kembali ke komputernya, seperti tombol mundur di jendela komputer lama. */}
+<a class="back-link" href={localePath(import.meta.env.BASE_URL, lang, target)} data-back={target ? '' : undefined}>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H7M12 6l-6 6 6 6"></path></svg>
+  {UI[lang]['desktop.back']}
+</a>
+
+<script>
+  import { BOOTED_KEY, DESKTOP_KEY } from '../lib/stage';
+  import { openStorage, readItem, saveItem } from '../scripts/storage';
+
+  // Komputernya masih menyala: karyanya langsung dibuka di desktop yang tadi, tanpa masuk lagi.
+  for (const link of document.querySelectorAll('[data-back]')) {
+    link.addEventListener('click', () => {
+      const session = openStorage('sessionStorage');
+      if (readItem(session, BOOTED_KEY) === '1') saveItem(session, DESKTOP_KEY, '1');
+    });
+  }
+</script>

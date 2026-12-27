@@ -1,0 +1,79 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { located } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+import Clock from './Clock.astro';
+import Globe from './Globe.astro';
+import WeatherGadget from './WeatherGadget.astro';
+import WorksGadget from './WorksGadget.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const page = (slug: string) => localePath(import.meta.env.BASE_URL, lang, `proyek/${slug}/`);
+/** Tempat kuliah membuka Tentang Saya, lokasi karya membuka karyanya. */
+const places = [
+  ...located(site.profile.education).map(({ institution, location }) => ({
+    ...location,
+    note: institution,
+    opens: { 'data-open': 'tentang' },
+    href: undefined,
+  })),
+  ...located(site.projects).map(({ slug, title, location }) => ({
+    ...location,
+    note: t(title, lang),
+    opens: { 'data-project': slug },
+    href: page(slug),
+  })),
+  // Bola kecilnya cukup dua tempat. Semuanya ada di aplikasi Jelajah Bumi.
+].slice(0, 2);
+---
+
+{/* Bilah gadget: jam, cuaca sebenarnya, karya yang bergantian, dan bola dunia. */}
+<aside class="sidebar" aria-label={ui['gadget.label']}>
+  <Clock lang={lang} />
+  <WeatherGadget lang={lang} />
+  <WorksGadget site={site} lang={lang} />
+  {
+    places.length > 0 && (
+      <section class="gadget gadget-map" aria-label={ui['gadget.map']}>
+        <div class="globe-room">
+          <div class="globe" data-globe data-label={ui['gadget.globe']}>
+            <Globe />
+            {/* Untuk mouse saja: nama tempat di bawahnya membuka karya yang sama. */}
+            {places.map(({ place, lat, lon, opens }) => (
+              <span
+                class="pin"
+                data-pin
+                {...opens}
+                data-lat={lat}
+                data-lon={lon}
+                title={t(place, lang)}
+                aria-hidden="true"
+                hidden
+              />
+            ))}
+          </div>
+        </div>
+        <ul>
+          {places.map(({ place, lat, lon, note, opens, href }) => {
+            const Tag = href ? 'a' : 'button';
+            return (
+              <li>
+                <Tag href={href} type={href ? undefined : 'button'} {...opens} data-place data-lat={lat} data-lon={lon}>
+                  <strong>{t(place, lang)}</strong>
+                  {note}
+                </Tag>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    )
+  }
+</aside>

@@ -1,0 +1,18 @@
+---
+import type { Project } from '../data';
+import { UI } from '../i18n';
+import { localePath, type Locale } from '../lib/i18n';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+}
+
+const { project, lang } = Astro.props;
+const ui = UI[lang];
+const page = localePath(import.meta.env.BASE_URL, lang, `proyek/${project.slug}/`);
+---
+
+{project.demoUrl && <a href={project.demoUrl}>{ui['project.demo']}</a>}
+{project.repoUrl && <a href={project.repoUrl}>{ui['project.repo']}</a>}
+<a href={page} data-project={project.slug}>{ui['project.detail']}</a>

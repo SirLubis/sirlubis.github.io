@@ -1,0 +1,134 @@
+---
+import { UI } from '../i18n';
+import type { WindowId } from '../lib/content';
+import type { Locale } from '../lib/i18n';
+import Icon from './Icon.astro';
+import LanguageLinks from './LanguageLinks.astro';
+import Speaker from './Speaker.astro';
+
+interface Props {
+  windows: WindowId[];
+  lang: Locale;
+}
+
+const { windows, lang } = Astro.props;
+const ui = UI[lang];
+/** Selalu ada di bilah tugas. Yang lain muncul di kanannya selagi terbuka. */
+const PINNED: WindowId[] = ['unggulan', 'proyek', 'bumi', 'musik', 'akuarium', 'lukis'];
+const pinned = PINNED.filter((id) => windows.includes(id));
+const tasks = [...pinned, ...windows.filter((id) => !pinned.includes(id))];
+/** Warna cahaya di bawah kursor: warna khas ikonnya. */
+const TINTS: Record<WindowId, string> = {
+  unggulan: '#ffd23c',
+  tentang: '#5fb4ff',
+  proyek: '#ffcf5a',
+  galeri: '#63d06a',
+  keahlian: '#ffa64a',
+  pengalaman: '#e0a064',
+  sertifikat: '#ffd86a',
+  kontak: '#ff8f80',
+  bumi: '#6cc8ff',
+  musik: '#86e84a',
+  akuarium: '#ff9a45',
+  lukis: '#ff86c0',
+  tebak: '#ff7a68',
+  latar: '#74d4ff',
+  sampah: '#a9dcf2',
+};
+---
+
+<div class="taskbar">
+  <button
+    type="button"
+    id="start-button"
+    class="start-button"
+    aria-expanded="false"
+    aria-controls="start-menu"
+  >
+    <span class="visually-hidden">{ui['start.open']}</span>
+  </button>
+  <div class="tasks">
+    {
+      tasks.map((id) => (
+        <button
+          type="button"
+          data-task={id}
+          data-pinned={pinned.includes(id) || undefined}
+          aria-pressed="false"
+          hidden={!pinned.includes(id)}
+          style={`--tint: ${TINTS[id]}`}
+        >
+          <Icon name={id} size={32} />
+          <span>{ui[`section.${id}`]}</span>
+        </button>
+      ))
+    }
+  </div>
+  {/* Pemutar kecil, tampil selagi ada musik (scripts/music.ts). */}
+  <div class="mini-player" data-mini hidden>
+    <button type="button" class="mini-title" data-open="musik">
+      <canvas width="54" height="32" aria-hidden="true" data-mini-bars></canvas>
+      <span data-music-title></span>
+    </button>
+    <button type="button" data-music="toggle" data-play={ui['music.play']} data-pause={ui['music.pause']}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="when-paused" d="M4 2.5v11l9.5-5.5z"></path><path class="when-playing" d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"></path></svg>
+    </button>
+    <button type="button" data-music="next" aria-label={ui['music.next']}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5v11L10 8zM10.5 2.5H13v11h-2.5z"></path></svg>
+    </button>
+  </div>
+  <div class="tray">
+    <button type="button" class="flip-button" data-flip-open aria-label={ui['taskbar.flip']} title={ui['taskbar.flip']}>
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <path d="M3.5 5.5 11 3.6v10L3.5 15.5z" opacity=".5"></path>
+        <path d="M7.5 8 15.5 6v10.4l-8 2z" opacity=".75"></path>
+        <path d="M12 10.6 21 8.4v10.2l-9 2.2z"></path>
+      </svg>
+    </button>
+    <div class="language-picker">
+      <button
+        type="button"
+        id="language-button"
+        aria-expanded="false"
+        aria-controls="language-menu"
+        title={ui['login.language']}
+      >
+        <span class="language-code">{lang.toUpperCase()}</span>
+        <span class="visually-hidden">{ui['login.language']}</span>
+      </button>
+      <div id="language-menu" class="language-menu" hidden>
+        <LanguageLinks lang={lang} />
+      </div>
+    </div>
+    <button
+      type="button"
+      id="volume-button"
+      class="sound-button"
+      aria-expanded="false"
+      aria-controls="volume-panel"
+      aria-label={ui['sound.volume']}
+      title={ui['sound.volume']}
+    >
+      <Speaker />
+    </button>
+    <button
+      type="button"
+      id="clock-button"
+      class="tray-clock"
+      data-clock
+      aria-expanded="false"
+      aria-controls="clock-panel"
+      aria-label={ui['calendar.open']}
+    >
+      <time data-clock-time></time>
+      <span data-clock-date="short"></span>
+    </button>
+    <button
+      type="button"
+      class="show-desktop"
+      data-show-desktop
+      aria-label={ui['taskbar.showDesktop']}
+      title={ui['taskbar.showDesktop']}
+    ></button>
+  </div>
+</div>

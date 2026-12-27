@@ -1,0 +1,22 @@
+---
+import logo from '../images/foto/start.webp';
+
+interface Props {
+  /** Alamat foto satelit untuk penerbangan di layar menyala, dan versi kecilnya untuk HP. */
+  map?: string;
+  mapSmall?: string;
+}
+
+const { map, mapSmall } = Astro.props;
+---
+
+{/* Layar monitor di foto meja. Kamera membesarkannya sampai memenuhi jendela, lihat src/scripts/camera.ts. */}
+<div class="tube" data-map={map} data-map-small={mapSmall}>
+  <slot name="text" />
+  <div class="tube-main">
+    <img src={logo.src} alt="" width={logo.width} height={logo.height} />
+    <slot />
+  </div>
+  <span class="tube-beam" aria-hidden="true"></span>
+  <span class="tube-glass" aria-hidden="true"></span>
+</div>

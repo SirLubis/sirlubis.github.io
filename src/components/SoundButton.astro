@@ -1,0 +1,22 @@
+---
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import Speaker from './Speaker.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const ui = UI[Astro.props.lang];
+---
+
+<button
+  type="button"
+  class="sound-button"
+  data-sound-toggle
+  data-label-mute={ui['sound.mute']}
+  data-label-unmute={ui['sound.unmute']}
+  aria-label={ui['sound.mute']}
+>
+  <Speaker />
+</button>

@@ -1,0 +1,64 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { pictureFor } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+import { Image } from 'astro:assets';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+/** Lebih dari ini, yang paling belakang tidak kelihatan lagi. */
+const MOST = 5;
+const works = site.projects.flatMap((project) => {
+  const picture = pictureFor(project, 'unggulan');
+  return picture ? [{ project, picture }] : [];
+}).slice(0, MOST);
+---
+
+{/*
+  Jendela karya yang berjajar ke belakang, seperti tampilan jendela 3D di Windows lama.
+  Tanpa JavaScript semuanya tautan biasa. Dengan JavaScript, yang di belakang diklik dulu untuk maju (scripts/flip.ts).
+*/}
+<div class="flips" data-flips role="group" aria-label={ui['section.proyek']}>
+  {
+    works.map(({ project, picture }, i) => (
+      <a
+        class="flip"
+        href={localePath(import.meta.env.BASE_URL, lang, `proyek/${project.slug}/`)}
+        style={`--i: ${i}; --at: ${works.length - i}`}
+      >
+        <span class="flip-bar">
+          <span>{t(project.title, lang)}</span>
+          <i aria-hidden="true" />
+        </span>
+        <Image
+          src={picture.src}
+          alt=""
+          widths={[480, 960].filter((width) => width <= picture.src.width)}
+          sizes="(max-width: 480px) 70vw, (max-width: 1100px) 40vw, 560px"
+          loading="eager"
+          fetchpriority="low"
+        />
+      </a>
+    ))
+  }
+  {
+    works.length > 1 && (
+      <button type="button" class="flip-next" data-flip-next hidden aria-label={ui['flip.next']} title={ui['flip.next']}>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h12M12 6l6 6-6 6" />
+        </svg>
+      </button>
+    )
+  }
+</div>
+
+<script>
+  import { setupFlip } from '../scripts/flip';
+  setupFlip();
+</script>

@@ -1,0 +1,131 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { APPS, cvPath, type WindowId } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+import { searchIdeas } from '../lib/search';
+import { searchItems, type SearchItem } from '../lib/search-items';
+import Avatar from './Avatar.astro';
+import Icon from './Icon.astro';
+import LanguageLinks from './LanguageLinks.astro';
+import SearchBox from './SearchBox.astro';
+import StartItem from './StartItem.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const { profile, projects } = site;
+
+/** Bagian yang selalu di kiri. Bagian lain ada di kanan, dan hanya jika sudah terisi. */
+const MAIN: WindowId[] = ['unggulan', 'tentang', 'proyek', 'kontak'];
+const items = searchItems(site, lang);
+const isMain = ({ open }: SearchItem) => 'section' in open && MAIN.includes(open.section);
+const works = items.filter(({ open }) => 'project' in open).slice(0, 3);
+const others: WindowId[] = [...site.icons.filter((icon) => !MAIN.includes(icon)), 'latar', 'sampah'];
+---
+
+<div id="start-menu" class="start-menu" hidden>
+  {/* Diisi dan ditampilkan oleh scripts/start-search.ts. */}
+  <div class="start-left">
+    <SearchBox lang={lang} start />
+    <p
+      class="visually-hidden"
+      role="status"
+      data-start-status
+      data-found={ui['start.results']}
+      data-empty={ui['start.empty']}
+    >
+    </p>
+    <div class="start-panel">
+      <div class="programs">
+        {
+          [items.filter(isMain), works]
+            .filter((group) => group.length > 0)
+            .map((group) => (
+              <ul>
+                {group.map((item) => (
+                  <li>
+                    <StartItem item={item} projects={projects} lang={lang} />
+                  </li>
+                ))}
+              </ul>
+            ))
+        }
+        <ul class="start-apps" aria-label={ui['apps.title']}>
+          {
+            APPS.map((app) => (
+              <li>
+                <button type="button" data-open={app}>
+                  <Icon name={app} size={40} />
+                  <span>{ui[`section.${app}`]}</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="start-results" data-start-results hidden>
+        <p aria-hidden="true" data-start-heading></p>
+        <ul>
+          {
+            items.map((item) => (
+              <li data-keywords={item.keywords} hidden>
+                <StartItem item={item} projects={projects} lang={lang} />
+              </li>
+            ))
+          }
+        </ul>
+        <p class="actions" data-start-ideas data-stay>
+          {
+            searchIdeas(projects, lang).map((idea) => (
+              <button type="button" data-start-idea>
+                {idea}
+              </button>
+            ))
+          }
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="start-side">
+    <Avatar profile={profile} />
+    <p class="start-name">{profile.name}</p>
+    <p class="start-headline">{t(profile.headline, lang)}</p>
+    {
+      others.length > 0 && (
+        <ul class="start-others">
+          {others.map((icon) => (
+            <li class:list={{ 'narrow-only': icon === 'sampah' }}>
+              <button type="button" data-open={icon}>
+                {ui[`section.${icon}`]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <ul>
+      {
+        profile.cvFile && (
+          <li>
+            <a href={cvPath(profile, lang, import.meta.env.BASE_URL)}>{ui['cv.view']}</a>
+          </li>
+        )
+      }
+      {
+        profile.github && (
+          <li>
+            <a href={profile.github}>GitHub</a>
+          </li>
+        )
+      }
+      <li><a href={localePath(import.meta.env.BASE_URL, lang, 'ringkas/')}>{ui['compact.title']}</a></li>
+    </ul>
+    <LanguageLinks lang={lang} />
+    <button type="button" class="blue-button" data-event="shut-down">{ui['shutdown.action']}</button>
+  </div>
+</div>

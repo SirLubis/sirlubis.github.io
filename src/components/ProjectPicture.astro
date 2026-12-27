@@ -1,0 +1,29 @@
+---
+import type { Project } from '../data';
+import { pictureFor, type Place } from '../lib/content';
+import { t, type Locale } from '../lib/i18n';
+import ContentImage from './ContentImage.astro';
+import Icon from './Icon.astro';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+  place?: Place;
+}
+
+const { project, lang, place } = Astro.props;
+const image = pictureFor(project, place);
+---
+
+{/* Gambar karya berbingkai putih mengilap, dengan pantulan di lantai. */}
+<div class="cover-face">
+  {
+    image ? (
+      <ContentImage src={image.src} alt={t(image.alt, lang)} />
+    ) : (
+      <span class="cover-blank">
+        <Icon name="proyek" size={96} />
+      </span>
+    )
+  }
+</div>

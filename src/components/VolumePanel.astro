@@ -1,0 +1,23 @@
+---
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import SoundButton from './SoundButton.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+---
+
+{/* Dibuka dari pengeras suara di bilah tugas. Penggesernya mengatur bunyi dan musik (scripts/volume.ts). */}
+<div id="volume-panel" class="flyout volume-panel" role="group" aria-label={ui['sound.volume']} hidden>
+  <div class="flyout-page" data-stay>
+    <output data-volume-text></output>
+    <div class="volume-slide">
+      <input type="range" min="0" max="100" value="50" aria-label={ui['sound.volume']} aria-orientation="vertical" data-volume />
+    </div>
+    <SoundButton lang={lang} />
+  </div>
+</div>

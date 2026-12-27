@@ -1,0 +1,40 @@
+---
+import type { Project } from '../data';
+import { UI } from '../i18n';
+import { keepTogether, localePath, t, type Locale } from '../lib/i18n';
+import ProjectFigures from './ProjectFigures.astro';
+import ProjectPicture from './ProjectPicture.astro';
+
+interface Props {
+  project: Project;
+  lang: Locale;
+}
+
+const { project, lang } = Astro.props;
+const ui = UI[lang];
+// Temuan lebih banyak bercerita daripada hasil yang mengulang angkanya.
+const [finding] = project.findings;
+const page = localePath(import.meta.env.BASE_URL, lang, `proyek/${project.slug}/`);
+---
+
+{/* Satu karya di versi ringkas: gambarnya besar di lantai, dan cukup satu hasil. Selebihnya di halaman karyanya. */}
+<article class="exhibit" id={`proyek-${project.slug}`}>
+  <a class="exhibit-picture" href={page} style={`view-transition-name: karya-${project.slug}`}>
+    <ProjectPicture project={project} lang={lang} place="ringkas" />
+  </a>
+  <div>
+    <h3><a href={page}>{t(project.title, lang)}</a></h3>
+    {project.group && <p class="badge">{ui['project.group']}</p>}
+    <p class="exhibit-goal">{t(project.goal, lang)}</p>
+    <ProjectFigures project={project} lang={lang} />
+    <dl>
+      <dt>{ui[finding ? 'project.findings' : 'project.result']}</dt>
+      <dd>{keepTogether(t(finding ? finding.note : project.result, lang))}</dd>
+    </dl>
+    <p class="actions">
+      {project.demoUrl && <a class="gel" href={project.demoUrl}>{ui['project.demo']}</a>}
+      {project.repoUrl && <a class="gel gel-clear" href={project.repoUrl}>{ui['project.repo']}</a>}
+      <a href={page}>{ui['project.detail']}</a>
+    </p>
+  </div>
+</article>

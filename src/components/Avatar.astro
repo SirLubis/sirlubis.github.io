@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import type { Site } from '../data';
+import Icon from './Icon.astro';
+
+interface Props {
+  profile: Site['profile'];
+}
+
+const { photo, name } = Astro.props.profile;
+---
+
+{/* Selama belum ada foto pemilik: gambar orang biru. */}
+<span class:list={['photo-frame', { 'photo-blank': !photo }]}>
+  {
+    photo ? (
+      <Image src={photo} alt={name} width={320} height={320} loading="eager" />
+    ) : (
+      <Icon name="tentang" size={128} loading="eager" />
+    )
+  }
+</span>

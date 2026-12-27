@@ -1,0 +1,120 @@
+---
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { UI } from '../i18n';
+import world from '../images/foto/dunia.webp';
+import map from '../images/foto/tebak.webp';
+import plane from '../images/game/pesawat.webp';
+import { SCENES, sceneAt, WONDERS } from '../lib/citra';
+import { CITIES, FAR_RULE, MEDALS, NATURE, NEAR_RULE, PLACES, ROUNDS, type Place } from '../lib/guess';
+import { t, type Locale } from '../lib/i18n';
+import Relief from './Relief.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+const shots = import.meta.glob<{ default: ImageMetadata }>('../images/citra/*-3.webp', { eager: true });
+const medals = import.meta.glob<{ default: ImageMetadata }>('../images/game/medali-*.webp', { eager: true });
+const shot = async (id: string, width: number, height: number) =>
+  (await getImage({ src: shots[`../images/citra/${id}-3.webp`]!.default, width, height, fit: 'cover', quality: 74 })).src;
+const crop = async (src: ImageMetadata, position: string) => (await getImage({ src, width: 320, height: 200, fit: 'cover', position, quality: 72 })).src;
+
+/** [nama, lintang, bujur, foto satelit di Jelajah Bumi] */
+const list = (places: Place[]) => places.map(({ name, lat, lon }) => [t(name, lang), lat, lon, sceneAt(lat, lon)]);
+const wonders = await Promise.all(
+  WONDERS.map(async (id) => [ui[`wonder.${id}`], SCENES[id].lat, SCENES[id].lon, id, await shot(id, 560, 560)]),
+);
+const modes = [
+  { id: 'kota', picture: await crop(map, 'centre'), places: list(PLACES), rule: NEAR_RULE },
+  { id: 'alam', picture: await shot('bromo', 320, 200), places: list(NATURE), rule: NEAR_RULE },
+  { id: 'dunia', picture: await crop(world, 'centre'), places: list(CITIES), rule: FAR_RULE, world: true },
+  { id: 'satelit', picture: await shot('palm', 320, 200), places: wonders, rule: FAR_RULE, world: true },
+] as const;
+const keys = ['where', 'photo', 'result', 'exact', 'over', 'best', 'record', 'next', 'finish', 'hint', 'quick', 'streak', 'perfect', 'near', 'fair', 'far', 'map', 'mapWorld', 'missing', 'bonus', 'emas', 'perak', 'perunggu'] as const;
+const texts = Object.fromEntries(keys.map((key) => [key, ui[`guess.${key}`]]));
+const medal = Object.fromEntries(MEDALS.map(([id]) => [id, medals[`../images/game/medali-${id}.webp`]!.default.src]));
+---
+
+{/* Game Tebak Letak. Aturannya di lib/guess.ts, digerakkan scripts/guess.ts. */}
+<div
+  class="guess"
+  data-guess
+  data-modes={JSON.stringify(Object.fromEntries(modes.map(({ id, places, rule, ...more }) => [id, { places, rule, world: 'world' in more }])))}
+  data-texts={JSON.stringify(texts)}
+  data-medals={JSON.stringify(medal)}
+>
+  <div class="guess-ask">
+    <p data-guess-ask></p>
+    <span class="guess-quick" aria-hidden="true" data-guess-quick><i></i></span>
+    <button type="button" class="blue-button" data-guess-hint></button>
+    <button type="button" class="blue-button" data-guess-visit data-open="bumi" hidden>{ui['guess.visit']}</button>
+    <button type="button" class="blue-button is-main" data-guess-next hidden></button>
+  </div>
+  <div class="guess-stage">
+    <img class="guess-photo" width="560" height="560" alt="" data-guess-photo hidden />
+    <div class="guess-frame">
+      <div class="guess-scroll" data-guess-scroll>
+        <div class="guess-map" data-guess-map tabindex="0" role="application" aria-label={ui['guess.map']}>
+          <img src={map.src} width={map.width} height={map.height} alt="" loading="lazy" data-guess-land="near" />
+          <img src={world.src} width={world.width} height={world.height} alt="" loading="lazy" data-guess-land="world" hidden />
+          <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" data-guess-line /></svg>
+          <span class="guess-clue" data-guess-clue hidden></span>
+          <span class="guess-aim" data-guess-aim hidden></span>
+          <span class="guess-pin" data-guess-pin hidden></span>
+          <span class="guess-flag" data-guess-flag hidden><b></b></span>
+          <span class="guess-plane" data-guess-plane hidden><img src={plane.src} width="72" height="72" alt="" loading="lazy" /></span>
+        </div>
+      </div>
+      <p class="guess-word" aria-hidden="true" data-guess-word hidden><b></b><span></span></p>
+    </div>
+    <div class="guess-over" data-guess-over hidden>
+      <div class="guess-card">
+        <img width="150" height="150" alt="" data-guess-medal />
+        <div>
+          <p data-guess-total></p>
+          <p data-guess-prize></p>
+          <p data-guess-best></p>
+        </div>
+        <ol data-guess-list></ol>
+        <div class="guess-extra" data-guess-extra hidden>
+          <p>{ui['guess.bonusNote']}</p>
+          <button type="button" class="blue-button is-main" data-guess-bonus>{ui['guess.bonus']}</button>
+        </div>
+        <div class="guess-ends">
+          <button type="button" class="blue-button" data-guess-again>{ui['guess.again']}</button>
+          <button type="button" class="blue-button" data-guess-modes>{ui['guess.modes']}</button>
+        </div>
+      </div>
+    </div>
+    <div class="guess-menu" data-guess-menu>
+      <h3>{ui['guess.pick']}</h3>
+      <ul>
+        {
+          modes.map(({ id, picture }) => (
+            <li>
+              <button type="button" data-guess-mode={id}>
+                <img src={picture} width="320" height="200" alt="" loading="lazy" />
+                <strong>{ui[`guess.mode.${id}`]}</strong>
+                <span>{ui[`guess.mode.${id}.note`]}</span>
+                <span class="guess-record" data-guess-record={id} hidden><img width="40" height="40" alt="" /><b></b></span>
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <Relief lang={lang} bonus />
+  </div>
+  <p class="visually-hidden" role="status" data-guess-status></p>
+  {/* Bilah status seperti di game komputer lama. */}
+  <div class="guess-bar">
+    <span>{ui['guess.round']} <b data-guess-round>1</b> / {ROUNDS}</span>
+    <span class="guess-lamps" aria-hidden="true">{Array.from({ length: ROUNDS }, () => <i data-guess-lamp />)}</span>
+    <span>{ui['guess.score']} <b data-guess-score>0</b></span>
+    <span class="guess-place" data-guess-place></span>
+    <span data-guess-credit>NASA Blue Marble</span>
+  </div>
+</div>

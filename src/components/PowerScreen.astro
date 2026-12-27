@@ -1,0 +1,254 @@
+---
+import { getImage } from 'astro:assets';
+import type { Project, Site } from '../data';
+import { UI } from '../i18n';
+import mapTall from '../images/foto/cahaya-tegak.webp';
+import map from '../images/foto/cahaya.webp';
+import viewTall from '../images/foto/jendela-tegak.webp';
+import view from '../images/foto/jendela.webp';
+import paperWide from '../images/foto/kertas-hp.webp';
+import cloth from '../images/foto/tirai.webp';
+import paper from '../images/foto/kertas.webp';
+import printSmall from '../images/foto/lembar-hp.webp';
+import print from '../images/foto/lembar.webp';
+import tall from '../images/foto/meja-tegak.webp';
+import wide from '../images/foto/meja.webp';
+import meadow from '../images/foto/rumput.webp';
+import mouse from '../images/foto/tetikus-tekan.webp';
+import pressed from '../images/foto/tombol-tekan.webp';
+import light from '../images/foto/tombol.webp';
+import { pictureFor } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+import { KINDS } from '../lib/weather';
+import Icon from './Icon.astro';
+import Swoosh from './Swoosh.astro';
+
+interface Props {
+  lang: Locale;
+  site: Site;
+}
+
+const { lang, site } = Astro.props;
+const { profile, featured } = site;
+const headline = t(profile.headline, lang);
+const ui = UI[lang];
+
+const thumbnail = async (project: Project) => {
+  const image = pictureFor(project, 'ringkas');
+  return image && (await getImage({ src: image.src, width: 240, quality: 60 })).src;
+};
+/** Yang muat di posternya. Sisanya ada di halamannya. */
+const works = await Promise.all(
+  featured.slice(0, 2).map(async (project) => ({
+    title: t(project.title, lang),
+    goal: t(project.goal, lang),
+    image: await thumbnail(project),
+  })),
+);
+
+/** Syarat yang sama ada di aero.css: posternya mendatar di atas jendela, atau tegak di sebelahnya. */
+const posterWide = '(max-aspect-ratio: 5/8), (max-aspect-ratio: 27/25) and (max-width: 35rem)';
+const posterTall = '(max-aspect-ratio: 27/25), (max-width: 30rem)';
+
+/** Tulisan balon cuaca, untuk src/scripts/weather.ts. */
+const words = {
+  kinds: Object.fromEntries(KINDS.map((kind) => [kind, ui[`weather.${kind}`]])),
+  label: ui['room.weather'],
+  loading: ui['weather.loading'],
+  city: ui['weather.city'],
+  here: ui['weather.here'],
+  waiting: ui['weather.waiting'],
+  denied: ui['weather.denied'],
+  failed: ui['weather.failed'],
+  sample: ui['weather.sample'],
+};
+
+/** Angka dan garis jamnya ada di foto. Yang digambar di sini hanya jarumnya, dalam satuan jari-jari 100. */
+const hands = [
+  { name: 'hour', shape: 'M-3.6 17 -2.7-50 2.7-50 3.6 17z' },
+  { name: 'minute', shape: 'M-2.8 19 -1.9-77 1.9-77 2.8 19z' },
+  { name: 'second', shape: 'M-1 26 -.7-80 .7-80 1 26z' },
+];
+---
+
+<section class="screen power" data-screen="power">
+  {/* Kotak ini seukuran foto aslinya, jadi letak benda di dalamnya memakai piksel foto. */}
+  <div class="room">
+    <picture>
+      <source media="(max-aspect-ratio: 27/25)" srcset={tall.src} width={tall.width} height={tall.height} />
+      <img class="room-photo" src={wide.src} width={wide.width} height={wide.height} alt="" fetchpriority="high" />
+    </picture>
+    {/* Bahan untuk cahaya ruangan dan pemandangan jendela, lihat src/scripts/room.ts. */}
+    <picture class="room-map" hidden>
+      <source media="(max-aspect-ratio: 27/25)" srcset={mapTall.src} />
+      <img src={map.src} alt="" />
+    </picture>
+    <picture class="room-far" hidden>
+      <source media="(max-aspect-ratio: 27/25)" srcset={viewTall.src} />
+      <img src={view.src} alt="" />
+    </picture>
+    {/* Malam hari ruangannya langsung gelap, tidak menunggu cahayanya selesai dihitung. */}
+    <script is:inline>
+      {
+        const hour = new Date().getHours();
+        if (hour < 5 || hour > 17) document.currentScript.parentElement.classList.add('is-dark');
+      }
+    </script>
+
+    {/* Yang bisa ditekan bukan cuma tombol kecilnya, tetapi seluruh casing dan monitornya. */}
+    <button
+      type="button"
+      class="power-button"
+      data-event="press-power"
+      data-hint={ui['room.start']}
+      aria-label={ui['power.on']}
+    >
+      <span class="power-screen"></span>
+    </button>
+    <img class="power-press" src={pressed.src} width={pressed.width} height={pressed.height} alt="" />
+    <img class="power-light" src={light.src} width={light.width} height={light.height} alt="" />
+
+    {/* Monitornya. Baris petunjuknya juga menyebut kegunaan benda yang sedang ditunjuk. */}
+    <div class="room-glass" aria-hidden="true">
+      <p class="room-hint">{ui['room.start']}</p>
+    </div>
+    {/* Di layar lebar tampil di monitor. Di layar tegak dan sempit yang tampak hanya cetakannya di poster. */}
+    <header class="room-item room-name">
+      <h1>{profile.name}</h1>
+      <p class="room-lead">{headline}</p>
+    </header>
+
+    {/*
+      Versi ringkas, dicetak dan ditempel di dinding. Isinya sama dengan bagian atas halamannya, dan
+      `data-twin` menunjuk pasangannya di sana: saat diklik, tiap kata pindah ke tempatnya (scripts/sheet.ts).
+    */}
+    <a
+      class="room-item sheet"
+      href={localePath(import.meta.env.BASE_URL, lang, 'ringkas/')}
+      data-hint={ui['compact.link']}
+      aria-label={ui['compact.link']}
+    >
+      <span class="sheet-paper" aria-hidden="true">
+        <span class="sheet-view">
+          <picture>
+            <source media={posterWide} srcset={print.src} width={print.width} height={print.height} />
+            <source media={posterTall} srcset={printSmall.src} width={printSmall.width} height={printSmall.height} />
+            <img src={print.src} width={print.width} height={print.height} alt="" />
+          </picture>
+          <Swoosh />
+          <b class="sheet-name" data-twin=".hero h1">{profile.name}</b>
+          <span class="sheet-lead" data-twin=".hero-lead">{headline}</span>
+        </span>
+        {
+          works.length > 0 && (
+            <span class="sheet-heading" data-twin="main > section:first-child h2">
+              <Icon name="unggulan" size={48} />
+              {ui['section.unggulan']}
+            </span>
+          )
+        }
+        {
+          works.map(({ title, goal, image }, i) => {
+            const twin = `main > section:first-child .exhibit:nth-of-type(${i + 1})`;
+            return (
+              <span class="sheet-work">
+                {image && <img src={image} width="240" height="135" alt="" data-twin={`${twin} .cover-face img`} />}
+                <b data-twin={`${twin} h3`}>{title}</b>
+                <i data-twin={`${twin} .exhibit-goal`}>{goal}</i>
+              </span>
+            );
+          })
+        }
+        <span class="sheet-label">{ui['compact.link']}</span>
+      </span>
+      <picture>
+        <source media={posterWide} srcset={paperWide.src} width={paperWide.width} height={paperWide.height} />
+        <img class="sheet-base" src={paper.src} width={paper.width} height={paper.height} alt="" />
+      </picture>
+    </a>
+
+    <button type="button" class="room-item wall-clock" data-sound="clock" data-hint aria-label={ui['room.clock']}>
+      <svg viewBox="-100 -100 200 200" aria-hidden="true">
+        {
+          hands.map(({ name, shape }, i) => (
+            <>
+              <g class="hand-shade" transform={`translate(${-1.6 - i * 0.5} ${2 + i * 0.6})`}>
+                <path data-hand={name} d={shape} />
+              </g>
+              <path data-hand={name} class={`hand-${name}`} d={shape} />
+            </>
+          ))
+        }
+        <circle class="hand-hub" r="3.6"></circle>
+      </svg>
+    </button>
+    {/* Angka dan bolanya ada di foto. Di sini garis merahnya, dan pembuka balon cuacanya. */}
+    <button
+      type="button"
+      class="room-item thermometer"
+      data-hint
+      aria-label={ui['room.weather']}
+      aria-expanded="false"
+      aria-controls="weather-tip"
+    >
+      <span class="mercury"></span>
+    </button>
+    <button type="button" class="lamp-switch" data-sound="lamp" data-hint aria-label={ui['room.lamp']} aria-pressed="false"></button>
+    <button
+      type="button"
+      class="speaker"
+      data-sound-toggle
+      data-hint
+      data-label-mute={ui['sound.mute']}
+      data-label-unmute={ui['sound.unmute']}
+      aria-label={ui['sound.mute']}></button>
+
+    {/*
+      Komputernya sudah bisa dimainkan sebelum menyala (src/scripts/desk.ts): mouse di mejanya memutar screensaver di
+      monitornya, tutsnya bisa ditekan, dan tombol kecil di monitornya menghilangkan belang layarnya.
+    */}
+    <span class="key-down" aria-hidden="true"></span>
+    <span class="key-down" aria-hidden="true"></span>
+    <span class="key-down" aria-hidden="true"></span>
+    {/* Gordennya: diklik, atau ditarik ke samping. Kainnya digambar src/scripts/curtain.ts. */}
+    <button
+      type="button"
+      class="curtain-pull"
+      data-sound="curtain"
+      data-hint
+      data-label-shut={ui['room.curtainShut']}
+      data-label-open={ui['room.curtainOpen']}
+      aria-label={ui['room.curtainShut']}></button>
+    <button type="button" class="keyboard" data-sound="key" data-hint aria-label={ui['room.keyboard']}></button>
+    <button type="button" class="desk-mouse" data-sound="mouse" data-hint aria-label={ui['room.mouse']}></button>
+    <img class="mouse-press" src={mouse.src} width={mouse.width} height={mouse.height} alt="" loading="lazy" />
+    <button type="button" class="degauss" data-sound="degauss" data-hint aria-label={ui['room.degauss']}></button>
+    {/* Screensaver-nya digambar src/scripts/saver.ts, dari nama dan foto latar desktopnya. */}
+    <div class="room-plane" data-name={profile.name} data-view={meadow.src} aria-hidden="true"></div>
+
+    <canvas class="room-light" aria-hidden="true"></canvas>
+    <canvas class="room-view" aria-hidden="true"></canvas>
+    <canvas class="room-curtain" data-folds={cloth.src} aria-hidden="true"></canvas>
+    <span class="lamp-glow" aria-hidden="true"></span>
+    <span class="led led-monitor" aria-hidden="true"></span>
+    <span class="led led-disk" aria-hidden="true"></span>
+  </div>
+
+  <div id="weather-tip" class="weather-tip" data-words={JSON.stringify(words)} hidden>
+    <p class="weather-now" aria-live="polite">{ui['weather.loading']}</p>
+    <p class="weather-place"></p>
+    <div class="weather-actions">
+      <button type="button" data-stay data-weather-sample>{ui['weather.trySample']}</button>
+      <button type="button" data-stay data-weather-here>{ui['weather.useHere']}</button>
+      <button type="button" data-stay data-weather-back hidden>{ui['weather.back']}</button>
+    </div>
+    <p class="weather-note">{ui['weather.privacy']}</p>
+    <p class="weather-note">
+      {ui['weather.source']}{' '}
+      <a href="https://open-meteo.com/">Open-Meteo.com</a>{', '}
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+    </p>
+  </div>
+  {/* Diminta oleh Open-Meteo: tautan di dekat datanya, selama datanya tampil. */}
+  <p class="weather-credit" hidden>{ui['weather.source']}{' '}<a href="https://open-meteo.com/">Open-Meteo.com</a></p>
+</section>

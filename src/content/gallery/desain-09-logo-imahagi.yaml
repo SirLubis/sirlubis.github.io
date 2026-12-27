@@ -1,0 +1,28 @@
+category: desain
+title:
+  id: "Arti logo IMAHAGI"
+  en: "What the IMAHAGI logo means"
+  ja: "IMAHAGI のロゴの意味"
+  zh: "IMAHAGI 标志的含义"
+  es: "El significado del logotipo de IMAHAGI"
+  pt: "O significado do logotipo da IMAHAGI"
+  hi: "IMAHAGI के लोगो का अर्थ"
+note:
+  id: "Isi seri konten HMD Geografi UI, 2026"
+  en: "Inside page of a content series for HMD Geografi UI, the geography student association, 2026"
+  ja: "地理学科学生会 HMD Geografi UI の連載コンテンツの中ページ、2026 年"
+  zh: "地理系学生会 HMD Geografi UI 系列内容的内页，2026 年"
+  es: "Página interior de una serie de contenidos para HMD Geografi UI, la asociación de estudiantes de Geografía, 2026"
+  pt: "Página interna de uma série de conteúdo para a HMD Geografi UI, a associação de estudantes de Geografia, 2026"
+  hi: "भूगोल छात्र संघ HMD Geografi UI की सामग्री श्रृंखला का भीतरी पन्ना, 2026"
+alt:
+  id: "Halaman cokelat dengan logo IMAHAGI di tengah. Garis menunjuk tiap bagiannya, dan artinya dijelaskan di bawah."
+  en: "Brown page with the IMAHAGI logo in the middle. Lines point to each part, and the meanings are explained below."
+  ja: "中央に IMAHAGI のロゴを置いた茶色のページ。各部分を線で示し、その意味を下で説明している。"
+  zh: "棕色页面，中间是 IMAHAGI 标志，用线条标出各部分，下方解释其含义。"
+  es: "Página marrón con el logotipo de IMAHAGI en el centro. Unas líneas señalan cada parte y debajo se explica su significado."
+  pt: "Página marrom com o logotipo da IMAHAGI no centro. Linhas apontam cada parte, e os significados estão explicados abaixo."
+  hi: "भूरा पन्ना, बीच में IMAHAGI का लोगो। रेखाएँ हर हिस्से को दिखाती हैं और नीचे उनका अर्थ समझाया गया है।"
+src: "../gambar/desain-logo-imahagi.jpg"
+published: true
+group: false

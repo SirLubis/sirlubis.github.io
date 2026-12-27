@@ -1,0 +1,38 @@
+---
+import tall from '../images/foto/ringkas-hp.webp';
+import wide from '../images/foto/ringkas.webp';
+import type { Locale } from '../lib/i18n';
+import BackLink from './BackLink.astro';
+import LanguageLinks from './LanguageLinks.astro';
+import Swoosh from './Swoosh.astro';
+
+interface Props {
+  lang: Locale;
+  title: string;
+  /** Halaman proyek: kepalanya lebih pendek. */
+  short?: boolean;
+  /** Bagian desktop yang dibuka, misalnya `#proyek-laero-pdf`. */
+  target?: string;
+}
+
+const { lang, title, short, target = '' } = Astro.props;
+---
+
+{/* Kepala halaman biasa. Lembaran di layar Power terbang dan menjadi foto ini (scripts/sheet.ts). */}
+<header class:list={['hero', { 'hero-short': short }]}>
+  <picture>
+    <source media="(max-width: 30rem)" srcset={tall.src} width={tall.width} height={tall.height} />
+    <img class="hero-photo" src={wide.src} width={wide.width} height={wide.height} alt="" fetchpriority="high" />
+  </picture>
+  <div class="hero-bar">
+    <BackLink lang={lang} target={target} />
+    <LanguageLinks lang={lang} />
+  </div>
+  <div class="hero-text">
+    <slot name="above" />
+    <h1>{title}</h1>
+    <slot />
+  </div>
+  <slot name="beside" />
+  <Swoosh />
+</header>

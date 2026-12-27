@@ -1,0 +1,88 @@
+---
+import { UI } from '../i18n';
+import aurora from '../images/foto/aurora.webp';
+import type { Locale } from '../lib/i18n';
+import { BEATS, FASTEST, ROWS, SLOWEST } from '../lib/beat';
+import { clock, TRACKS } from '../lib/music';
+import Cover from './Cover.astro';
+import PlayerVolume from './PlayerVolume.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+const files = import.meta.glob<string>('../music/*.m4a', { eager: true, import: 'default', query: '?url&no-inline' });
+/** Nama barisnya, untuk pembaca layar. Nada bernomor dari yang rendah. */
+const rows = ROWS.map((row) => (row.startsWith('bell') ? ui['beat.bell'].replace('{n}', row.slice(4)) : ui[`beat.${row as 'bass' | 'hat' | 'snare' | 'kick'}`]));
+const urls = TRACKS.map(({ file }) => files[`../music/${file}.m4a`]);
+---
+
+{/* Pemutar Musik, dijalankan scripts/music.ts. Rekamannya baru diunduh saat diputar. */}
+<div class="player" data-player data-urls={JSON.stringify(urls)} data-photo={aurora.src} data-failed={ui['music.failed']}>
+  <div class="player-stage" data-player-stage>
+    <canvas aria-hidden="true" data-player-metro></canvas>
+    <canvas aria-hidden="true" data-player-view hidden></canvas>
+    <p class="player-now">
+      <strong data-music-title>{TRACKS[0]!.title}</strong>
+      <span data-music-by>{TRACKS[0]!.composer}</span>
+    </p>
+    <p class="player-hint" data-player-hint>{ui['music.hint']}</p>
+  </div>
+  <ol class="player-list" aria-label={ui['music.list']}>
+    {
+      TRACKS.map((track, i) => (
+        <li>
+          <button type="button" data-music-track={i} aria-current={i === 0 ? 'true' : undefined}>
+            <Cover file={track.file} />
+            <span>
+              <strong>{track.title}</strong>
+              {track.composer}
+            </span>
+            <time>{clock(track.seconds)}</time>
+          </button>
+        </li>
+      ))
+    }
+  </ol>
+  {/* Papan beat. Kotaknya dibuat scripts/beat.ts saat pertama dibuka. */}
+  <section class="player-beat" aria-label={ui['beat.title']} data-beat data-rows={JSON.stringify(rows)} hidden>
+    <div class="beat-tools">
+      <button type="button" class="beat-play" data-beat-play data-play={ui['beat.play']} data-pause={ui['beat.stop']} aria-label={ui['beat.play']}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-paused" d="M8 4.500v15l12-7.500z"></path><path class="when-playing" d="M6 6h12v12H6z"></path></svg>
+      </button>
+      <div class="beat-samples" role="group" aria-label={ui['beat.samples']}>
+        {BEATS.map(({ name }, i) => <button type="button" data-beat-sample={i}>{name}</button>)}
+        <button type="button" data-beat-clear>{ui['beat.clear']}</button>
+      </div>
+      <label class="beat-tempo">
+        <span>{ui['beat.tempo']}</span>
+        <input type="range" min={SLOWEST} max={FASTEST} value="124" step="1" data-beat-tempo />
+        <output data-beat-speed>124</output>
+      </label>
+      <PlayerVolume lang={lang} />
+    </div>
+    <div class="beat-board" role="grid" aria-label={ui['beat.title']} data-beat-board></div>
+  </section>
+  <div class="player-bar">
+    <label class="player-seek">
+      <span class="visually-hidden">{ui['music.seek']}</span>
+      <input type="range" min="0" max={TRACKS[0]!.seconds} value="0" step="1" data-music-seek />
+    </label>
+    <p class="player-time"><span data-music-passed>0:00</span> / <span data-music-length>{clock(TRACKS[0]!.seconds)}</span></p>
+    <div class="player-keys">
+      <button type="button" class="player-skip" data-music="previous" aria-label={ui['music.previous']}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L3 12zM21 5v14l-9-7z"></path></svg>
+      </button>
+      <button type="button" class="player-play" data-music="toggle" data-play={ui['music.play']} data-pause={ui['music.pause']} aria-label={ui['music.play']}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-paused" d="M8 4.500v15l12-7.500z"></path><path class="when-playing" d="M6 5h4v14H6zM14 5h4v14h-4z"></path></svg>
+      </button>
+      <button type="button" class="player-skip" data-music="next" aria-label={ui['music.next']}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14l9-7zM12 5v14l9-7z"></path></svg>
+      </button>
+    </div>
+    <PlayerVolume lang={lang} />
+    <p class="player-note" role="status" data-music-note></p>
+  </div>
+</div>

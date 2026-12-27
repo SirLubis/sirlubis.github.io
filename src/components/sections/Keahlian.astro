@@ -1,0 +1,54 @@
+---
+import type { Site } from '../../data';
+import { UI } from '../../i18n';
+import { hasText, worksOf } from '../../lib/content';
+import { localePath, t, type Locale } from '../../lib/i18n';
+import ContentImage from '../ContentImage.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const { profile, projects } = site;
+const ui = UI[lang];
+const page = (slug: string) => localePath(import.meta.env.BASE_URL, lang, `proyek/${slug}/`);
+---
+
+{hasText(profile.method) && <p class="skills-lead">{t(profile.method, lang)}</p>}
+{/* Tiap keahlian ditunjukkan dengan gambar dan tautan ke karyanya, bukan dengan nilai atau persen. */}
+<ul class="skills">
+  {
+    profile.skills.map(({ name, note, tools, works, picture }) => (
+      <li>
+        {picture && (
+          <div class="cover-face">
+            <ContentImage src={picture} alt="" />
+          </div>
+        )}
+        <div>
+          <h3>{t(name, lang)}</h3>
+          {hasText(note) && <p>{t(note, lang)}</p>}
+          {tools.length > 0 && (
+            <p class="skill-tools">
+              <strong>{ui['project.tools']}</strong> {tools.join(', ')}
+            </p>
+          )}
+          {works.length > 0 && (
+            <p class="skill-works">
+              <strong>{ui['skills.works']}</strong>
+              {worksOf(works, projects).map(({ slug, title, icon }) => (
+                <a href={page(slug)} data-project={slug}>
+                  {icon ? <img src={icon.src} alt="" width="24" height="24" loading="lazy" /> : <Icon name="proyek" size={24} />}
+                  {t(title, lang)}
+                </a>
+              ))}
+            </p>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ul>

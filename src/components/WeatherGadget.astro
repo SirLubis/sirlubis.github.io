@@ -1,0 +1,52 @@
+---
+import { UI } from '../i18n';
+import view from '../images/foto/jendela-tegak.webp';
+import type { Locale } from '../lib/i18n';
+import { KINDS } from '../lib/weather';
+import WeatherSymbols from './WeatherSymbols.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+/** Tulisan untuk src/scripts/weather-gadget.ts. */
+const words = {
+  kinds: Object.fromEntries(KINDS.map((kind) => [kind, ui[`weather.${kind}`]])),
+  here: ui['gadget.here'],
+  failed: ui['gadget.noWeather'],
+};
+---
+
+<section class="gadget gadget-weather" data-weather data-words={JSON.stringify(words)} aria-label={ui['gadget.weather']}>
+  <WeatherSymbols />
+  {/* Kota yang sama dengan di jendela layar Power, digambar src/scripts/scenery.ts. */}
+  <div class="vista">
+    <canvas hidden aria-hidden="true"></canvas>
+    <img src={view.src} alt="" loading="lazy" />
+  </div>
+  <div class="weather-line">
+    <p class="degree" data-degree></p>
+    <p>
+      <strong data-kind>{ui['weather.loading']}</strong>
+      <span data-city></span>
+    </p>
+  </div>
+  <ol class="forecast">
+    {
+      Array.from({ length: 3 }, () => (
+        <li data-day hidden>
+          <span />
+          <svg viewBox="0 0 48 40" role="img" aria-label="">
+            <use />
+          </svg>
+          <b />
+          <span />
+        </li>
+      ))
+    }
+  </ol>
+  {/* Diminta oleh Open-Meteo: tautan di dekat datanya. */}
+  <p class="gadget-credit" data-credit hidden>{ui['weather.source']} <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
+</section>

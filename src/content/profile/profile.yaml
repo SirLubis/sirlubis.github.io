@@ -1,0 +1,286 @@
+# Data diri. Cara mengisinya ada di TAMBAH-KARYA.md.
+# Jangan tulis NPM, nomor telepon, atau alamat rumah di sini.
+name: "Muhammad Rafie Nasir Lubis"
+
+# Foto: simpan di src/content/gambar, lalu hapus tanda # di baris berikut.
+# photo: "../gambar/foto.jpg"
+
+# Satu kalimat perkenalan.
+headline:
+  id: "Membuat website dan game, dengan sentuhan geografi."
+  en: "I build websites and games, with a touch of geography."
+  ja: "ウェブサイトとゲームを制作しています。地理の作品もあります。"
+  zh: "我制作网站和游戏，也有地理方面的作品。"
+  es: "Creo sitios web y juegos, con un toque de geografía."
+  pt: "Crio sites e jogos, com um toque de geografia."
+  hi: "वेबसाइट और गेम निर्माण, साथ में भूगोल का काम।"
+
+# Profil singkat.
+about:
+  id: "Saya mahasiswa Geografi di Universitas Indonesia yang suka pemrograman. Saya membuat website dan game, dan sedang mendalami pengembangan web serta AI."
+  en: "I study Geography at Universitas Indonesia and enjoy programming. I make websites and games, and I am currently learning more about web development and AI."
+  ja: "インドネシア大学で地理学を学んでおり、プログラミングが好きです。ウェブサイトとゲームを制作しながら、ウェブ開発と AI を学んでいます。"
+  zh: "我在印度尼西亚大学学习地理学，喜欢编程。我制作网站和游戏，目前正在深入学习网页开发和 AI。"
+  es: "Estudio Geografía en la Universitas Indonesia y me gusta la programación. Creo sitios web y juegos, y ahora profundizo en el desarrollo web y la IA."
+  pt: "Estudo Geografia na Universitas Indonesia e gosto de programação. Crio sites e jogos e estou me aprofundando em desenvolvimento web e IA."
+  hi: "मेरी पढ़ाई यूनिवर्सिटास इंडोनेशिया में भूगोल की है और प्रोग्रामिंग मेरी पसंद है। मेरा काम वेबसाइट और गेम बनाना है, और अभी वेब डेवलपमेंट और AI की गहरी पढ़ाई जारी है।"
+
+# Bidang magang yang dicari, ditulis sesudah "Mencari magang:". Hapus bagian ini kalau sudah dapat.
+seeking:
+  id: "pengembangan web, analisis data, serta desain UI dan grafis"
+  en: "web development, data analysis, or UI and graphic design"
+  ja: "ウェブ開発、データ分析、UI・グラフィックデザイン"
+  zh: "网页开发、数据分析、界面与平面设计"
+  es: "desarrollo web, análisis de datos o diseño gráfico y de interfaces"
+  pt: "desenvolvimento web, análise de dados ou design gráfico e de interfaces"
+  hi: "वेब डेवलपमेंट, डेटा विश्लेषण, UI और ग्राफ़िक डिज़ाइन"
+
+# Catatan tempel di desktop. Hapus bagian ini kalau tidak mau ditampilkan.
+learning:
+  id: "Pengembangan web dan AI"
+  en: "Web development and AI"
+  ja: "ウェブ開発と AI"
+  zh: "网页开发和 AI"
+  es: "Desarrollo web e IA"
+  pt: "Desenvolvimento web e IA"
+  hi: "वेब डेवलपमेंट और AI"
+
+# Isi yang bertanda sample: true hanya tampil saat pengujian.
+education:
+  - institution: "Universitas Indonesia"
+    program:
+      id: "Geografi"
+      en: "Geography"
+      ja: "地理学"
+      zh: "地理学"
+      es: "Geografía"
+      pt: "Geografia"
+      hi: "भूगोल"
+    period:
+      id: "2024 - sekarang"
+      en: "2024 - present"
+      ja: "2024年 - 現在"
+      zh: "2024年至今"
+      es: "2024 - actualidad"
+      pt: "2024 - atual"
+      hi: "2024 - वर्तमान"
+    note:
+      id: "Fakultas Matematika dan Ilmu Pengetahuan Alam, perkiraan lulus 2028"
+      en: "Faculty of Mathematics and Natural Sciences, expected to graduate in 2028"
+      ja: "数学・自然科学部、2028年卒業見込み"
+      zh: "数学与自然科学学院，预计 2028 年毕业"
+      es: "Facultad de Matemáticas y Ciencias Naturales, graduación prevista en 2028"
+      pt: "Faculdade de Matemática e Ciências Naturais, formatura prevista para 2028"
+      hi: "गणित और प्राकृतिक विज्ञान संकाय, 2028 में स्नातक होने की संभावना"
+    # Titik di bola dunia pada desktop.
+    location:
+      place:
+        id: "Depok"
+        ja: "デポック"
+        zh: "德波"
+        hi: "देपोक"
+      lat: -6.363
+      lon: 106.827
+  - institution: "SMA Ibnu Hajar Boarding School"
+    period:
+      id: "2021 - 2024"
+    note:
+      id: "Science Writing Club dan panitia IMFEST"
+      en: "Senior high school. Science Writing Club and IMFEST committee"
+      ja: "高校。Science Writing Club、IMFEST 実行委員"
+      zh: "高中。Science Writing Club 成员、IMFEST 筹委会成员"
+      es: "Bachillerato. Science Writing Club y comité de IMFEST"
+      pt: "Ensino médio. Science Writing Club e comissão do IMFEST"
+      hi: "उच्च माध्यमिक। Science Writing Club और IMFEST आयोजन समिति"
+  - institution: "[CONTOH] Nama kampus"
+    program:
+      id: "[CONTOH] Nama program studi"
+    period:
+      id: "2000 - 2004"
+    sample: true
+
+# Aplikasi yang biasa dipakai. Alat tiap karya ditulis di file karyanya, tidak perlu diulang di sini.
+apps: ["Canva", "Figma", "Google Sheets"]
+
+# Kalimat pembuka di bagian Keahlian.
+method:
+  id: "Setiap keahlian di sini ada buktinya di karya saya. Ide, fitur, dan datanya saya tentukan sendiri, begitu juga pemeriksaan hasilnya. AI membantu menulis kodenya."
+  en: "Every skill here is backed by my work. I decide the ideas, features, and data, and I check the results. AI helps write the code."
+  ja: "ここに挙げたスキルは、どれも作品で確かめられます。アイデア、機能、データの選定と結果の確認は自分で行い、コードの作成には AI を活用しています。"
+  zh: "这里的每项技能都有作品为证。创意、功能和数据由我决定，结果由我检查，AI 协助编写代码。"
+  es: "Cada habilidad tiene una prueba en mis trabajos. Yo defino las ideas, las funciones y los datos, y reviso los resultados. La IA ayuda a escribir el código."
+  pt: "Cada habilidade tem uma prova nos meus trabalhos. Eu defino as ideias, as funções e os dados, e verifico os resultados. A IA ajuda a escrever o código."
+  hi: "यहाँ हर कौशल का प्रमाण मेरे काम में है। विचार, फ़ीचर और डेटा का चुनाव और नतीजों की जाँच मेरी ज़िम्मेदारी है, और कोड लिखने में AI की मदद ली जाती है।"
+
+# Keahlian. `works` adalah nama file karyanya, sebagai bukti.
+skills:
+  - name:
+      id: "Pemetaan web"
+      en: "Web mapping"
+      ja: "ウェブ地図"
+      zh: "网络地图"
+      es: "Mapas web"
+      pt: "Mapas na web"
+      hi: "वेब मैपिंग"
+    note:
+      id: "Peta interaktif yang bisa disaring, diukur, dan dibaca dengan benar: ada legenda, skala, koordinat, dan empat peta dasar."
+      en: "Interactive maps that can be filtered, measured, and read properly, with a legend, scale, coordinates, and four base maps."
+      ja: "絞り込みや計測ができる地図。凡例、縮尺、座標、4 種類の背景地図も備える。"
+      zh: "可筛选、可测量的交互式地图，配有图例、比例尺、坐标和四种底图。"
+      es: "Mapas interactivos que se filtran, se miden y se leen bien: con leyenda, escala, coordenadas y cuatro mapas base."
+      pt: "Mapas interativos que podem ser filtrados, medidos e bem lidos, com legenda, escala, coordenadas e quatro mapas de base."
+      hi: "इंटरैक्टिव नक्शे, जिनमें फ़िल्टर और माप के साथ संकेत-सूची, पैमाना, निर्देशांक और चार आधार नक्शे हैं।"
+    tools: ["Leaflet", "MapLibre", "OpenStreetMap"]
+    works: ["kost-for-you"]
+    picture: "../gambar/kost-for-you-zona.jpg"
+  - name:
+      id: "Analisis spasial"
+      en: "Spatial analysis"
+      ja: "空間分析"
+      zh: "空间分析"
+      es: "Análisis espacial"
+      pt: "Análise espacial"
+      hi: "स्थानिक विश्लेषण"
+    note:
+      id: "Jaringan jalan dan data ketinggian diolah menjadi waktu tempuh, zona jangkauan, dan perbandingan harga di sekitar tiap kos. Data sonar diolah menjadi peta dasar laut, data lereng dan sungai menjadi peta rawan banjir. QGIS dan Python masih di tingkat dasar."
+      en: "Road networks and elevation data turned into travel times, reach zones, and price comparisons around each place. Sonar data turned into a map of the seabed, slope and river data into a flood map. QGIS and Python at a basic level."
+      ja: "道路網と標高データから、移動時間、到達圏、周辺の家賃の比較を導く。ソナーのデータからは海底の地図、傾斜と川のデータからは洪水危険度マップを作る。QGIS と Python は基礎レベル。"
+      zh: "把道路网络和海拔数据转化为路程时间、可达范围和周边价格比较，也把声呐数据制成海底地图，把坡度和河流数据制成洪水易发图。QGIS 和 Python 为基础水平。"
+      es: "La red de calles y los datos de altura se convierten en tiempos de viaje, zonas de alcance y comparación de precios. Los de sonar, en un mapa del fondo marino; los de pendiente y ríos, en uno de inundaciones. QGIS y Python, a nivel básico."
+      pt: "A malha de ruas e os dados de altitude viram tempos de trajeto, zonas de alcance e comparação de preços. Os de sonar, um mapa do fundo do mar; os de declive e rios, um de inundações. QGIS e Python em nível básico."
+      hi: "सड़क नेटवर्क और ऊँचाई के डेटा से यात्रा का समय, पहुँच के क्षेत्र और आसपास के किराए की तुलना। सोनार डेटा से समुद्र तल का नक्शा, ढलान और नदी के डेटा से बाढ़ का नक्शा। QGIS और Python बुनियादी स्तर पर।"
+    tools: ["QGIS", "Python", "Shapely", "GeoJSON"]
+    works: ["kost-for-you", "peta-batimetri", "mal-slawi", "peta-banjir"]
+    picture: "../gambar/kost-for-you-tanjakan.jpg"
+  - name:
+      id: "Pengembangan website"
+      en: "Web development"
+      ja: "ウェブ開発"
+      zh: "网页开发"
+      es: "Desarrollo web"
+      pt: "Desenvolvimento web"
+      hi: "वेब डेवलपमेंट"
+    note:
+      id: "Website statis yang berjalan penuh di browser, tanpa akun dan tanpa server yang menyimpan data pengunjung."
+      en: "Static websites that run entirely in the browser, with no accounts and no server storing visitor data."
+      ja: "すべてブラウザで動く静的サイト。アカウントも、閲覧者のデータを保存するサーバーも不要。"
+      zh: "完全在浏览器中运行的静态网站，无需账号，也没有保存访客数据的服务器。"
+      es: "Sitios estáticos que funcionan por completo en el navegador, sin cuentas ni servidores que guarden datos."
+      pt: "Sites estáticos que rodam por completo no navegador, sem contas nem servidor guardando dados."
+      hi: "पूरी तरह ब्राउज़र में चलने वाली स्थिर वेबसाइटें, बिना खाते और बिना डेटा जमा करने वाले सर्वर के।"
+    tools: ["Astro", "TypeScript", "JavaScript", "pdf-lib"]
+    works: ["laero-pdf", "website-portofolio", "kost-for-you"]
+    picture: "../gambar/laero-pdf-tanda-tangan.jpg"
+  - name:
+      id: "Merancang tampilan"
+      en: "Interface design"
+      ja: "画面デザイン"
+      zh: "界面设计"
+      es: "Diseño de interfaces"
+      pt: "Design de interfaces"
+      hi: "इंटरफ़ेस डिज़ाइन"
+    note:
+      id: "Konsep, alur pengunjung, dan gaya visual yang konsisten, dari menu alat sampai ruangan komputer di layar awal website ini."
+      en: "A consistent concept, visitor flow, and visual style, from a tool menu to the computer room on this site’s first screen."
+      ja: "ツールのメニューから、このサイトの最初の画面にあるパソコン部屋まで、一貫したコンセプトと流れと見た目。"
+      zh: "从工具菜单到本网站首屏的电脑房间，保持一致的概念、流程和视觉风格。"
+      es: "Concepto, recorrido y estilo visual coherentes, desde un menú de herramientas hasta el cuarto de la primera pantalla de este sitio."
+      pt: "Conceito, percurso e estilo visual coerentes, de um menu de ferramentas ao quarto na primeira tela deste site."
+      hi: "एक जैसी अवधारणा, विज़िटर का रास्ता और दृश्य शैली, टूल मेन्यू से लेकर इस साइट की पहली स्क्रीन के कमरे तक।"
+    works: ["laero-pdf", "website-portofolio"]
+    picture: "../gambar/website-portofolio-malam.jpg"
+  - name:
+      id: "[CONTOH] Nama keahlian"
+    sample: true
+
+# Pengalaman. Perannya ditulis dari yang terbaru.
+experience:
+  - organization: "HMD Geografi UI"
+    about:
+      id: "Himpunan Mahasiswa Departemen Geografi, Universitas Indonesia"
+      en: "Geography student association, Universitas Indonesia"
+      ja: "インドネシア大学 地理学科学生会"
+      zh: "印度尼西亚大学地理系学生会"
+      es: "Asociación de estudiantes de Geografía, Universitas Indonesia"
+      pt: "Associação de estudantes de Geografia, Universitas Indonesia"
+      hi: "भूगोल छात्र संघ, यूनिवर्सिटास इंडोनेशिया"
+    roles:
+      - period: "2026"
+        title:
+          id: "Staf Ahli"
+          en: "Senior Staff"
+          ja: "シニアスタッフ"
+          zh: "高级干事"
+          es: "Miembro sénior"
+          pt: "Membro sênior"
+          hi: "वरिष्ठ सदस्य"
+        unit: "Biro Morena"
+        description:
+          id: "Membuat desain konten dan mengurus website HMD Geografi UI."
+          en: "Designs content graphics and maintains the HMD Geografi UI website."
+          ja: "HMD Geografi UI のコンテンツのデザインと、ウェブサイトの運営を担当。"
+          zh: "为 HMD Geografi UI 设计宣传内容，并维护其网站。"
+          es: "Diseño de contenidos y mantenimiento del sitio web de HMD Geografi UI."
+          pt: "Design de conteúdo e manutenção do site da HMD Geografi UI."
+          hi: "HMD Geografi UI के लिए कंटेंट डिज़ाइन और वेबसाइट की देखरेख।"
+      - period: "2025"
+        title:
+          id: "Staf"
+          en: "Staff"
+          ja: "スタッフ"
+          zh: "干事"
+          es: "Miembro"
+          pt: "Membro"
+          hi: "सदस्य"
+        unit: "Biro Morena"
+        description:
+          id: "Memegang program kerja website HMD Geografi UI."
+          en: "In charge of the HMD Geografi UI website project."
+          ja: "HMD Geografi UI のウェブサイト事業を担当。"
+          zh: "负责 HMD Geografi UI 网站项目。"
+          es: "A cargo del proyecto del sitio web de HMD Geografi UI."
+          pt: "Responsável pelo projeto do site da HMD Geografi UI."
+          hi: "HMD Geografi UI की वेबसाइट परियोजना की ज़िम्मेदारी।"
+      - period: "2024"
+        title:
+          id: "Magang"
+          en: "Intern"
+          ja: "インターン"
+          zh: "实习生"
+          es: "Prácticas"
+          pt: "Estágio"
+          hi: "इंटर्न"
+        unit: "Departemen Iklim"
+        description:
+          id: "Selama 3 bulan."
+          en: "For three months."
+          ja: "3 か月間。"
+          zh: "为期三个月。"
+          es: "Durante tres meses."
+          pt: "Durante três meses."
+          hi: "तीन महीने तक।"
+  - organization: "[CONTOH] Nama organisasi"
+    roles:
+      - period: "2000"
+        title:
+          id: "[CONTOH] Nama peran"
+        description:
+          id: "[CONTOH] Apa yang dikerjakan."
+    sample: true
+
+certificates:
+  - title:
+      id: "[CONTOH] Nama sertifikat"
+    issuer: "[CONTOH] Penerbit"
+    year: "2000"
+    proofUrl: "https://example.com/"
+    sample: true
+
+# CV di folder public. Bahasa selain Indonesia memakai CV Inggris.
+cvFile:
+  id: "CV-Muhammad-Rafie-Nasir-Lubis-ID.pdf"
+  en: "CV-Muhammad-Rafie-Nasir-Lubis-EN.pdf"
+
+email: "rafielubis@gmail.com"
+linkedin: "https://www.linkedin.com/in/muhammad-rafie-nasir-lubis-858b71320/"
+github: "https://github.com/SirLubis"

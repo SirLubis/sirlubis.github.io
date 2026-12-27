@@ -1,0 +1,28 @@
+category: desain
+title:
+  id: "Cakrawala Geo: burnout mahasiswa"
+  en: "Cakrawala Geo: student burnout"
+  ja: "Cakrawala Geo：学生の燃え尽き"
+  zh: "Cakrawala Geo：大学生的倦怠"
+  es: "Cakrawala Geo: agotamiento estudiantil"
+  pt: "Cakrawala Geo: esgotamento estudantil"
+  hi: "Cakrawala Geo: छात्रों की थकान"
+note:
+  id: "Sampul seri konten HMD Geografi UI, 2026"
+  en: "Cover of a content series for HMD Geografi UI, the geography student association, 2026"
+  ja: "地理学科学生会 HMD Geografi UI の連載コンテンツの表紙、2026 年"
+  zh: "地理系学生会 HMD Geografi UI 系列内容的封面，2026 年"
+  es: "Portada de una serie de contenidos para HMD Geografi UI, la asociación de estudiantes de Geografía, 2026"
+  pt: "Capa de uma série de conteúdo para a HMD Geografi UI, a associação de estudantes de Geografia, 2026"
+  hi: "भूगोल छात्र संघ HMD Geografi UI की सामग्री श्रृंखला का कवर, 2026"
+alt:
+  id: "Sampul hijau ke ungu tentang burnout mahasiswa menurut Islam, dengan foto orang memegang dahi di depan laptop."
+  en: "Green-to-purple cover on student burnout from an Islamic view, with a photo of a person holding their forehead at a laptop."
+  ja: "緑から紫へ変わる表紙。イスラムの視点から見た学生の燃え尽きがテーマで、ノートパソコンの前で額に手を当てる人の写真を使っている。"
+  zh: "绿紫渐变封面，主题是伊斯兰教如何看待大学生倦怠，配有一人在笔记本电脑前扶额的照片。"
+  es: "Portada de verde a morado sobre el agotamiento estudiantil según el islam, con la foto de una persona que se toca la frente ante un portátil."
+  pt: "Capa de verde a roxo sobre o esgotamento estudantil segundo o islã, com a foto de uma pessoa com a mão na testa diante de um notebook."
+  hi: "हरे से बैंगनी रंग का कवर, इस्लाम की नज़र से छात्रों की थकान पर, लैपटॉप के सामने माथा पकड़े व्यक्ति की तस्वीर के साथ।"
+src: "../gambar/desain-burnout.jpg"
+published: true
+group: false
