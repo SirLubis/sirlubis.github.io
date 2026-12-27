@@ -26,11 +26,13 @@ async function goToDesktop(page: Page) {
  * labelnya kecil dan miring, jadi kotak yang mengelilingi tulisannya memuat casing di luar label.
  * Tinta poster di Power ikut digelapkan cahaya ruangan bersama kertasnya, jadi warnanya juga diambil
  * dari gambar layar, saat latar tulisannya diisi warna tintanya.
+ * "Selamat datang" juga punya tepi gelap, tetapi tepinya hilang bersama hurufnya. Jadi hurufnya diisi hitam dan putih:
+ * piksel yang tidak berubah di sekeliling hurufnya adalah tepinya.
  */
 async function lowContrast(page: Page, mayBeEmpty = false): Promise<string[]> {
   const texts = await page.evaluate(() => {
     type Box = [number, number, number, number];
-    const found: { text: string; color: string; outlined: boolean; printed: boolean; box: Box }[] = [];
+    const found: { text: string; color: string; outlined: boolean; printed: boolean; edged: boolean; box: Box }[] = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
@@ -62,6 +64,7 @@ async function lowContrast(page: Page, mayBeEmpty = false): Promise<string[]> {
           color: getComputedStyle(parent).color,
           outlined: parent.matches('.icons .label, .account-text *, .account-go, .login .languages a'),
           printed: parent.matches('.sheet *, .room-name *, .room-glass *'),
+          edged: Boolean(parent.closest('.message')),
           box: [Math.ceil(x), Math.ceil(y), Math.floor(right - x), Math.floor(height)],
         });
       }
@@ -71,11 +74,15 @@ async function lowContrast(page: Page, mayBeEmpty = false): Promise<string[]> {
   if (!texts.length && mayBeEmpty) return [];
   expect(texts.length).toBeGreaterThan(0);
 
-  const capture = async () => (await page.screenshot({ scale: 'css' })).toString('base64');
-  const withText = await capture();
-  const style = await page.addStyleTag({ content: '* { color: transparent !important; } .site-title { background: none !important; }' });
-  const image = await capture();
-  await style.evaluate((element) => (element as Element).remove());
+  const capture = async () => (await page.screenshot({ scale: 'css', timeout: 15_000 })).toString('base64');
+  const edgedOnly = texts.every(({ edged }) => edged);
+  let [withText, image] = ['', ''];
+  if (!edgedOnly) {
+    withText = await capture();
+    const style = await page.addStyleTag({ content: '* { color: transparent !important; } .site-title { background: none !important; }' });
+    image = await capture();
+    await style.evaluate((element) => (element as Element).remove());
+  }
   let [ink, black, white] = [image, image, image];
   if (texts.some(({ printed }) => printed)) {
     const fill = async (color: string) => {
@@ -87,6 +94,16 @@ async function lowContrast(page: Page, mayBeEmpty = false): Promise<string[]> {
     ink = await fill('currentColor');
     // Selisih keduanya menunjukkan piksel mana yang terisi penuh, tanpa celah tipis di antara dua barisnya.
     [black, white] = [await fill('#000'), await fill('#fff')];
+  } else if (edgedOnly) {
+    // Hurufnya diisi hitam dan putih, dan hanya dua gambar itu yang diperlukan.
+    const fill = async (color: string) => {
+      const filled = await page.addStyleTag({ content: `.message { background-image: none !important; background-color: ${color} !important; animation: none !important; }` });
+      const shot = await capture();
+      await filled.evaluate((element) => (element as Element).remove());
+      return shot;
+    };
+    [black, white] = [await fill('#000'), await fill('#fff')];
+    [withText, image, ink] = [black, black, black];
   }
 
   return page.evaluate(
@@ -112,7 +129,7 @@ async function lowContrast(page: Page, mayBeEmpty = false): Promise<string[]> {
       const contrast = (a: number, b: number) =>
         (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
-      return texts.flatMap(({ text, color, outlined, printed, box }) => {
+      return texts.flatMap(({ text, color, outlined, printed, edged, box }) => {
         const [r, g, b] = color.match(/[\d.]+/g)!.map(Number);
         const own = luminance(r, g, b);
         const { data } = background.getImageData(...box);
@@ -130,12 +147,18 @@ async function lowContrast(page: Page, mayBeEmpty = false): Promise<string[]> {
         const full = cover.reduce((most, value) => Math.max(most, value), 0);
         const isInk = (pixel: number) => full > 0 && cover[pixel] > full * 0.7;
         const near = box[3] > 14 ? [-2, -1, 0, 1, 2] : [-1, 0, 1];
+        const onEdge = (pixel: number) =>
+          cover[pixel]! < 6 && [-2, -1, 0, 1, 2].some((row) => [-2, -1, 0, 1, 2].some((x) => cover[pixel + row * width + x]! > 200));
         const insideInk = (pixel: number) => near.every((row) => near.every((x) => isInk(pixel + row * width + x)));
 
         const ratios: number[] = [];
         for (let i = 0; i < data.length; i += 4) {
           if (printed && !insideInk(i / 4)) continue;
           if (outlined && !touchesLetter(i / 4)) continue;
+          if (edged) {
+            if (onEdge(i / 4)) ratios.push(contrast(own, luminance(low![i]!, low![i + 1]!, low![i + 2]!)));
+            continue;
+          }
           const letter = printed ? luminance(inks[i], inks[i + 1], inks[i + 2]) : own;
           ratios.push(contrast(letter, luminance(data[i], data[i + 1], data[i + 2])));
         }
@@ -199,6 +222,8 @@ for (const { name, ...viewport } of [...SCREENS, { name: 'HP miring', width: 667
     });
 
     test('"Selamat datang" terbaca sepanjang matahari terbit', async ({ page }) => {
+      // Mataharinya digambar tanpa kartu grafis di sini, jadi tiap gambar layarnya lama.
+      test.slow();
       await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await page.clock.install();
@@ -392,7 +417,7 @@ test('jam analog menunjuk waktu yang sama dengan jam tulisan', async ({ page }) 
 });
 
 test('tautan yang dibagikan punya gambar pratinjau', async ({ page, request }) => {
-  for (const path of ['id/', 'id/ringkas/', 'id/proyek/website-portofolio/']) {
+  for (const path of ['id/', 'id/ringkas/', 'id/proyek/laero-pdf/']) {
     await page.goto(path);
     const url = await page.locator('meta[property="og:image"]').getAttribute('content');
     expect(url, path).toMatch(/^https?:\/\//);

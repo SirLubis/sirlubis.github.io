@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { CITIES, CLOSE_KM, clue, distanceKm, draw, FAR_RULE, fromSpot, FULL, MAP, medal, NATURE, PLACES, points, quick, reveal, ROUNDS, streak, toSpot, WORLD } from '../../src/lib/guess';
+import { CITIES, CLOSE_KM, clue, distanceKm, draw, FAR_RULE, fromSpot, FULL, MAP, medal, NATURE, PLACES, points, quick, reveal, ROUNDS, secondsLeft, streak, toSpot, WORLD } from '../../src/lib/guess';
 
 const find = (name: string) => PLACES.find((place) => place.name.id === name)!;
 
@@ -49,6 +49,8 @@ describe('jarak dan nilai', () => {
 describe('bonus dan medali', () => {
   test('cepat dapat bonus, dan lambat tidak dikurangi', () => {
     expect([quick(0), quick(2000), quick(8000), quick(14_000), quick(60_000)]).toEqual([200, 200, 100, 0, 0]);
+    // Detiknya habis bersamaan dengan bonusnya.
+    expect([secondsLeft(0), secondsLeft(100), secondsLeft(13_100), secondsLeft(14_000), secondsLeft(60_000)]).toEqual([14, 14, 1, 0, 0]);
   });
 
   test('beruntun dihitung mulai tebakan bagus kedua, paling banyak 300', () => {

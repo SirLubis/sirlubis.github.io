@@ -169,7 +169,7 @@ skills:
       pt: "Sites estáticos que rodam por completo no navegador, sem contas nem servidor guardando dados."
       hi: "पूरी तरह ब्राउज़र में चलने वाली स्थिर वेबसाइटें, बिना खाते और बिना डेटा जमा करने वाले सर्वर के।"
     tools: ["Astro", "TypeScript", "JavaScript", "pdf-lib"]
-    works: ["laero-pdf", "website-portofolio", "kost-for-you"]
+    works: ["laero-pdf", "kost-for-you"]
     picture: "../gambar/laero-pdf-tanda-tangan.jpg"
   - name:
       id: "Merancang tampilan"
@@ -187,8 +187,8 @@ skills:
       es: "Concepto, recorrido y estilo visual coherentes, desde un menú de herramientas hasta el cuarto de la primera pantalla de este sitio."
       pt: "Conceito, percurso e estilo visual coerentes, de um menu de ferramentas ao quarto na primeira tela deste site."
       hi: "एक जैसी अवधारणा, विज़िटर का रास्ता और दृश्य शैली, टूल मेन्यू से लेकर इस साइट की पहली स्क्रीन के कमरे तक।"
-    works: ["laero-pdf", "website-portofolio"]
-    picture: "../gambar/website-portofolio-malam.jpg"
+    works: ["laero-pdf", "kost-for-you"]
+    picture: "../gambar/laero-pdf.jpg"
   - name:
       id: "[CONTOH] Nama keahlian"
     sample: true

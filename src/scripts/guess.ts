@@ -1,4 +1,4 @@
-import { clue, distanceKm, draw, fromSpot, FULL, GOOD, MAP, medal, MEDALS, points, quick, QUICK, reveal, ROUNDS, streak, toSpot, WORLD, type Medal, type Rule, type Spot } from '../lib/guess';
+import { clue, distanceKm, draw, fromSpot, FULL, GOOD, MAP, medal, MEDALS, points, quick, QUICK, reveal, ROUNDS, secondsLeft, streak, toSpot, WORLD, type Medal, type Rule, type Spot } from '../lib/guess';
 import { PEAKS, type PeakId } from '../lib/relief';
 import { setupBack } from './back';
 import { reliefWorks, setupRelief } from './relief';
@@ -104,12 +104,18 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
     lamps.forEach((lamp, i) => lamp.classList.toggle('is-now', i === round));
     showHints();
     const bar = find('quick');
+    const tell = () => {
+      const left = quick(spent) / QUICK;
+      bar.style.setProperty('--left', String(left));
+      find('seconds').textContent = texts.seconds!.replace('{count}', String(secondsLeft(spent)));
+      bar.classList.toggle('is-late', left < 0.3);
+    };
     bar.hidden = false;
-    bar.style.setProperty('--left', '1');
+    tell();
     clock = window.setInterval(() => {
       if (game.closest<HTMLElement>('.window')?.hidden) return;
       spent += TICK;
-      bar.style.setProperty('--left', String(quick(spent) / QUICK));
+      tell();
     }, TICK);
   }
 

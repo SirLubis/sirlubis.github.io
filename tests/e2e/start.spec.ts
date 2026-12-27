@@ -35,7 +35,7 @@ test.describe('menu Start', () => {
       /Kontak\s*\S+/,
       /Kost For You: Undip Edition\s*WebGIS pencari kos/,
       /LAero PDF\s*9 alat PDF di browser/,
-      /Website Portofolio\s*Website ini, dalam 7 bahasa/,
+      /Peta Batimetri\s*\S+/,
       'Jelajah Bumi',
       'Pemutar Musik',
       'Akuarium',

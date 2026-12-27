@@ -35,6 +35,12 @@ export function postLines({ title, name, works, locales, loading }: PostInfo): P
   ];
 }
 
+/** Pemeriksaan yang sama, ditambah nama yang diketik pengunjung. */
+export function withVisitor(lines: readonly PostLine[], name: string): PostLine[] {
+  const last = lines.at(-1)!;
+  return [...lines.slice(0, -1), { at: last.at - 40, row: last.row - 2, text: name, color: '#ffd98a', ok: true }, last];
+}
+
 /** Memotong teks yang lebih lebar dari `limit`, lalu mengakhirinya dengan "…". */
 export function clip(text: string, limit: number, width: (text: string) => number): string {
   if (width(text) <= limit) return text;

@@ -1,6 +1,6 @@
 /** Penerbangan di layar menyala, dalam milidetik sejak tombol Power ditekan. */
 export const FLIGHT_AT = 1200;
-const FLIGHT_MS = 1750;
+export const FLIGHT_MS = 1750;
 /** Turunnya kamera ke danau, setelah layar login tampil. */
 export const LAND_MS = 1050;
 
@@ -43,13 +43,13 @@ export function flight(ms: number): Orbit {
   };
 }
 
-/** Setelah itu kameranya turun, `ms` sejak login tampil. Lengkung Bumi mendatar menjadi cakrawala danau. */
-export function landing(ms: number): Orbit {
+/** Setelah itu kameranya turun, `ms` sejak login tampil. `waited`: terbangnya lebih lama dari biasanya. Lengkung Bumi mendatar menjadi cakrawala danau. */
+export function landing(ms: number, waited = 0): Orbit {
   const landed = smooth(ms / (LAND_MS * 0.85));
   return {
     ...flight(FLIGHT_AT + FLIGHT_MS),
     high: CRUISE * (LOW / CRUISE) ** landed,
-    east: eastAt(FLIGHT_AT + FLIGHT_MS + ms),
+    east: eastAt(FLIGHT_AT + FLIGHT_MS + waited + ms),
     night: 124 + (ms / 1000) * 34,
     landed,
     shown: 1 - smooth((ms / LAND_MS - 0.48) / 0.52),

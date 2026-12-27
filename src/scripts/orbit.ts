@@ -1,4 +1,4 @@
-import { FLIGHT_AT, flight, LAND_MS, landing, type Orbit } from '../lib/orbit';
+import { FLIGHT_AT, FLIGHT_MS, flight, LAND_MS, landing, type Orbit } from '../lib/orbit';
 import type { Stage } from '../lib/stage';
 import { createShaderSoon, NOISE, type Shader } from './shader';
 import { createTitle } from './title';
@@ -223,9 +223,19 @@ export function setupOrbit(boot: HTMLElement, login: HTMLElement, still: () => b
   }
 
   /** Judulnya berpindah dari layar menyala ke tempatnya di login, tanpa hilang. */
-  function carry(from: DOMRect): void {
+  function carry(from: DOMRect, helloSize: string): void {
     const to = title.getBoundingClientRect();
     if (!to.height || !from.height) return;
+    // Namanya tinggal di langit lalu memudar, dan judulnya terbit di bawahnya.
+    if (name.textContent !== title.textContent) {
+      const hello = name.cloneNode(true) as HTMLElement;
+      hello.classList.add('title-hello');
+      Object.assign(hello.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, fontSize: helloSize });
+      login.append(hello);
+      hello.animate([{ opacity: 1 }, { opacity: 1, offset: 0.35 }, { opacity: 0, translate: '0 -0.6em' }], { duration: LAND_MS, easing: 'ease-in', fill: 'forwards' }).onfinish = () => hello.remove();
+      title.animate([{ opacity: 0, translate: '0 0.3em' }, { opacity: 0, offset: 0.55 }, { opacity: 1, translate: '0 0' }], { duration: LAND_MS * 1.3, easing: 'ease-out' });
+      return;
+    }
     const size = from.height / to.height;
     const [x, y] = [from.left + from.width / 2 - (to.left + to.width / 2), from.top + from.height / 2 - (to.top + to.height / 2)];
     title.animate([{ transform: `translate(${x}px, ${y}px) scale(${size})` }, { transform: 'none' }], {
@@ -245,6 +255,7 @@ export function setupOrbit(boot: HTMLElement, login: HTMLElement, still: () => b
     show(next: Stage): boolean {
       const flying = next === 'login' && canvas.isConnected && canvas.parentElement === tube && !still();
       const from = flying ? name.getBoundingClientRect() : undefined;
+      const size = flying ? getComputedStyle(name).fontSize : '';
       if (!flying) rest();
       // Baru dilepas setelah loginnya ditinggalkan: kalau dilepas saat mendarat, loginnya muncul dari gelap lagi.
       if (next !== 'welcome') login.classList.remove('is-landing');
@@ -259,7 +270,7 @@ export function setupOrbit(boot: HTMLElement, login: HTMLElement, still: () => b
       }
       if (from) {
         login.classList.add('is-landing');
-        carry(from);
+        carry(from, size);
       }
       return flying;
     },
@@ -268,11 +279,12 @@ export function setupOrbit(boot: HTMLElement, login: HTMLElement, still: () => b
     land(horizon: number): void {
       const start = performance.now();
       const seconds = (start - began - FLIGHT_AT) / 1000;
+      const waited = Math.max(0, start - began - FLIGHT_AT - FLIGHT_MS);
       login.append(canvas);
       const step = (now: number) => {
         const ms = Math.max(0, now - start);
         if (ms >= LAND_MS) return rest();
-        draw(landing(ms), horizon, seconds + ms / 1000);
+        draw(landing(ms, waited), horizon, seconds + ms / 1000);
         frame = requestAnimationFrame(step);
       };
       step(start);

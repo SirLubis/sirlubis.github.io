@@ -9,6 +9,7 @@ import { setupCopy } from './copy';
 import { setupCoverFlow } from './cover-flow';
 import { setupFlip3d } from './flip-3d';
 import { setupGlobeGadget } from './globe-gadget';
+import { setupGreeting, GREETING_MS } from './greeting';
 import { setupGuess } from './guess';
 import { setupIcons } from './icons';
 import { setupInfotips } from './infotip';
@@ -35,6 +36,7 @@ import { setupWeather } from './weather';
 import { setupWeatherGadget } from './weather-gadget';
 import { createWeatherSource } from './weather-source';
 import { createWindowManager } from './window-manager';
+import keys from '../sounds/ketikan.wav?url';
 import paper from '../sounds/kertas.wav?url';
 
 /** Tombol lain berbunyi klik, atau suara di atribut data-sound. */
@@ -112,7 +114,7 @@ const menus = [
 const orbit = setupOrbit(element('.boot'), element('.login'), still);
 const wallpaper = setupWallpaper(element('.desktop'), openStorage('localStorage'));
 const outside = createWeatherSource(session);
-const sound = createSound(() => new AudioContext(), openStorage('localStorage'), { paper });
+const sound = createSound(() => new AudioContext(), openStorage('localStorage'), { paper, keys });
 /** Memudarkan bunyi menyala yang masih berjalan. */
 let hush: ((fade?: number) => void) | undefined;
 /**
@@ -131,7 +133,8 @@ function playSoon(...names: SoundName[]): void {
   else window.setTimeout(play, 30);
 }
 const lake = setupLake(element('.login'), element('[data-screen="welcome"]'), element('.desktop'), still, () => playSoon('aurora'));
-const room = setupRoom(still, playSoon);
+const room = setupRoom(still, playSoon, sound);
+const greet = setupGreeting(element('.boot .tube-name'), element('[data-screen="welcome"] .message'));
 const weather = setupWeather(element('.power'), outside, room.setWeather);
 // Tombol bisu diterapkan sebelum bunyi kliknya sendiri.
 setupVolume(sound);
@@ -163,6 +166,7 @@ function show(next: Stage): void {
   for (const screen of screens) screen.inert = screen.dataset.screen !== next;
 
   room.show(next);
+  if (next === 'boot') greet(room.visitor);
   const flying = orbit.show(next);
   lake.show(next, flying ? 420 : 0);
   rehearseSoon(next, flying ? 420 : 0);
@@ -178,7 +182,9 @@ function show(next: Stage): void {
   if (next === 'welcome') document.body.classList.toggle('is-dawning', sunny);
   else if (next !== 'desktop') document.body.classList.remove('is-dawning');
   const timed = TIMED[next];
-  if (timed) timer = window.setTimeout(() => dispatch(timed.event), pause(next === 'welcome' && !sunny ? 1000 : timed.ms));
+  // Namanya diberi waktu untuk dibaca.
+  const wait = next === 'welcome' && !sunny ? (room.visitor ? 1700 : 1000) : (timed?.ms ?? 0) + (next === 'boot' && room.visitor ? GREETING_MS : 0);
+  if (timed) timer = window.setTimeout(() => dispatch(timed.event), pause(wait));
 }
 
 /**

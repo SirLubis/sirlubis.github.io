@@ -98,3 +98,25 @@ test('website tetap jalan tanpa Web Audio', async ({ page }) => {
   await expect(stage(page)).toHaveAttribute('data-stage', 'desktop');
   expect(errors).toEqual([]);
 });
+
+test('tombol kembali di halaman karya berbunyi, kecuali saat suaranya dimatikan', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function () {
+      if (location.pathname.includes('/proyek/')) sessionStorage.setItem('rang', '1');
+      return original.call(this);
+    };
+  });
+  const back = async () => {
+    await page.goto('id/proyek/mal-slawi/');
+    await page.evaluate(() => sessionStorage.removeItem('rang'));
+    await page.locator('.back-link').first().click();
+    await expect(page).toHaveURL(/\/id\/(#.*)?$/);
+    return page.evaluate(() => sessionStorage.getItem('rang'));
+  };
+  expect(await back()).toBe('1');
+  await page.evaluate(() => sessionStorage.setItem('booted', '1'));
+  await page.goto('id/');
+  await button(page, 'Matikan suara').first().click();
+  expect(await back()).toBeNull();
+});

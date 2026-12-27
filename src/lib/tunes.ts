@@ -21,8 +21,8 @@ export interface Note {
 
 /** Disusun dari nada di file ini. */
 export type Tune =
-  | 'power' | 'boot' | 'login' | 'click' | 'shutdown' | 'lamp' | 'clock' | 'right' | 'wrong'
-  | 'curtain' | 'degauss' | 'key' | 'mouse' | 'aurora' | 'gear' | 'plane' | 'medal' | 'ring' | 'quake';
+  | 'power' | 'boot' | 'login' | 'click' | 'back' | 'shutdown' | 'lamp' | 'clock' | 'right' | 'wrong'
+  | 'curtain' | 'degauss' | 'mouse' | 'aurora' | 'gear' | 'plane' | 'medal' | 'ring' | 'quake';
 
 const bell = (at: number, pitch: number, length: number, loudness = 0.4): Note[] => [
   { at, pitch, length, wave: 'triangle', loudness },
@@ -114,6 +114,8 @@ export const TUNES: Record<Tune, readonly Note[]> = {
     ...bell(1.5, 1174.66, 1.9),
   ],
   click: [tick(0, 1400)],
+  // Kembali: klik yang turun, dengan hembusan pendek seperti lembaran yang dibalik.
+  back: [tick(0, 1250, 0.4), tick(0.06, 820, 0.3), hiss(0.01, 0.12, 2600, 900, 0.1, 0.012)],
   // Sakelar lampu meja: per di dalamnya berbunyi dua kali.
   lamp: [tick(0, 620), tick(0.045, 410)],
   // Roda gigi jam dinding yang diputar cepat, lalu melambat lagi.
@@ -148,7 +150,6 @@ export const TUNES: Record<Tune, readonly Note[]> = {
     hiss(0, 0.16, 1800, 300, 0.5, 0.002, 0.5),
     tick(1.12, 520, 0.3),
   ],
-  key: [tick(0, 740, 0.3), hiss(0, 0.05, 2600, 1500, 0.16, 0.002, 0.7), tick(0.055, 430, 0.12)],
   mouse: [tick(0, 1900, 0.3), tick(0.07, 1500, 0.2)],
   // Satu gerigi jam dinding yang diputar tangan.
   gear: [tick(0, 1500, 0.2), tick(0.016, 1150, 0.12)],

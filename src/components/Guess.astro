@@ -33,7 +33,7 @@ const modes = [
   { id: 'dunia', picture: await crop(world, 'centre'), places: list(CITIES), rule: FAR_RULE, world: true },
   { id: 'satelit', picture: await shot('palm', 320, 200), places: wonders, rule: FAR_RULE, world: true },
 ] as const;
-const keys = ['where', 'photo', 'result', 'exact', 'over', 'best', 'record', 'next', 'finish', 'hint', 'quick', 'streak', 'perfect', 'near', 'fair', 'far', 'map', 'mapWorld', 'missing', 'bonus', 'emas', 'perak', 'perunggu'] as const;
+const keys = ['where', 'photo', 'result', 'exact', 'over', 'best', 'record', 'next', 'finish', 'hint', 'quick', 'seconds', 'streak', 'perfect', 'near', 'fair', 'far', 'map', 'mapWorld', 'missing', 'bonus', 'emas', 'perak', 'perunggu'] as const;
 const texts = Object.fromEntries(keys.map((key) => [key, ui[`guess.${key}`]]));
 const medal = Object.fromEntries(MEDALS.map(([id]) => [id, medals[`../images/game/medali-${id}.webp`]!.default.src]));
 ---
@@ -48,7 +48,7 @@ const medal = Object.fromEntries(MEDALS.map(([id]) => [id, medals[`../images/gam
 >
   <div class="guess-ask">
     <p data-guess-ask></p>
-    <span class="guess-quick" aria-hidden="true" data-guess-quick><i></i></span>
+    <span class="guess-time" aria-hidden="true" data-guess-quick><span class="guess-quick"><i></i></span><b data-guess-seconds></b></span>
     <button type="button" class="blue-button" data-guess-hint></button>
     <button type="button" class="blue-button" data-guess-visit data-open="bumi" hidden>{ui['guess.visit']}</button>
     <button type="button" class="blue-button is-main" data-guess-next hidden></button>

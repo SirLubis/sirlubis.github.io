@@ -77,3 +77,10 @@ export function sway(ms: number): { move: [x: number, y: number]; stretch: numbe
     color: left ** 1.4,
   };
 }
+
+/** Nama yang diketik huruf kecil semua diberi huruf depan besar. Yang sudah punya huruf besar dibiarkan. */
+export function asName(text: string): string {
+  const name = text.trim();
+  if (name !== name.toLowerCase()) return name;
+  return name.replace(/(^|\s)(\S)/gu, (_, space: string, letter: string) => space + letter.toUpperCase());
+}

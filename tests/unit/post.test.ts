@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { LOCALES } from '../../src/lib/i18n';
-import { clip, POST_END, postLines } from '../../src/lib/post';
+import { clip, POST_END, postLines, withVisitor } from '../../src/lib/post';
 
 const lines = (works: string[]) =>
   postLines({ title: 'Portofolio', name: 'Budi Santoso', works, locales: LOCALES, loading: 'Memuat portofolio...' });
@@ -59,4 +59,14 @@ describe('clip', () => {
   test('ruang yang sangat sempit tetap menghasilkan teks yang muat', () => {
     expect(clip('KosAtlas', 8, width)).toBe('…');
   });
+});
+
+test('nama pengunjung diperiksa tepat sebelum baris terakhir, tanpa menimpa baris lain', () => {
+  const usual = lines(['Satu', 'Dua', 'Tiga']);
+  const found = withVisitor(usual, 'Rafie');
+  expect(found).toHaveLength(usual.length + 1);
+  expect(found.at(-2)).toMatchObject({ text: 'Rafie', ok: true });
+  const [rows, times] = [found.map(({ row }) => row), found.map(({ at }) => at)];
+  expect(new Set(rows).size).toBe(rows.length);
+  expect(times).toEqual([...times].sort((a, b) => a - b));
 });

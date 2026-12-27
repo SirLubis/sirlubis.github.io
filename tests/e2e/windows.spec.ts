@@ -78,7 +78,7 @@ test.describe('panel kiri', () => {
     await kind.click();
     await expect(kind).toHaveAttribute('aria-pressed', 'false');
     // Karya contoh tidak punya jenis, jadi baru terlihat tanpa saringan.
-    await expect(shown(page)).toHaveCount(7);
+    await expect(shown(page)).toHaveCount(6);
   });
 });
 
@@ -89,7 +89,7 @@ test.describe('Karya Unggulan', () => {
       await goToDesktop(page);
       await expectCurrent(page, 'Kost For You: Undip Edition');
       const tabs = unggulan(page).getByRole('tab');
-      await expect(tabs).toHaveText(['Kost For You: Undip Edition', 'LAero PDF', 'Website Portofolio']);
+      await expect(tabs).toHaveText(['Kost For You: Undip Edition', 'LAero PDF', 'Peta Batimetri']);
       for (const tab of await tabs.all()) await expect(tab).toBeInViewport({ ratio: 1 });
     }
   });
@@ -116,7 +116,7 @@ test.describe('Karya Unggulan', () => {
     await expectCurrent(page, 'LAero PDF');
     await page.keyboard.press('ArrowLeft');
     await page.keyboard.press('ArrowLeft');
-    await expectCurrent(page, 'Website Portofolio');
+    await expectCurrent(page, 'Peta Batimetri');
     await unggulan(page).getByRole('tab', { name: 'LAero PDF' }).click();
     await page.keyboard.press('ArrowLeft');
     await expectCurrent(page, 'Kost For You: Undip Edition');
@@ -125,7 +125,7 @@ test.describe('Karya Unggulan', () => {
 
   test('perintah tanpa tautan tidak tampil', async ({ page }) => {
     await goToDesktop(page);
-    await unggulan(page).getByRole('tab', { name: 'Website Portofolio' }).click();
+    await unggulan(page).getByRole('tab', { name: 'Peta Batimetri' }).click();
     await expect(unggulan(page).getByRole('link', { name: 'Baca detail' })).toBeVisible();
     await expect(unggulan(page).getByRole('link', { name: 'Buka demo' })).toHaveCount(0);
     await expect(unggulan(page).getByRole('link', { name: 'Lihat kode' })).toHaveCount(0);
@@ -197,7 +197,7 @@ test.describe('Cari karya', () => {
     await expect(proyek(page)).toBeVisible();
     await expect(shown(page)).toHaveText(['Kost For You: Undip Edition', 'Peta Batimetri']);
     await expect(search(page, 'Proyek')).toHaveValue('PYTHON');
-    await expect(proyek(page).getByRole('status')).toHaveText('2 dari 7 karya');
+    await expect(proyek(page).getByRole('status')).toHaveText('2 dari 6 karya');
   });
 
   test('menyaring sambil diketik, digabung dengan jenis karya', async ({ page }) => {
@@ -205,15 +205,15 @@ test.describe('Cari karya', () => {
     await icon(page, 'Proyek').click();
     const results = shown(page);
     await search(page, 'Proyek').fill('typescript');
-    await expect(results).toHaveText(['LAero PDF', 'Website Portofolio']);
+    await expect(results).toHaveText(['LAero PDF']);
     await pane(page, 'Proyek').getByRole('button', { name: 'Peta dan data' }).click();
     await expect(results).toHaveCount(0);
     await pane(page, 'Proyek').getByRole('button', { name: 'Website' }).click();
-    await expect(results).toHaveText(['LAero PDF', 'Website Portofolio']);
+    await expect(results).toHaveText(['LAero PDF']);
     await search(page, 'Proyek').fill('typescript pdf');
     await expect(results).toHaveText(['LAero PDF']);
     await proyek(page).getByRole('button', { name: 'Tampilkan semua' }).click();
-    await expect(results).toHaveCount(7);
+    await expect(results).toHaveCount(6);
     await expect(search(page, 'Proyek')).toHaveValue('');
     await expect(proyek(page).getByRole('button', { name: 'Tampilkan semua' })).toBeHidden();
   });
@@ -246,7 +246,7 @@ test.describe('Cari karya', () => {
     await search(page, 'Proyek').fill('python');
     await proyek(page).getByRole('button', { name: 'Tutup' }).click();
     await icon(page, 'Proyek').click();
-    await expect(shown(page)).toHaveCount(7);
+    await expect(shown(page)).toHaveCount(6);
   });
 
   test('Escape mengosongkan pencarian dulu, baru menutup jendela', async ({ page }) => {
@@ -255,7 +255,7 @@ test.describe('Cari karya', () => {
     await search(page, 'Proyek').fill('python');
     await page.keyboard.press('Escape');
     await expect(proyek(page)).toBeVisible();
-    await expect(shown(page)).toHaveCount(7);
+    await expect(shown(page)).toHaveCount(6);
     await page.keyboard.press('Escape');
     await expect(proyek(page)).toBeHidden();
   });

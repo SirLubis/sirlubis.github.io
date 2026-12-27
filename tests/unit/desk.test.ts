@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KEYS, keyAt, sway, typed } from '../../src/lib/desk';
+import { asName, KEYS, keyAt, sway, typed } from '../../src/lib/desk';
 
 describe('papan ketik di foto', () => {
   it('punya semua huruf dan angka, masing-masing satu tuts', () => {
@@ -36,5 +36,14 @@ describe('degauss', () => {
     const late = Math.max(...Array.from({ length: 20 }, (_, i) => size(900 + i * 10)));
     expect(early).toBeGreaterThan(late * 4);
     expect(sway(1400)).toEqual({ move: [0, 0], stretch: 1, color: 0 });
+  });
+});
+
+describe('nama yang diketik', () => {
+  it('huruf depannya dibesarkan, kecuali yang sudah ditulis sendiri', () => {
+    expect(asName('  rafie nasir ')).toBe('Rafie Nasir');
+    expect(asName('McKenna')).toBe('McKenna');
+    expect(asName('RAFIE')).toBe('RAFIE');
+    expect(asName('   ')).toBe('');
   });
 });

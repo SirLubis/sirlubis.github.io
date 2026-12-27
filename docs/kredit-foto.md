@@ -52,7 +52,7 @@ Foto satelit dekat di `src/images/citra` (Jelajah Bumi dan mode Foto satelit di 
 
 Yang bukan dari EOX diunduh lewat [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/). Warnanya disesuaikan di `scripts/citra.mjs`, dan laut kosong di foto Wayag diisi warna laut di sebelahnya. Website ini tidak pernah menghubungi kedua layanan itu.
 
-Suara kertas di layar Power, `src/sounds/kertas.wav`, disusun dari tiga rekaman (`bookFlip2`, `bookFlip3`, `cloth1`) di paket [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) karya Kenney, lisensi CC0. Suara lainnya dibuat dari nada di `src/scripts/sound.ts`. Musik di Pemutar Musik: `docs/kredit-musik.md`.
+Suara kertas di layar Power, `src/sounds/kertas.wav`, disusun dari tiga rekaman (`bookFlip2`, `bookFlip3`, `cloth1`) di paket [50 RPG sound effects](https://opengameart.org/content/50-rpg-sound-effects) karya Kenney, lisensi CC0. Ketukan papan ketiknya, `src/sounds/ketikan.wav`, dipotong `scripts/ketikan.mjs` dari rekaman [Keyboard Typing 7](https://freesound.org/s/546164/) karya grcekh, lisensi CC0. Suara lainnya dibuat dari nada di `src/lib/tunes.ts`. Musik di Pemutar Musik: `docs/kredit-musik.md`.
 
 Lisensi foto NASA: bebas dipakai, [pedoman media NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/). Lisensi Poly Haven: [CC0](https://polyhaven.com/license).
 
@@ -111,8 +111,7 @@ Di ikan badut, dua lengan anemon yang menutupi badannya diganti warna badannya. 
 
 Ikon di `src/images/icons`, ikon karya di `src/images/karya`, alat di `src/images/alat`, serta medali dan pesawat di `src/images/game` adalah benda 3D buatan sendiri dari `scripts/ikon.mjs`.
 
-Gambar karya di `src/content/gambar` adalah potret layar websitenya sendiri. Potret website ini dibuat `scripts/potret.mjs`,
-dan potret tambahan Kost For You serta LAero PDF dibuat `scripts/potret-karya.mjs`. Peta di `kost-for-you.jpg`, `kost-for-you-dekat.jpg`, `kost-for-you-peringkat.jpg`, dan
+Gambar karya di `src/content/gambar` adalah potret layar websitenya sendiri. Potret tambahan Kost For You serta LAero PDF dibuat `scripts/potret-karya.mjs`. Peta di `kost-for-you.jpg`, `kost-for-you-dekat.jpg`, `kost-for-you-peringkat.jpg`, dan
 `kost-for-you-tanjakan.jpg` berasal dari Esri, HERE, Garmin, dan OpenStreetMap; tulisan sumbernya ikut tampil di gambar.
 Foto kamar kos milik pemasang iklannya, jadi tidak ikut dipotret.
 

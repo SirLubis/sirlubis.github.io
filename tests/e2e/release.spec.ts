@@ -38,7 +38,7 @@ test.beforeAll(() => {
 
 test('setiap bahasa punya desktop, versi ringkas, dan halaman proyek', () => {
   for (const lang of LOCALES) {
-    for (const path of ['', 'ringkas/', 'proyek/website-portofolio/']) {
+    for (const path of ['', 'ringkas/', 'proyek/laero-pdf/']) {
       expect([...published.keys()]).toContain(`${BASE}${lang}/${path}`);
     }
   }

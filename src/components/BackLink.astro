@@ -19,7 +19,22 @@ const { lang, target = '' } = Astro.props;
 
 <script>
   import { BOOTED_KEY, DESKTOP_KEY } from '../lib/stage';
+  import { createSound } from '../scripts/sound';
   import { openStorage, readItem, saveItem } from '../scripts/storage';
+
+  /** Bunyinya diberi waktu sebelum halamannya berganti. */
+  const CLICK_MS = 140;
+  const sound = createSound(() => new AudioContext(), openStorage('localStorage'));
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.back-link')) {
+    link.addEventListener('click', (event) => {
+      // Membuka di tab baru dan sejenisnya tetap urusan browser.
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || sound.muted) return;
+      event.preventDefault();
+      sound.unlock();
+      sound.play('back');
+      window.setTimeout(() => window.location.assign(link.href), CLICK_MS);
+    });
+  }
 
   // Komputernya masih menyala: karyanya langsung dibuka di desktop yang tadi, tanpa masuk lagi.
   for (const link of document.querySelectorAll('[data-back]')) {

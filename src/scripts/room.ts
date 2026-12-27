@@ -5,7 +5,7 @@ import {
   hoursOf, LAMP_MS, lampLevel, lightOn, moodAt, moonPhase, screenLevel, type Color, type Mood, type Spot,
 } from '../lib/daylight';
 import { HANGING, HANGING_TALL, TALL, WIDE } from '../lib/photo';
-import type { PostLine } from '../lib/post';
+import { withVisitor, type PostLine } from '../lib/post';
 import type { Stage } from '../lib/stage';
 import { between, flashAt, weathered, type Weather } from '../lib/weather';
 import { createCamera } from './camera';
@@ -14,7 +14,7 @@ import { setupDesk } from './desk';
 import { createLight } from './light';
 import { createPost } from './post';
 import { createScenery } from './scenery';
-import type { SoundName } from './sound';
+import type { Sound, SoundName } from './sound';
 
 /** Pemandangan jendela cukup digambar sekitar 30 kali per detik. */
 const FRAME_MS = 28;
@@ -45,6 +45,10 @@ function loadedKilobytes(): number {
 
 /** Sejak desktopnya tampil sampai ruangannya disiapkan untuk nanti, saat komputernya dimatikan. */
 const LATER_MS = 6000;
+/** Petunjuk di monitornya bergantian selama ini. */
+const TURN_MS = 4200;
+/** Setelah layar Power tampil, sampai rekaman ketukannya diunduh. */
+const KEYS_MS = 1800;
 
 /** Tidak ada di Safari. */
 const whenIdle = window.requestIdleCallback ?? ((work: () => void) => setTimeout(work, 200));
@@ -53,14 +57,16 @@ const whenIdle = window.requestIdleCallback ?? ((work: () => void) => setTimeout
  * Meja komputer di layar Power: cahayanya menurut jam pengunjung, benda yang bisa diklik, dan
  * perjalanan kameranya saat komputer menyala dan dimatikan.
  */
-export function setupRoom(still: () => boolean, play: (name: SoundName) => void) {
+export function setupRoom(still: () => boolean, play: (name: SoundName) => void, sound: Pick<Sound, 'unlock' | 'strike' | 'prepare' | 'ready'>) {
   const room = find('.room');
   const camera = createCamera(room);
   const text = find<HTMLCanvasElement>('.tube-text');
   const [map, view] = [find<HTMLImageElement>('.room-map img'), find<HTMLImageElement>('.room-far img')];
-  const [lampSwitch, hint] = [find('.lamp-switch'), find('.room-hint')];
+  const [lampSwitch, hint, enter] = [find('.lamp-switch'), find('.room-hint'), find('.room-enter')];
   const hands = room.querySelectorAll<SVGElement>('[data-hand]');
   let post: ReturnType<typeof createPost> = null;
+  /** Nama yang diketik sebelum komputernya dinyalakan. */
+  let visitor = '';
   let light: ReturnType<typeof createLight> = null;
   let scenery: Awaited<ReturnType<typeof createScenery>> = null;
   const pull = find<HTMLButtonElement>('.curtain-pull');
@@ -257,8 +263,13 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void)
     if (!prepared) void prepare();
   }
 
+  let postFor: string | undefined;
+  /** Yang mengetik namanya ikut diperiksa komputernya. */
   function preparePost(): void {
-    post ??= createPost(text, JSON.parse(text.dataset.lines!) as PostLine[], find('.boot .tube-main img'));
+    if (postFor === visitor) return;
+    postFor = visitor;
+    const lines = JSON.parse(text.dataset.lines!) as PostLine[];
+    post = createPost(text, visitor ? withVisitor(lines, visitor) : lines, find('.boot .tube-main img'));
   }
 
   lampSwitch.addEventListener('click', () => {
@@ -291,12 +302,31 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void)
   });
 
   // Monitornya memberi tahu kegunaan benda yang sedang ditunjuk, atau tulisan yang sedang diketik.
-  const idle = hint.textContent!;
-  let [told, written] = [idle, ''];
-  const say = () => (hint.textContent = written ? `> ${written}` : told);
+  const invites = [hint.textContent!, hint.dataset.try!];
+  let turn = 0;
+  /** Kosong: tidak ada benda yang ditunjuk. */
+  let [told, written] = ['', ''];
+  const say = () => {
+    hint.textContent = written ? `> ${written}` : told || invites[turn % invites.length];
+    enter.hidden = !written;
+  };
+  window.setInterval(() => {
+    if (stage !== 'power' || told || written || document.hidden) return;
+    turn += 1;
+    say();
+  }, TURN_MS);
   const desk = setupDesk(room, {
     still,
     play,
+    strike: (key, way) => {
+      const ring = () => {
+        sound.unlock();
+        sound.strike(key, way);
+      };
+      // Menyiapkan perangkat suara menahan halaman sebentar, jadi hurufnya tampil dulu.
+      if (sound.ready) ring();
+      else window.setTimeout(ring, 30);
+    },
     start: () => find('.power-button').click(),
     write: (text) => {
       written = text;
@@ -310,7 +340,7 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void)
       say();
     };
     const forget = () => {
-      told = idle;
+      told = '';
       say();
     };
     for (const event of ['pointerenter', 'focus']) thing.addEventListener(event, tell);
@@ -330,8 +360,10 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void)
       stageAt = performance.now();
       cancelAnimationFrame(frame);
       camera.rest();
+      if (next === 'boot') visitor = desk.name;
       desk.show(next === 'power');
       written = '';
+      turn = 0;
       say();
       room.style.visibility = '';
       if (next === 'power' || next === 'boot' || next === 'shutdown') start();
@@ -339,7 +371,10 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void)
       if (next === 'power' || next === 'shutdown') paint();
       if (still()) return;
 
-      if (next === 'power') whenIdle(preparePost);
+      if (next === 'power') {
+        whenIdle(preparePost);
+        window.setTimeout(() => stage === 'power' && sound.prepare('keys'), KEYS_MS);
+      }
       if (next === 'boot') {
         preparePost();
         const kilobytes = loadedKilobytes();
@@ -355,6 +390,11 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void)
         camera.leave(find('.off .tube'));
       }
       if (next === 'power' || next === 'boot' || next === 'shutdown') frame = requestAnimationFrame(step);
+    },
+
+    /** Nama yang diketik sebelum menyala, atau kosong. */
+    get visitor(): string {
+      return visitor;
     },
 
     /** Cuaca di jendela berganti sedikit demi sedikit. */

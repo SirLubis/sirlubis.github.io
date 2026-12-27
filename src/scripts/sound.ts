@@ -1,10 +1,11 @@
+import { cut } from '../lib/keys';
 import { TUNES, type Note, type Tune } from '../lib/tunes';
 import { readItem, saveItem } from './storage';
 
 export type { Note } from '../lib/tunes';
 
 /** Diputar dari rekaman. Yang lain disusun dari nada di src/lib/tunes.ts. */
-export type Recording = 'paper';
+export type Recording = 'paper' | 'keys';
 export type SoundName = Tune | Recording;
 
 const MUTED_KEY = 'muted';
@@ -75,6 +76,9 @@ export function createSound(ctxFactory: () => AudioContext, store: Storage | nul
   let level = saved >= 0 && saved <= 1 ? saved : 0.5;
   const watchers: (() => void)[] = [];
   const files = new Map<string, Promise<ArrayBuffer>>();
+  /** Rekaman ketukannya, sekali disiapkan lalu dipotong-potong. */
+  let taps: AudioBuffer | null = null;
+  let tapping: Promise<void> | undefined;
 
   function fetchFile(url: string): Promise<ArrayBuffer> {
     let file = files.get(url);
@@ -135,6 +139,27 @@ export function createSound(ctxFactory: () => AudioContext, store: Storage | nul
         if (fade) output.gain.setTargetAtTime(0, context.currentTime, fade / 4);
         else output.disconnect();
       };
+    },
+
+    /** Satu tuts turun atau naik. Ketukan pertama menunggu rekamannya siap. */
+    strike(key: string, way: 'down' | 'up'): void {
+      if (!audio || muted) return;
+      const { context, master } = audio;
+      const url = recordings.keys;
+      if (!taps) {
+        if (!url) return;
+        tapping ??= fetchFile(url).then((data) => context.decodeAudioData(data.slice(0))).then((buffer) => void (taps = buffer));
+        tapping.then(() => this.strike(key, way), () => (tapping = undefined));
+        return;
+      }
+      const { from, length, rate } = cut(key, way, Math.random());
+      const source = context.createBufferSource();
+      source.buffer = taps;
+      source.playbackRate.value = rate;
+      const gain = context.createGain();
+      gain.gain.value = 1.05 + Math.random() * 0.25;
+      source.connect(gain).connect(master);
+      source.start(0, from, length);
     },
 
     /** Rekamannya diunduh lebih awal, supaya langsung berbunyi saat diklik. */

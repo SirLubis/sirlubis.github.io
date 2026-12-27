@@ -31,6 +31,7 @@ const sections: WindowId[] = icons.includes(id as IconId) ? icons : [id];
       <button
         type="button"
         data-window-action="previous"
+        data-sound="back"
         aria-label={ui['window.previous']}
         disabled={id === sections[0]}
       >

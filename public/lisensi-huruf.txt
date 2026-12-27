@@ -1,9 +1,10 @@
-Huruf judul di website ini diambil dari tiga keluarga huruf berikut, hanya aksara yang dipakai.
-The title typeface on this website is taken from the three font families below, subset to the letters in use.
+Huruf di website ini diambil dari empat keluarga huruf berikut, hanya aksara yang dipakai.
+The typefaces on this website are taken from the four font families below, subset to the letters in use.
 
 Copyright 2011 The Comfortaa Project Authors (https://github.com/alexeiva/comfortaa), with Reserved Font Name "Comfortaa".
 Copyright 2016 The Rounded M+ Project Authors.
 Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
+Copyright 2015, Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik. Selawik is a trademark of Microsoft Corporation in the United States and/or other countries.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

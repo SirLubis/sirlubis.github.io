@@ -110,7 +110,8 @@ const hands = [
 
     {/* Monitornya. Baris petunjuknya juga menyebut kegunaan benda yang sedang ditunjuk. */}
     <div class="room-glass" aria-hidden="true">
-      <p class="room-hint">{ui['room.start']}</p>
+      <p class="room-hint" data-try={ui['room.try']}>{ui['room.start']}</p>
+      <p class="room-enter" hidden>{ui['room.enter']}</p>
     </div>
     {/* Di layar lebar tampil di monitor. Di layar tegak dan sempit yang tampak hanya cetakannya di poster. */}
     <header class="room-item room-name">
@@ -208,8 +209,8 @@ const hands = [
       monitornya, tutsnya bisa ditekan, dan tombol kecil di monitornya menghilangkan belang layarnya.
     */}
     <span class="key-down" aria-hidden="true"></span>
-    <span class="key-down" aria-hidden="true"></span>
-    <span class="key-down" aria-hidden="true"></span>
+    {/* Di HP papan ketiknya membuka papan ketik HP. Tulisannya hanya dipakai untuk menyapa, tidak dikirim atau disimpan. */}
+    <input class="desk-input" type="text" maxlength="22" autocomplete="off" autocapitalize="words" enterkeyhint="go" tabindex="-1" aria-hidden="true" />
     {/* Gordennya: diklik, atau ditarik ke samping. Kainnya digambar src/scripts/curtain.ts. */}
     <button
       type="button"
@@ -219,7 +220,7 @@ const hands = [
       data-label-shut={ui['room.curtainShut']}
       data-label-open={ui['room.curtainOpen']}
       aria-label={ui['room.curtainShut']}></button>
-    <button type="button" class="keyboard" data-sound="key" data-hint aria-label={ui['room.keyboard']}></button>
+    <button type="button" class="keyboard" data-sound="none" data-hint aria-label={ui['room.keyboard']}></button>
     <button type="button" class="desk-mouse" data-sound="mouse" data-hint aria-label={ui['room.mouse']}></button>
     <img class="mouse-press" src={mouse.src} width={mouse.width} height={mouse.height} alt="" loading="lazy" />
     <button type="button" class="degauss" data-sound="degauss" data-hint aria-label={ui['room.degauss']}></button>

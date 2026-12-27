@@ -35,18 +35,18 @@ test('dua klik, Power lalu Masuk, sampai ke Karya Unggulan', async ({ page }) =>
   await page.getByRole('button', { name: 'Nyalakan', exact: true }).click();
   await signIn(page).click();
   await expect(win(page, 'Karya Unggulan')).toBeVisible();
-  await expect(win(page, 'Karya Unggulan')).toContainText('Website Portofolio');
+  await expect(win(page, 'Karya Unggulan')).toContainText('Peta Batimetri');
 });
 
 // Keluhan pemilik: setelah Selamat datang yang muncul jendela Proyek, bukan Karya Unggulan.
 test('alamat sebuah karya hanya berlaku sekali, dan tidak lagi setelah halamannya dimuat ulang', async ({ page }) => {
-  await goToDesktop(page, '#proyek-website-portofolio');
+  await goToDesktop(page, '#proyek-peta-batimetri');
   await expect(win(page, 'Proyek')).toBeVisible();
   // Gulirannya juga benar selagi jendelanya masih bergerak membuka.
-  await expect(page.locator('#proyek-website-portofolio h3')).toBeInViewport();
+  await expect(page.locator('#proyek-peta-batimetri h3')).toBeInViewport();
   await expect(page).toHaveURL(/\/portofolio\/id\/$/);
 
-  await page.goto('id/#proyek-website-portofolio');
+  await page.goto('id/#proyek-peta-batimetri');
   await page.reload();
   await signIn(page).click();
   await expect(win(page, 'Karya Unggulan')).toBeVisible();
@@ -223,9 +223,9 @@ test.describe('tanpa jeda', () => {
     await expect(school.locator('span')).toHaveText(['2021 - 2024', /Science Writing Club/]);
   });
 
-  test('karya unggulan "Website Portofolio" menampilkan potret websitenya', async ({ page }) => {
+  test('karya unggulan pertama menampilkan gambarnya', async ({ page }) => {
     await goToDesktop(page);
-    const shot = win(page, 'Karya Unggulan').getByRole('img', { name: /^Layar login/ });
+    const shot = win(page, 'Karya Unggulan').locator('[data-current] img').first();
     await expect(shot).toBeVisible();
     await expect.poll(() => shot.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(400);
   });
@@ -254,7 +254,7 @@ test.describe('tanpa JavaScript', () => {
 
   test('versi ringkas tetap berisi nama proyek', async ({ page }) => {
     await page.goto('id/ringkas/');
-    await expect(page.getByRole('link', { name: 'Website Portofolio' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Peta Batimetri' }).first()).toBeVisible();
   });
 
   test('halaman utama menawarkan versi ringkas', async ({ page }) => {

@@ -100,11 +100,11 @@ test('Peta Rawan Banjir: lima langkah berbukti, dua grafik, dan batas modelnya d
   }
 });
 
-test('Jangkauan Mal Slawi: grafiknya terbaca, dan karyanya ditandai kelompok', async ({ page }) => {
+test('Jangkauan Mal Slawi: grafiknya terbaca, dan karyanya bukan karya kelompok', async ({ page }) => {
   for (const viewport of [{ width: 1440, height: 810 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
     await page.setViewportSize(viewport);
     await page.goto('id/proyek/mal-slawi/');
-    await expect(page.getByText('Karya kelompok')).toBeVisible();
+    await expect(page.getByText('Karya kelompok')).toHaveCount(0);
     const charts = page.locator('.findings .chart-sheet img');
     await expect(charts).toHaveCount(2);
     for (const [i, name] of ['visitors-id', 'reasons-id'].entries()) {

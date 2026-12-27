@@ -1,5 +1,5 @@
 import { PHOTO_WIDTH } from '../lib/camera';
-import { DEGAUSS_MS, KEYS, keyAt, sway, typed, type Key } from '../lib/desk';
+import { asName, DEGAUSS_MS, KEYS, keyAt, sway, typed, type Key } from '../lib/desk';
 import type { Point } from '../lib/homography';
 import { following, type Saver } from '../lib/saver';
 import type { createSaver } from './saver';
@@ -13,6 +13,8 @@ const SAVER_MS = 45_000;
 interface Options {
   still: () => boolean;
   play: (name: SoundName) => void;
+  /** Bunyi satu tuts. */
+  strike: (key: string, way: 'down' | 'up') => void;
   /** Menyalakan komputernya. */
   start: () => void;
   /** Menulis di baris bawah monitornya. Kosong berarti kembali ke petunjuknya. */
@@ -25,11 +27,12 @@ interface Options {
  * Komputer di foto mejanya ikut bekerja sebelum dinyalakan: mouse-nya memutar screensaver di monitornya, tutsnya bisa
  * ditekan, dan tombol kecil di monitornya menghilangkan belang layarnya.
  */
-export function setupDesk(room: HTMLElement, { still, play, start, write, flicker }: Options) {
+export function setupDesk(room: HTMLElement, { still, play, strike, start, write, flicker }: Options) {
   const find = <T extends Element>(selector: string) => room.querySelector<T>(selector)!;
   const mouse = find<HTMLButtonElement>('.desk-mouse');
   const board = find<HTMLButtonElement>('.keyboard');
-  const caps = [...room.querySelectorAll<HTMLElement>('.key-down')];
+  const cap = find<HTMLElement>('.key-down');
+  const phone = find<HTMLInputElement>('.desk-input');
   const plane = find<HTMLElement>('.room-plane');
 
   let active = false;
@@ -40,6 +43,8 @@ export function setupDesk(room: HTMLElement, { still, play, start, write, flicke
   let text = '';
   let forgetting: number | undefined;
   let degaussAt = -Infinity;
+  /** Tuts yang sedang tertekan, dan bayangannya di foto. */
+  const held = new Map<string, HTMLElement | undefined>();
 
   /** Titik di jendela, dalam piksel foto. */
   function photo({ clientX, clientY }: MouseEvent): Point {
@@ -90,40 +95,99 @@ export function setupDesk(room: HTMLElement, { still, play, start, write, flicke
     if (text) forgetting = window.setTimeout(() => say(''), FORGET_MS);
   }
 
-  function press(key: Key): void {
-    const cap = caps.shift()!;
-    caps.push(cap);
-    cap.style.left = `calc(${key.x.toFixed(1)} * var(--k))`;
-    cap.style.top = `calc(${key.y.toFixed(1)} * var(--k))`;
-    cap.style.width = `calc(${key.wide} * var(--k))`;
-    cap.animate([{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }], 210);
+  /** Tutsnya turun dan tetap di bawah sampai `lift`. */
+  function press(id: string, key: Key | undefined): void {
+    if (held.has(id)) return;
+    let sunk: HTMLElement | undefined;
+    if (key) {
+      sunk = cap.cloneNode() as HTMLElement;
+      sunk.style.left = `calc(${key.x.toFixed(1)} * var(--k))`;
+      sunk.style.top = `calc(${key.y.toFixed(1)} * var(--k))`;
+      sunk.style.width = `calc(${key.wide} * var(--k))`;
+      sunk.classList.add('is-down');
+      cap.after(sunk);
+    }
+    held.set(id, sunk);
+    strike(id, 'down');
   }
 
-  function type(char: string, sounding = true): void {
-    const key = KEYS.find((one) => one.char === char.toLowerCase());
-    if (key) press(key);
-    if (sounding) play('key');
+  function lift(id: string): void {
+    if (!held.has(id)) return;
+    const sunk = held.get(id);
+    held.delete(id);
+    strike(id, 'up');
+    if (!sunk) return;
+    sunk.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, delay: 40, fill: 'both' }).onfinish = () => sunk.remove();
+  }
+  const liftAll = () => [...held.keys()].forEach(lift);
+
+  const keyOf = (char: string) => KEYS.find((one) => one.char === char.toLowerCase());
+  /** Diketik tanpa tuts yang ditahan: dari papan ketik HP. */
+  function tap(char: string): void {
+    press(char, keyOf(char));
+    window.setTimeout(() => lift(char), 70);
+  }
+
+  // Ditekan dengan mouse. Digeser selagi ditekan, tuts-tuts yang dilewati ikut berbunyi.
+  let under: string | undefined;
+  function slide(event: PointerEvent): void {
+    const char = keyAt(photo(event))?.char;
+    if (char === under) return;
+    if (under) lift(under);
+    under = char;
+    if (!char) return;
+    press(char, keyOf(char));
     say(typed(text, char));
   }
-
   board.addEventListener('pointerdown', (event) => {
-    if (event.button) return;
-    const key = keyAt(photo(event));
-    if (key) type(key.char, false);
+    if (event.button || event.pointerType === 'touch') return;
+    board.setPointerCapture(event.pointerId);
+    slide(event);
+  });
+  board.addEventListener('pointermove', (event) => board.hasPointerCapture(event.pointerId) && slide(event));
+  for (const event of ['pointerup', 'pointercancel'] as const) {
+    board.addEventListener(event, () => {
+      if (under) lift(under);
+      under = undefined;
+    });
+  }
+
+  // Di layar sentuh tuts di fotonya terlalu kecil untuk jari, jadi yang muncul papan ketik HP-nya sendiri.
+  board.addEventListener('click', (event) => {
+    if ((event as PointerEvent).pointerType !== 'touch') return;
+    phone.value = text;
+    phone.focus({ preventScroll: true });
+  });
+  phone.addEventListener('input', () => {
+    const next = phone.value.trimStart().slice(0, phone.maxLength);
+    if (next.length < text.length) tap('Backspace');
+    else if (next !== text) tap([...next].at(-1)!);
+    say(next);
+  });
+  phone.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    phone.blur();
+    start();
   });
 
+  document.addEventListener('keyup', ({ key }) => lift(key.length === 1 ? key.toLowerCase() : key));
+  window.addEventListener('blur', liftAll);
   document.addEventListener('keydown', (event) => {
-    if (!active || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+    if (!active || event.target === phone || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     const { activeElement: focused } = document;
     // Tombol lain yang sedang difokus tetap memakai Enter dan spasinya sendiri.
     const free = !focused || focused === document.body || focused === board;
     if (event.key === 'Enter' && text && free) {
       event.preventDefault();
+      press('Enter', undefined);
       start();
     } else if ((event.key.length === 1 && (event.key !== ' ' || free)) || (event.key === 'Backspace' && text)) {
       if (event.key === ' ' && !text) return;
       event.preventDefault();
-      type(event.key);
+      const id = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      press(id, keyOf(event.key));
+      say(typed(text, event.key));
     }
   });
 
@@ -135,11 +199,19 @@ export function setupDesk(room: HTMLElement, { still, play, start, write, flicke
   });
 
   return {
+    /** Yang sedang tertulis di monitornya, sebagai nama. */
+    get name(): string {
+      return asName(text);
+    },
+
     /** Hanya bekerja selagi layar Power tampil. */
     show(on: boolean): void {
       active = on;
       window.clearTimeout(forgetting);
       if (on) return;
+      liftAll();
+      phone.blur();
+      phone.value = '';
       void turnTo(null);
       cancelAnimationFrame(frame);
       frame = 0;

@@ -23,13 +23,13 @@ goal:
   pt: "Descobrir de onde vêm os visitantes de três centros de compras em Slawi, na regência de Tegal, e por que os escolhem."
   hi: "तेगल ज़िले के स्लावी में तीन शॉपिंग सेंटर के ग्राहक कहाँ से आते हैं और उन्हें क्यों चुनते हैं, यह पता करना।"
 role:
-  id: "Kuliah Kerja Lapangan 2, dengan data yang dikumpulkan berkelompok: ikut mewawancarai pengunjung, membuat peta, mengolah data, dan menulis jurnal. Hitungan ulang, peta asal pengunjung, dan grafik di halaman ini ditambahkan belakangan dengan bantuan AI."
-  en: "Field course 2, with data collected as a group: took part in the visitor interviews, made maps, processed the data, and wrote the paper. The recount, the visitor-origin map, and the charts on this page were added later with AI assistance."
-  ja: "野外実習 2。データはグループで収集。来店者への聞き取りに参加し、地図の作成、データの処理、論文の執筆を行った。再集計、居住地の地図、このページのグラフは、後から AI の助けを借りて加えた。"
-  zh: "野外实习 2，数据由小组共同收集：参与顾客访谈、制作地图、处理数据并撰写论文。重新统计、顾客来源地图和本页图表是后来借助 AI 补充的。"
-  es: "Práctica de campo 2, con datos recogidos en grupo: participación en las entrevistas, mapas, tratamiento de los datos y redacción del artículo. El recuento, el mapa de origen y los gráficos de esta página se añadieron después con ayuda de IA."
-  pt: "Trabalho de campo 2, com dados coletados em grupo: participação nas entrevistas, mapas, tratamento dos dados e redação do artigo. A recontagem, o mapa de origem e os gráficos desta página foram acrescentados depois com ajuda de IA."
-  hi: "फ़ील्ड कोर्स 2, जिसका डेटा समूह ने मिलकर जुटाया: ग्राहकों के इंटरव्यू में हिस्सा लिया, नक्शे बनाए, डेटा तैयार किया और शोध-पत्र लिखा। दोबारा गिनती, ग्राहकों के मूल स्थान का नक्शा और इस पेज के चार्ट बाद में AI की मदद से जोड़े गए।"
+  id: "Kuliah Kerja Lapangan 2, dikerjakan sendiri: mewawancarai pengunjung, membuat peta, mengolah data, dan menulis jurnal. Hitungan ulang, peta asal pengunjung, dan grafik di halaman ini ditambahkan belakangan dengan bantuan AI."
+  en: "Field course 2, done individually: interviewed visitors, made the maps, processed the data, and wrote the paper. The recount, the visitor-origin map, and the charts on this page were added later with AI assistance."
+  ja: "野外実習 2。来店者への聞き取り、地図の作成、データの処理、論文の執筆を一人で行った。再集計、居住地の地図、このページのグラフは、後から AI の助けを借りて加えた。"
+  zh: "野外实习 2，独立完成：访谈顾客、制作地图、处理数据并撰写论文。重新统计、顾客来源地图和本页图表是后来借助 AI 补充的。"
+  es: "Práctica de campo 2, trabajo individual: entrevistas a los visitantes, mapas, tratamiento de los datos y redacción del artículo. El recuento, el mapa de origen y los gráficos de esta página se añadieron después con ayuda de IA."
+  pt: "Trabalho de campo 2, feito individualmente: entrevistas com os visitantes, mapas, tratamento dos dados e redação do artigo. A recontagem, o mapa de origem e os gráficos desta página foram acrescentados depois com ajuda de IA."
+  hi: "फ़ील्ड कोर्स 2, अकेले किया गया काम: ग्राहकों के इंटरव्यू लिए, नक्शे बनाए, डेटा तैयार किया और शोध-पत्र लिखा। दोबारा गिनती, ग्राहकों के मूल स्थान का नक्शा और इस पेज के चार्ट बाद में AI की मदद से जोड़े गए।"
 result:
   id: "Peta asal 25 pengunjung. 14 orang datang dari luar Kecamatan Slawi, paling jauh dari Bumijawa, sekitar 22 km."
   en: "A map of where 25 visitors came from. 14 came from outside Slawi District, the farthest from Bumijawa, about 22 km away."
@@ -213,8 +213,7 @@ images:
       pt: "O mapa de trabalho original. Amarelo: áreas habitadas; azul-claro: arrozais; pontos vermelhos: os três shoppings."
       hi: "असली काम का नक्शा। पीला बस्ती, हल्का नीला धान के खेत, लाल बिंदु तीनों मॉल।"
 kind: peta
-featuredOrder: 5
+featuredOrder: 4
 published: true
-# Datanya dikumpulkan berkelompok, dan teman-temannya sudah mengizinkan. Nama teman dan narasumber tidak ditulis.
-group: true
-groupPermission: true
+# Dikerjakan sendiri. Nama narasumber tidak ditulis.
+group: false

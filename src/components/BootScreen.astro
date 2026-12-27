@@ -26,7 +26,7 @@ const lines = postLines({
 <section class="screen boot" data-screen="boot">
   <Tube map={map.src} mapSmall={mapSmall.src}>
     <canvas slot="text" class="tube-text" data-lines={JSON.stringify(lines)} aria-hidden="true"></canvas>
-    <p class="tube-name site-title">{ui['site.title']}</p>
+    <p class="tube-name site-title" data-named={ui['boot.hello']}>{ui['site.title']}</p>
   </Tube>
   <p class="visually-hidden" role="status" data-focus tabindex="-1">{ui['boot.loading']}</p>
   {/* Di pojok, supaya klik ganda pada tombol Power tidak ikut menekannya. */}

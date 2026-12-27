@@ -161,7 +161,10 @@ export function points(km: number, { close, half } = NEAR_RULE): number {
 
 /** Bonus menjawab cepat: penuh sampai 2 detik, lalu habis di detik ke-14. Sesudahnya tetap boleh menjawab. */
 export const QUICK = 200;
-export const quick = (ms: number): number => Math.round((QUICK * Math.min(1, Math.max(0, (14_000 - ms) / 12_000))) / 10) * 10;
+const QUICK_MS = 14_000;
+export const quick = (ms: number): number => Math.round((QUICK * Math.min(1, Math.max(0, (QUICK_MS - ms) / 12_000))) / 10) * 10;
+/** Detik yang tersisa sebelum bonusnya habis. */
+export const secondsLeft = (ms: number): number => Math.max(0, Math.ceil((QUICK_MS - ms) / 1000));
 
 /** Dari nilai ini tebakannya dihitung bagus. */
 export const GOOD = 600;

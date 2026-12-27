@@ -29,7 +29,7 @@ const { profile } = site;
   <BootScreen lang={lang} site={site} />
   <LoginScreen lang={lang} profile={profile} />
   <section class="screen screen-night welcome" data-screen="welcome">
-    <p class="message" role="status" data-focus tabindex="-1">{ui['welcome']}</p>
+    <p class="message site-title" role="status" data-focus tabindex="-1" data-named={ui['welcome.name']}>{ui['welcome']}</p>
   </section>
   <Desktop site={site} lang={lang} />
   <section class="screen off" data-screen="shutdown">

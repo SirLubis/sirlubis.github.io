@@ -655,3 +655,73 @@ test.describe('HP', () => {
     await expect(stage(page)).toHaveAttribute('data-stage', 'boot');
   });
 });
+
+test.describe('nama yang diketik di meja', () => {
+  test('disapa saat menyala dan di Selamat datang, lalu login seperti biasa', async ({ page }) => {
+    await page.goto('id/');
+    await page.keyboard.type('rafie nasir', { delay: 20 });
+    await expect(page.locator('.room-hint')).toHaveText('> rafie nasir');
+    await expect(page.locator('.room-enter')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('body')).toHaveAttribute('data-stage', 'boot');
+    await expect(page.locator('.boot .tube-name')).toHaveText('Halo, Rafie Nasir');
+    await expect(page.locator('body')).toHaveAttribute('data-stage', 'login');
+    await expect(page.locator('.login h1')).toHaveText('Portofolio');
+    await page.getByRole('button', { name: /^Masuk/ }).click();
+    await expect(page.locator('.message')).toHaveText('Selamat datang, Rafie Nasir');
+    // Di HP barisnya patah sebelum namanya, bukan di tengah sapaannya.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const heights = await page.locator('.message span').evaluateAll((parts) => parts.map((part) => part.getBoundingClientRect().height));
+    expect(heights).toHaveLength(2);
+    expect(heights[0]).toBe(heights[1]);
+  });
+
+  test('tanpa nama, tulisannya seperti biasa', async ({ page }) => {
+    await page.goto('id/');
+    await page.getByRole('button', { name: 'Nyalakan', exact: true }).click();
+    await expect(page.locator('.boot .tube-name')).toHaveText('Portofolio');
+    await expect(page.locator('.message')).toHaveText('Selamat datang');
+  });
+
+  test('nama yang panjang tetap muat satu baris', async ({ page }) => {
+    for (const size of [{ width: 390, height: 844 }, { width: 1366, height: 650 }]) {
+      await page.setViewportSize(size);
+      await page.goto('id/');
+      await page.evaluate(() => sessionStorage.clear());
+      await page.reload();
+      await page.keyboard.type('wwwwwwwwwwwwwwwwwwwwww', { delay: 5 });
+      await page.keyboard.press('Enter');
+      const { left, right } = await page.locator('.boot .tube-name').evaluate((name) => {
+        const range = document.createRange();
+        range.selectNodeContents(name);
+        const { left, right } = range.getBoundingClientRect();
+        return { left, right };
+      });
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(size.width);
+    }
+  });
+
+  test('tutsnya turun selama ditahan, dan naik lagi saat dilepas', async ({ page }) => {
+    await page.goto('id/');
+    await page.keyboard.down('a');
+    await page.keyboard.down('s');
+    await expect(page.locator('.key-down.is-down')).toHaveCount(2);
+    await page.keyboard.up('a');
+    await page.keyboard.up('s');
+    await expect(page.locator('.key-down.is-down')).toHaveCount(0);
+  });
+
+  test('di layar sentuh, menyentuh papan ketiknya membuka papan ketik HP', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto('http://localhost:4329/portofolio/id/');
+    await page.locator('.keyboard').tap();
+    await expect(page.locator('.desk-input')).toBeFocused();
+    await page.keyboard.type('Sari');
+    await expect(page.locator('.room-hint')).toHaveText('> Sari');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.boot .tube-name')).toHaveText('Halo, Sari');
+    await context.close();
+  });
+});
