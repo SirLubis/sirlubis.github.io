@@ -1,0 +1,89 @@
+---
+import type { Site } from '../../data';
+import { UI } from '../../i18n';
+import { hasText, toolsOf, worksOf } from '../../lib/content';
+import { localePath, t, type Locale } from '../../lib/i18n';
+import ContentImage from '../ContentImage.astro';
+import Icon from '../Icon.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const { profile, projects } = site;
+const ui = UI[lang];
+const page = (slug: string) => localePath(import.meta.env.BASE_URL, lang, `proyek/${slug}/`);
+// Yang paling sering dipakai di atas. Tiap alat ditunjukkan dengan karyanya, bukan dengan nilai atau persen.
+const tools = toolsOf(projects)
+  .map((tool) => ({ tool, works: projects.filter(({ tools: used }) => used.includes(tool)) }))
+  .sort((a, b) => b.works.length - a.works.length);
+---
+
+<div class="skillset">
+  <header class="skill-banner">
+    <Icon name="keahlian" size={64} />
+    {hasText(profile.method) && <p>{t(profile.method, lang)}</p>}
+  </header>
+  {
+    profile.skills.map(({ name, note, tools: used, works, picture }, i) => {
+      const shown = worksOf(works, projects);
+      return (
+        <section class="skill" id={`keahlian-${i + 1}`}>
+          <h3>{t(name, lang)}</h3>
+          <div class="skill-body">
+            {picture && (
+              <div class="skill-view">
+                <ContentImage src={picture} alt="" />
+              </div>
+            )}
+            <div>
+              {hasText(note) && <p>{t(note, lang)}</p>}
+              {used.length > 0 && <p class="skill-used"><strong>{ui['project.tools']}</strong> {used.join(', ')}</p>}
+            </div>
+            {shown.length > 0 && (
+              <ul class="tiles" aria-label={ui['skills.works']}>
+                {shown.map(({ slug, title, summary, icon }) => (
+                  <li>
+                    <a href={page(slug)} data-project={slug}>
+                      {icon ? <img src={icon.src} alt="" width="48" height="48" loading="lazy" /> : <Icon name="proyek" size={48} />}
+                      <span><b>{t(title, lang)}</b> {summary && <span>{t(summary, lang)}</span>}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      );
+    })
+  }
+  {
+    tools.length > 0 && (
+      <section class="skill" id="keahlian-alat">
+        <h3>{ui['about.tools']}</h3>
+        <table class="tool-list">
+          <thead>
+            <tr><th scope="col">{ui['folder.name']}</th><th scope="col">{ui['skills.works']}</th></tr>
+          </thead>
+          <tbody>
+            {tools.map(({ tool, works }) => (
+              <tr>
+                <th scope="row">{tool}</th>
+                <td>
+                  {works.map(({ slug, title, icon }) => (
+                    <a href={page(slug)} data-project={slug}>
+                      {icon ? <img src={icon.src} alt="" width="20" height="20" loading="lazy" /> : <Icon name="proyek" size={20} />}
+                      {t(title, lang)}
+                    </a>
+                  ))}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    )
+  }
+</div>

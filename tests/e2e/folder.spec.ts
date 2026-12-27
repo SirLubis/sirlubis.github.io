@@ -130,14 +130,51 @@ test('game dan aplikasi tidak memakai bingkai portofolio', async ({ page }) => {
   }
 });
 
-test('panel kiri Tentang Saya berisi tugas dan tautan ke bagian lain', async ({ page }) => {
+test('panel kiri Tentang Saya menggulir isinya di jendela yang sama, dan menandai yang sedang dibaca', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 810 });
   await openWindow(page, 'tentang');
   const panel = page.locator('[data-window="tentang"] .side-panel');
   const content = (await page.locator('[data-window="tentang"] .window-content').boundingBox())!;
   const box = (await panel.boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(content.x + 1);
-  await expect(panel.getByRole('heading', { name: 'Tugas' })).toBeVisible();
-  await panel.getByRole('button', { name: 'Keahlian' }).click();
-  await expect(page.locator('[data-window="keahlian"]')).toBeVisible();
+  await expect(panel.getByRole('heading')).toHaveText(['Di jendela ini', 'Kontak dan CV']);
+  await expect(panel.locator('[data-switch]')).toHaveCount(0);
+
+  const here = panel.locator('[aria-current="true"]');
+  await expect(here).toHaveText('Perkenalan');
+  for (const [name, target] of [['Keahlian', 'tentang-keahlian'], ['Pendidikan', 'tentang-pendidikan']] as const) {
+    await panel.getByRole('button', { name }).click();
+    await expect(here).toHaveText(name);
+    await expect(page.locator(`#${target}`)).toBeFocused();
+    await expect(page.locator(`#${target} dt`).first()).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.locator('[data-window="tentang"]')).toBeVisible();
+  await expect(page.locator('[data-window="keahlian"]')).toBeHidden();
+
+  await page.mouse.move(content.x + 200, content.y + 200);
+  await page.mouse.wheel(0, -5000);
+  await expect(here).toHaveText('Perkenalan');
+});
+
+test('nama folder di bilah alamat membuka semua bagian, dan panah kembali pulang ke asalnya', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 810 });
+  await openWindow(page, 'tentang');
+  const about = page.locator('[data-window="tentang"]');
+  const skills = page.locator('[data-window="keahlian"]');
+  const crumb = about.getByRole('button', { name: 'Buka bagian lain' });
+  await crumb.click();
+  await expect(crumb).toHaveAttribute('aria-expanded', 'true');
+  await page.keyboard.press('Escape');
+  await expect(about.locator('.crumb-menu')).toBeHidden();
+  await expect(about).toBeVisible();
+
+  await crumb.click();
+  await about.locator('.crumb-menu').getByRole('button', { name: 'Keahlian' }).click();
+  await expect(skills).toBeVisible();
+  await expect(about).toBeHidden();
+  const back = skills.locator('[data-window-action="previous"]');
+  await expect(back).toHaveAccessibleName('Kembali ke Tentang Saya');
+  await back.click();
+  await expect(about).toBeVisible();
+  await expect(skills).toBeHidden();
 });

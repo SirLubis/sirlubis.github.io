@@ -328,7 +328,7 @@ test('Tab menuju tombol Power, poster, lalu benda lain, dengan garis fokus yang 
     expect(await outline()).toBe('solid');
   }
   // Yang tertutup benda lain memakai garis di dalamnya, supaya tetap terlihat.
-  for (const name of ['Tutup gordennya', /^Ketik apa saja/, /^Klik mouse ini/, 'Hilangkan belang di layarnya']) {
+  for (const name of ['Tutup gordennya', 'Ketuk sampul CD ini', /^Ketik apa saja/, /^Klik mouse ini/, 'Hilangkan belang di layarnya']) {
     const item = screen(page).getByRole('button', { name });
     await expect(item).toHaveCSS('box-shadow', 'none');
     await page.keyboard.press('Tab');

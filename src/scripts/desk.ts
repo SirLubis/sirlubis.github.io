@@ -204,6 +204,9 @@ export function setupDesk(room: HTMLElement, { still, play, strike, start, write
       return asName(text);
     },
 
+    /** Screensaver-nya diunduh lebih dulu, supaya klik pertama di mouse-nya langsung terlihat. */
+    prepare: () => void load(),
+
     /** Hanya bekerja selagi layar Power tampil. */
     show(on: boolean): void {
       active = on;

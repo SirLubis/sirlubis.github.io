@@ -82,6 +82,359 @@
   display: none;
 }
 
+/* Bagian yang baru dituju dari daftar isinya menyala sebentar, supaya mata langsung menemukannya. */
+[data-window-content] :is([id^='tentang-'], [id^='keahlian-']):focus {
+  outline: none;
+}
+
+.is-found:not(.hello) {
+  animation: found 1.6s ease-out;
+}
+
+@keyframes found {
+  0%,
+  35% {
+    background-color: rgb(190 240 140 / 0.5);
+    box-shadow: 0 0 0 0.5rem rgb(190 240 140 / 0.5);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 0.5rem transparent;
+  }
+}
+
+/* Keahlian: spanduk di atas, lalu tiap keahlian satu kelompok dengan gambarnya, dan daftar alatnya di bawah. */
+.window[data-frame='panel'] .window-content:has(.skillset) {
+  padding: 0;
+}
+
+.skillset {
+  padding-bottom: 2rem;
+  container: skillset / inline-size;
+}
+
+.skill-banner {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  position: relative;
+  overflow: hidden;
+  min-height: 8.5rem;
+  padding: 1rem 1.75rem;
+  border-bottom: 1px solid #06395c;
+  background: linear-gradient(90deg, rgb(2 34 66 / 0.72), rgb(2 44 70 / 0.5) 60%, transparent), #0a4a78 url('../images/foto/aurora.webp') 60% 62% / cover;
+  color: #fff;
+}
+
+.skill-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0 -4% 54%;
+  border-radius: 0 0 50% 50% / 0 0 26% 26%;
+  background: linear-gradient(rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.05));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  pointer-events: none;
+}
+
+.skill-banner img {
+  flex: none;
+  filter: drop-shadow(0 0.25rem 0.375rem rgb(0 20 40 / 0.5));
+}
+
+.skill-banner p {
+  max-width: 40rem;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+  text-shadow: 0 1px 0.375rem rgb(0 24 50 / 0.9);
+  text-wrap: pretty;
+}
+
+.skill {
+  margin: 1.25rem 1.75rem 0;
+}
+
+/* Judul kelompok dengan garis yang memudar ke kanan. */
+.skill h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 0.75rem;
+  color: #1c4f86;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.skill h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, #9cc3e4, rgb(156 195 228 / 0.15));
+}
+
+.skill-body {
+  display: grid;
+  gap: 0.75rem 1.5rem;
+}
+
+.skill-body p {
+  max-width: 44rem;
+  margin: 0;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.skill-body p + .skill-used {
+  margin-top: 0.5rem;
+}
+
+.skill-used strong {
+  margin-right: 0.25rem;
+  color: #35566f;
+  font-weight: 600;
+}
+
+/* Bingkai kaca seperti jendela kecil. */
+.skill-view {
+  align-self: start;
+  position: relative;
+  padding: 0.3125rem;
+  border: 1px solid #4a7fa6;
+  border-radius: 0.375rem;
+  background: linear-gradient(115deg, #d9effc, #8fc3e6 30%, #c3e4f8 31%, #79b4dc 70%, #b5dcf4);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.7),
+    0 0.25rem 0.75rem rgb(10 50 90 / 0.3);
+}
+
+.skill-view img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #4a7fa6;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  align-content: start;
+  gap: 0.25rem;
+  margin: 0 -0.375rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tiles a {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.375rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  color: #35566f;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.tiles img {
+  flex: none;
+}
+
+.tiles b {
+  display: block;
+  color: var(--link);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.tiles a:is(:hover, :focus-visible) {
+  border-color: #8fcbef;
+  background: linear-gradient(#f3fbff, #d3edfc);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.8);
+}
+
+.tiles a:hover b {
+  text-decoration: underline;
+}
+
+/* Daftar alat seperti daftar program di Panel Kontrol lama. */
+.tool-list {
+  width: 100%;
+  border: 1px solid #c3d6e6;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+.tool-list th {
+  font-weight: 400;
+}
+
+.tool-list :is(th, td) {
+  padding: 0.3125rem 0.75rem;
+  vertical-align: top;
+}
+
+.tool-list thead th {
+  border-bottom: 1px solid #c3d6e6;
+  background: linear-gradient(#fff, #fff 48%, #eef4fa 50%, #dfeaf4);
+  color: #35566f;
+}
+
+.tool-list thead th + th {
+  border-left: 1px solid #d5e3ee;
+}
+
+.tool-list tbody tr:nth-child(even) {
+  background: #f3f8fc;
+}
+
+.tool-list tbody tr:hover {
+  background: linear-gradient(#f3fbff, #d8effc);
+}
+
+.tool-list td a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-right: 1.125rem;
+}
+
+@container skillset (min-width: 29rem) {
+  .skill-body:has(.skill-view) {
+    grid-template-columns: clamp(12rem, 34cqw, 18rem) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .skill-view {
+    grid-row: span 2;
+  }
+}
+
+@container skillset (min-width: 62rem) {
+  .skill-body:has(.skill-view) {
+    grid-template-columns: 24rem minmax(0, 1fr);
+  }
+}
+
+@container skillset (max-width: 28.99rem) {
+  .skill {
+    margin-inline: 1rem;
+  }
+
+  .skill-banner {
+    gap: 0.875rem;
+    padding-inline: 1rem;
+  }
+
+  .skill-banner img {
+    align-self: flex-start;
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .skill-banner p {
+    font-size: 1rem;
+  }
+
+  .tool-list td a {
+    display: flex;
+    margin: 0;
+  }
+}
+
+.skill-names {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* "Portofolio" di bilah alamat membuka daftar semua bagian. */
+.address {
+  position: relative;
+}
+
+button.crumb {
+  align-self: stretch;
+  min-height: 0;
+  margin-left: -0.125rem;
+  padding: 0 0.125rem 0 0.375rem;
+  border: 1px solid transparent;
+  border-width: 0 1px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+}
+
+button.crumb:is(:hover, :focus-visible, [aria-expanded='true']) {
+  border-color: #6fb6de;
+  background: linear-gradient(#eaf6fd, #d7effc 49%, #bce5fa 50%, #a7d9f5);
+}
+
+button.crumb[aria-expanded='true']::after {
+  translate: -0.0625rem 0;
+  rotate: 90deg;
+}
+
+.crumb-menu {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 1px);
+  left: 1.5rem;
+  min-width: 13rem;
+  margin: 0;
+  padding: 0.1875rem;
+  border: 1px solid #7d95a8;
+  background: linear-gradient(90deg, #e9f1f7 2.25rem, #fff 2.25rem);
+  box-shadow: 0.1875rem 0.1875rem 0.375rem rgb(0 20 40 / 0.4);
+  list-style: none;
+}
+
+.title-bar:has(.crumb-menu:not([hidden])) {
+  z-index: 5;
+}
+
+.crumb-menu[hidden] {
+  display: none;
+}
+
+.crumb-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2rem;
+  padding: 0.125rem 1rem 0.125rem 0.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.1875rem;
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 1rem;
+  text-align: left;
+}
+
+.crumb-menu button:is(:hover, :focus-visible) {
+  border-color: #8fcbef;
+  background: linear-gradient(#f3fbff, #cfeafa);
+}
+
+.crumb-menu [aria-current] {
+  font-weight: 600;
+}
+
 /* Penjelajah berkas: bilah perintah hijau laut, kepala kolom, dan karyanya sebagai berkas. */
 [data-frame='folder'] .commands {
   border-bottom-color: #07364f;
@@ -815,6 +1168,7 @@
   place-items: center;
 }
 
+.tank:fullscreen [data-tank-full],
 .tank-views > button[hidden] {
   display: none;
 }
@@ -1070,7 +1424,7 @@
 
 @media (min-width: 768px) {
   @container window (min-width: 40.01rem) {
-    /* Panel Kontrol: sisi kirinya kaca biru ke hijau, berisi tugas dan tautan ke bagian lain. */
+    /* Panel Kontrol: sisi kirinya kaca biru ke hijau, berisi daftar isi jendelanya dan kontak. */
     .window[data-frame='panel'] .window-body {
       grid-template: 'commands content' minmax(0, 1fr) / 12rem minmax(0, 1fr);
     }
@@ -1118,8 +1472,8 @@
       padding: 0;
     }
 
-    /* Tautan ke bagian lain di dasar panelnya. */
-    .side-panel .commands + .nav-pane {
+    /* Kontaknya di dasar panel. */
+    .side-panel .nav-pane + .commands {
       margin-top: auto;
     }
 
@@ -1142,28 +1496,13 @@
 
     .side-panel .nav-pane [aria-current] {
       border-color: rgb(255 255 255 / 0.55);
-      background: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.06) 49%, rgb(0 40 60 / 0.3) 50%, rgb(0 40 60 / 0.12));
+      background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 49%, rgb(0 40 60 / 0.3) 50%, rgb(0 40 60 / 0.12));
       font-weight: 600;
     }
 
     .side-panel :focus-visible {
       outline: 2px solid #fff;
       outline-offset: -3px;
-    }
-
-    /* Kategori Keahlian berdua sebaris, gambarnya kecil di kiri seperti ikon kategorinya. */
-    [data-frame='panel'] .skills {
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
-      gap: 1.5rem 1.75rem;
-    }
-
-    [data-frame='panel'] .skills > li {
-      grid-template-columns: 7rem minmax(0, 1fr);
-      gap: 1rem;
-    }
-
-    [data-frame='panel'] .skills .cover-face {
-      aspect-ratio: 1;
     }
   }
 }
@@ -1299,4 +1638,9 @@
     padding: 0.125rem 0.75rem;
     white-space: nowrap;
   }
+}
+
+/* Ctrl+A di jendela bacaan (scripts/select-all.ts) menyorot tulisannya, bukan gambarnya. */
+.window img::selection {
+  background: transparent;
 }

@@ -18,21 +18,49 @@ const swim = (tank: Tank, seconds: number, each?: () => void) => {
 
 const kindOf = (id: string) => CREATURES.findIndex((one) => one.id === id);
 const of = (tank: Tank, id: string) => tank.fish.filter(({ kind }) => kind === kindOf(id));
+/** Tamu dan lumba-lumba keluar masuk lewat tepinya. */
+const passing = (kind: number) => ['giant', 'dolphin'].includes(CREATURES[kind]!.way);
 
 describe('createTank', () => {
   test('semua penghuninya ada, dan tetap di dalam air', () => {
     for (const width of [0.5, 1.8]) {
       const tank = createTank(width, seeded());
-      expect(new Set(tank.fish.map(({ kind }) => kind)).size).toBe(CREATURES.length);
+      expect(new Set(tank.fish.map(({ kind }) => kind)).size).toBe(CREATURES.filter(({ many }) => many > 0).length);
       const out = new Set<string>();
       swim(tank, 60, () => {
         for (const { x, y, kind } of tank.fish) {
-          // Lumba-lumba memang datang dari luar dan melompat.
-          if (kind !== kindOf('lumba') && !(x > -0.05 && x < width + 0.05 && y > 0 && y < 1)) out.add(CREATURES[kind]!.id);
+          // Yang hanya lewat memang datang dari luar.
+          if (!passing(kind) && !(x > -0.05 && x < width + 0.05 && y > 0 && y < 1)) out.add(CREATURES[kind]!.id);
         }
       });
       expect([...out]).toEqual([]);
     }
+  });
+
+  test('tidak ramai: sedikit ikan besar, dan paling banyak satu tamu', () => {
+    const tank = createTank(1.8, seeded());
+    const solo = () => tank.fish.filter(({ kind }) => CREATURES[kind]!.way !== 'school').length;
+    expect(solo()).toBeLessThanOrEqual(12);
+    expect(tank.fish.length).toBeLessThanOrEqual(28);
+    let most = 0;
+    swim(tank, 240, () => (most = Math.max(most, tank.fish.filter(({ kind }) => CREATURES[kind]!.way === 'giant').length)));
+    expect(most).toBe(1);
+  });
+
+  test('yang besar datang saat dipanggil, lalu pergi sendiri', () => {
+    const tank = createTank(1.8, seeded());
+    expect(of(tank, 'penyu')).toHaveLength(0);
+    const one = tank.call(kindOf('penyu'));
+    expect(one.x < 0 || one.x > 1.8).toBe(true);
+    swim(tank, 6);
+    expect(Math.abs(one.x - 0.9)).toBeLessThan(0.4);
+    expect(tank.changed).toBe(false);
+    swim(tank, 40);
+    expect(of(tank, 'penyu')).toHaveLength(0);
+  });
+
+  test('simpanan dari akuarium yang dulu ramai tidak dipakai', () => {
+    expect(createTank(1.8, seeded(), '4444444444').changed).toBe(false);
   });
 
   test('menghadap ke arah renangnya', () => {
@@ -106,7 +134,7 @@ describe('createTank', () => {
     swim(tank, 5);
     tank.resize(0.6);
     swim(tank, 6);
-    for (const { x, kind } of tank.fish) if (kind !== kindOf('lumba')) expect(x).toBeLessThan(0.62);
+    for (const { x, kind } of tank.fish) if (!passing(kind)) expect(x).toBeLessThan(0.62);
   });
 
   test('ikan yang ditambah jatuh dari atas, lalu ikut berenang', () => {
@@ -139,9 +167,9 @@ describe('createTank', () => {
     again.reset();
     expect(again.changed).toBe(false);
     expect(of(again, 'kuning')).toHaveLength(CREATURES[kindOf('kuning')]!.many);
-    for (const broken of ['', 'abc', '9999999', '9999999999', '1,2', '-1111111']) {
+    for (const broken of ['', 'abc', 'b9999999', '9999999999', 'b1,2', '-1111111']) {
       const { fish } = createTank(1.8, seeded(), broken);
-      expect(fish.length).toBeGreaterThan(40);
+      expect(fish).toHaveLength(CREATURES.reduce((sum, { many }) => sum + many, 0));
       expect(fish.length).toBeLessThan(90);
     }
   });
@@ -197,11 +225,11 @@ describe('createTank', () => {
       const few = tank.fish.filter(({ kind }) => kind < kindOf('penyu'));
       if (few.some((one) => tank.seen(one) > one.length * 1.12)) near++;
       const xs = few.map(({ x }) => x).sort((a, b) => a - b);
-      apart += xs.at(-2)! - xs[1]!;
+      apart += xs.at(-1)! - xs[0]!;
       times++;
     });
-    expect(near / times).toBeGreaterThan(0.2);
-    expect(apart / times).toBeGreaterThan(0.95);
+    expect(near / times).toBeGreaterThan(0.05);
+    expect(apart / times).toBeGreaterThan(0.8);
   });
 
   test('kacanya diketuk: yang dekat kabur, yang jauh datang melihat', () => {

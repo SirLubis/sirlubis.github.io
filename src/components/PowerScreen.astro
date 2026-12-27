@@ -4,6 +4,7 @@ import type { Project, Site } from '../data';
 import { UI } from '../i18n';
 import mapTall from '../images/foto/cahaya-tegak.webp';
 import map from '../images/foto/cahaya.webp';
+import fish from '../images/foto/ikan-badut.webp';
 import viewTall from '../images/foto/jendela-tegak.webp';
 import view from '../images/foto/jendela.webp';
 import paperWide from '../images/foto/kertas-hp.webp';
@@ -220,12 +221,17 @@ const hands = [
       data-label-shut={ui['room.curtainShut']}
       data-label-open={ui['room.curtainOpen']}
       aria-label={ui['room.curtainShut']}></button>
+    <button type="button" class="sleeve" data-sound="none" data-hint aria-label={ui['room.sleeve']} hidden></button>
     <button type="button" class="keyboard" data-sound="none" data-hint aria-label={ui['room.keyboard']}></button>
     <button type="button" class="desk-mouse" data-sound="mouse" data-hint aria-label={ui['room.mouse']}></button>
     <img class="mouse-press" src={mouse.src} width={mouse.width} height={mouse.height} alt="" loading="lazy" />
     <button type="button" class="degauss" data-sound="degauss" data-hint aria-label={ui['room.degauss']}></button>
     {/* Screensaver-nya digambar src/scripts/saver.ts, dari nama dan foto latar desktopnya. */}
     <div class="room-plane" data-name={profile.name} data-view={meadow.src} aria-hidden="true"></div>
+
+    {/* Ikan yang tinggal di sampul CD di atas meja, dan sesekali keluar (src/scripts/stray.ts). */}
+    <span class="pond" aria-hidden="true"></span>
+    <canvas class="stray" data-fish={fish.src} aria-hidden="true" hidden></canvas>
 
     <canvas class="room-light" aria-hidden="true"></canvas>
     <canvas class="room-view" aria-hidden="true"></canvas>

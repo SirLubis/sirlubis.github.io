@@ -24,7 +24,9 @@ export function createProjectFolder(section: HTMLElement): ProjectFolder {
   const content = find('[data-window-content]')!;
   const name = find('[data-folder-name]')!;
   const back = find<HTMLButtonElement>('[data-window-action="previous"]')!;
-  const backLabels = { folder: back.getAttribute('aria-label')!, file: find('[data-folder-back]')!.textContent!.trim() };
+  // Di luar sebuah karya, tulisannya diatur window-manager.ts.
+  back.dataset.label = back.getAttribute('aria-label')!;
+  const toList = find('[data-folder-back]')!.textContent!.trim();
   const [folderBar, fileBar] = [find('[data-folder-bar]')!, find('[data-file-bar]')!];
   const nextButton = find<HTMLButtonElement>('[data-folder-next]')!;
   const details = all('[data-file-details]');
@@ -89,7 +91,7 @@ export function createProjectFolder(section: HTMLElement): ProjectFolder {
     name.hidden = !isOpen;
     name.textContent = works.find(({ slug }) => slug === opened)?.title ?? '';
     section.toggleAttribute('data-file-open', isOpen);
-    back.setAttribute('aria-label', isOpen ? backLabels.file : backLabels.folder);
+    back.setAttribute('aria-label', isOpen ? toList : back.dataset.label!);
   }
 
   function open(slug: string | null): void {

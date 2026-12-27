@@ -260,3 +260,7 @@ for (const [cx, cy, rx, ry, dx, dy] of HIDE) {
 }
 const water = await sharp(reef, { raw: { width: REEF[0], height: REEF[1], channels: 3 } }).webp({ quality: 66, effort: 6 }).toFile('src/images/foto/karang.webp');
 console.log('karang.webp', Math.round(water.size / 1024) + ' KB');
+
+// Ikan badut yang keluar dari monitor di layar menyalakan komputer. Sendiri, supaya layar pertamanya tetap ringan.
+const stray = await sharp('src/images/foto/ikan.webp').extract({ left: 1024, top: 320, width: 512, height: 320 }).trim().resize(320).webp({ quality: 72, alphaQuality: 70, effort: 6 }).toFile('src/images/foto/ikan-badut.webp');
+console.log('ikan-badut.webp', Math.round(stray.size / 1024) + ' KB', stray.width, stray.height);

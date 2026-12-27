@@ -7,33 +7,37 @@ import Icon from './Icon.astro';
 interface Props {
   /** Jendela tempat panel ini berada. */
   current: WindowId;
+  /** Boleh kosong: di penjelajah berkas daftarnya hanya jenis karya. */
   icons: IconId[];
   /** Jenis karya, hanya di penjelajah berkas. */
   kinds?: Kind[];
   lang: Locale;
-  title?: string;
   /** Tulisannya saja, tanpa ikon. */
   plain?: boolean;
 }
 
-const { current, icons, kinds = [], lang, title, plain = false } = Astro.props;
+const { current, icons, kinds = [], lang, plain = false } = Astro.props;
 const ui = UI[lang];
 ---
 
-<nav class="nav-pane" aria-label={ui['window.sections']}>
-  <h3>{title ?? ui['window.sections']}</h3>
-  <ul>
-    {
-      icons.map((icon) => (
-        <li>
-          <button type="button" data-switch={icon} aria-current={icon === current ? 'page' : undefined}>
-            {!plain && <Icon name={icon} size={24} />}
-            {ui[`section.${icon}`]}
-          </button>
-        </li>
-      ))
-    }
-  </ul>
+<nav class="nav-pane" aria-label={ui[icons.length > 0 ? 'window.sections' : 'about.kinds']}>
+  {
+    icons.length > 0 && (
+      <>
+        <h3>{ui['window.sections']}</h3>
+        <ul>
+          {icons.map((icon) => (
+            <li>
+              <button type="button" data-switch={icon} aria-current={icon === current ? 'page' : undefined}>
+                {!plain && <Icon name={icon} size={24} />}
+                {ui[`section.${icon}`]}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
   {
     kinds.length > 0 && (
       <>

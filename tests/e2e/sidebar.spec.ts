@@ -444,7 +444,7 @@ test.describe('Tempat Sampah', () => {
     await expect(page.locator('.taskbar').getByRole('button', { name: 'Tempat Sampah' })).toBeVisible();
 
     // Dari bagian terakhir, panah berikutnya tidak sampai ke Tempat Sampah.
-    await trash(page).locator('[data-switch="kontak"]').click();
+    await trash(page).locator('.nav-pane [data-switch="kontak"]').click();
     await expect(win(page, 'Kontak').getByRole('button', { name: 'Bagian berikutnya' })).toBeDisabled();
   });
 });

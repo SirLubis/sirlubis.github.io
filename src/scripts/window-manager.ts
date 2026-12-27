@@ -159,7 +159,10 @@ export function createWindowManager(
   function show(id: WindowId, target?: Element | null): void {
     const isNew = !find(id);
     update(windows.open(ws, id));
-    if (isNew) place(id, ws.length - 1);
+    if (isNew) {
+      place(id, ws.length - 1);
+      arrive(id, []);
+    }
     focusContent(id);
     if (target instanceof HTMLElement) scrollTo(id, target);
   }
@@ -184,12 +187,31 @@ export function createWindowManager(
     }
   }
 
-  /** Pindah ke bagian sebelah di jendela yang sama. Fokus tetap di panahnya jika masih bisa. */
+  /** Bagian yang dilewati sebelum sampai di jendela ini. Panah kembali menelusurinya, seperti di folder. */
+  const trails = new Map<WindowId, WindowId[]>();
+  const trailOf = (id: WindowId) => trails.get(id) ?? [];
+  function arrive(id: WindowId, trail: WindowId[]): void {
+    trails.set(id, trail);
+    const back = elements.get(id)?.querySelector<HTMLButtonElement>('[data-window-action="previous"]');
+    if (!back) return;
+    back.dataset.usual ??= back.getAttribute('aria-label')!;
+    back.dataset.first ??= String(back.disabled);
+    const from = trail.at(-1);
+    const name = from && elements.get(from)?.querySelector('h2')?.textContent?.trim();
+    back.dataset.label = name ? back.dataset.backTo!.replace('{name}', name) : back.dataset.usual;
+    if (id !== 'proyek' || !projects?.opened) back.setAttribute('aria-label', back.dataset.label);
+    back.title = name ? back.dataset.label : '';
+    back.disabled = !from && back.dataset.first === 'true';
+  }
+
+  /** Pindah ke bagian sebelah di jendela yang sama, atau kembali ke asalnya. Fokus tetap di panahnya jika masih bisa. */
   function step(id: WindowId, by: -1 | 1): void {
     const order: WindowId[] = [...elements.keys()].filter((name) => !(EXTRAS as readonly WindowId[]).includes(name));
-    const next = order[order.indexOf(id) + by];
+    const trail = trailOf(id);
+    const next = (by === -1 && trail.at(-1)) || order[order.indexOf(id) + by];
     if (!next) return;
     replace(id, next);
+    arrive(next, by === -1 ? trail.slice(0, -1) : onward(id, next));
     const element = elements.get(next);
     const arrow = element?.querySelector<HTMLElement>(
       `[data-window-action="${by === 1 ? 'next' : 'previous'}"]:enabled`,
@@ -197,9 +219,13 @@ export function createWindowManager(
     (arrow ?? element?.querySelector<HTMLElement>('[data-window-content]'))?.focus();
   }
 
+  /** Yang pernah dilewati tidak ditulis dua kali. */
+  const onward = (id: WindowId, next: WindowId) => [...trailOf(id), id].filter((name) => name !== next);
+
   /** Mengganti isi jendela di tempat dan ukuran yang sama. */
   function swap(id: WindowId, next: WindowId): void {
     replace(id, next);
+    arrive(next, onward(id, next));
     focusContent(next);
   }
 

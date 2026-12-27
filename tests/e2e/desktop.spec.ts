@@ -174,7 +174,7 @@ test.describe('tanpa jeda', () => {
     await expect(first).toBeHidden();
     const after = await box(page, 'Tentang Saya');
     expect([after.x, after.y]).toEqual([before.x, before.y]);
-    await win(page, 'Tentang Saya').getByRole('button', { name: 'Bagian sebelumnya' }).click();
+    await win(page, 'Tentang Saya').getByRole('button', { name: 'Kembali ke Karya Unggulan' }).click();
     await expect(first).toBeVisible();
   });
 
@@ -260,5 +260,46 @@ test.describe('tanpa JavaScript', () => {
   test('halaman utama menawarkan versi ringkas', async ({ page }) => {
     await page.goto('id/');
     await expect(page.getByRole('link', { name: 'Lihat versi ringkas' })).toBeVisible();
+  });
+});
+
+test.describe('Ctrl+A', () => {
+  const marked = (page: Page) => page.evaluate(() => getSelection()!.toString().trim());
+
+  test('tidak menyorot apa pun sebelum desktopnya terbuka', async ({ page }) => {
+    await page.goto('id/');
+    await page.keyboard.press('Control+a');
+    expect(await marked(page)).toBe('');
+    await page.getByRole('button', { name: 'Nyalakan', exact: true }).click();
+    await expect(signIn(page)).toBeVisible({ timeout: 15_000 });
+    await page.keyboard.press('Control+a');
+    expect(await marked(page)).toBe('');
+  });
+
+  test('di jendela bacaan hanya tulisan jendela itu, di desktop kosong semua ikonnya', async ({ page }) => {
+    await goToDesktop(page);
+    await win(page, 'Karya Unggulan').getByRole('button', { name: 'Tutup' }).first().click();
+    await icon(page, 'Kontak').click();
+    await expect(win(page, 'Kontak')).toBeVisible();
+    await page.keyboard.press('Control+a');
+    expect(await marked(page)).toContain('rafielubis@gmail.com');
+    expect(await marked(page)).not.toContain('Tempat Sampah');
+
+    await win(page, 'Kontak').getByRole('button', { name: 'Tutup' }).first().click();
+    await expect(win(page, 'Kontak')).toBeHidden();
+    await page.keyboard.press('Control+a');
+    expect(await marked(page)).toBe('');
+    await expect(page.locator('.icons [data-picked]').first()).toBeVisible();
+    expect(await page.locator('.icons li > *:visible:not([data-picked])').count()).toBe(0);
+  });
+
+  test('di kotak isian tetap memilih tulisannya', async ({ page }) => {
+    await goToDesktop(page);
+    await start(page).click();
+    const search = page.locator('#start-menu input');
+    await search.fill('peta');
+    await search.press('Control+a');
+    await search.press('x');
+    await expect(search).toHaveValue('x');
   });
 });

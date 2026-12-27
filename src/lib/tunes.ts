@@ -22,7 +22,7 @@ export interface Note {
 /** Disusun dari nada di file ini. */
 export type Tune =
   | 'power' | 'boot' | 'login' | 'click' | 'back' | 'shutdown' | 'lamp' | 'clock' | 'right' | 'wrong'
-  | 'curtain' | 'degauss' | 'mouse' | 'aurora' | 'gear' | 'plane' | 'medal' | 'ring' | 'quake';
+  | 'dip' | 'curtain' | 'degauss' | 'mouse' | 'aurora' | 'gear' | 'plane' | 'medal' | 'ring' | 'quake';
 
 const bell = (at: number, pitch: number, length: number, loudness = 0.4): Note[] => [
   { at, pitch, length, wave: 'triangle', loudness },
@@ -137,6 +137,8 @@ export const TUNES: Record<Tune, readonly Note[]> = {
     hiss(0.3, 1.8, 420, 130, 0.26, 0.05, 0.9),
   ],
   // Kainnya bergeser, dan kaitnya berbunyi kecil-kecil di rel.
+  /** Ikan yang menembus kaca monitornya: percikan kecil, lalu setetes. */
+  dip: [hiss(0, 0.2, 2400, 700, 0.14, 0.012), { at: 0.05, pitch: 420, slideTo: 980, length: 0.09, wave: 'sine', loudness: 0.22 }, { at: 0.17, pitch: 620, slideTo: 1350, length: 0.07, wave: 'sine', loudness: 0.13 }],
   curtain: [
     hiss(0, 0.62, 900, 2300, 0.5, 0.16, 0.6),
     hiss(0.35, 0.6, 1700, 520, 0.34, 0.12, 0.6),

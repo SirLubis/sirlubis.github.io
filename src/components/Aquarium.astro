@@ -68,6 +68,8 @@ const tell = all.map(({ name, latin, size, fact, kind }) => ({ name, latin, size
       <button type="button" data-tank-full aria-label={ui['tank.full']} title={ui['tank.full']} hidden><Glyph name="layar" /></button>
       <button type="button" data-tank-reset aria-label={ui['tank.reset']} title={ui['tank.reset']} hidden><Glyph name="semula" /></button>
     </div>
+    {/* Hanya di layar penuh, dan tidak pernah hilang: selalu ada jalan keluarnya. */}
+    <button type="button" class="tank-leave" data-tank-leave data-sound="back"><Glyph name="keluar" />{ui['tank.leave']}<kbd>Esc</kbd></button>
     <time class="tank-clock" data-tank-clock></time>
   </div>
   <div class="tank-bar">

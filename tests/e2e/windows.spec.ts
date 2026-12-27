@@ -11,7 +11,7 @@ const PHONE = { width: 390, height: 844 };
 const win = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true });
 const unggulan = (page: Page) => win(page, 'Karya Unggulan');
 const proyek = (page: Page) => win(page, 'Proyek');
-const pane = (page: Page, name: string) => win(page, name).getByRole('navigation', { name: 'Bagian' });
+const pane = (page: Page, name: string) => win(page, name).getByRole('navigation', { name: name === 'Proyek' ? 'Jenis karya' : 'Bagian' });
 const icon = (page: Page, name: string) =>
   page.locator('.icons').getByRole('button', { name, exact: true });
 const search = (page: Page, name: string) => win(page, name).getByRole('searchbox', { name: 'Cari karya' });

@@ -406,16 +406,43 @@ export function setupAquarium(frame: HTMLElement, sound: Sound, still: () => boo
     });
   }
 
-  // Rak hewannya bisa digulir. Panahnya hanya ada kalau isinya tidak muat.
+  // Rak hewannya bisa digulir: dengan roda mouse, diseret, lewat bilahnya, atau panahnya. Panahnya hanya ada kalau isinya
+  // tidak muat.
   const shelve = () => {
     const spare = row.scrollWidth - row.clientWidth;
     row.parentElement!.toggleAttribute('data-long', spare > 4);
     turns.forEach((button) => (button.disabled = button.dataset.tankTurn === '1' ? row.scrollLeft > spare - 4 : row.scrollLeft < 4));
   };
   row.addEventListener('scroll', shelve, { passive: true });
+  row.addEventListener('wheel', (event) => {
+    if (row.scrollWidth <= row.clientWidth || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    row.scrollBy({ left: event.deltaY * (event.deltaMode === 1 ? 32 : 1), behavior: Math.abs(event.deltaY) > 50 && !still() ? 'smooth' : 'auto' });
+  }, { passive: false });
+  row.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || event.offsetY > row.clientHeight) return;
+    const [from, began] = [event.clientX, row.scrollLeft];
+    const stop = new AbortController();
+    const { signal } = stop;
+    let dragged = false;
+    window.addEventListener('pointermove', ({ clientX }) => {
+      if (Math.abs(clientX - from) > 5) dragged = true;
+      if (dragged) row.scrollLeft = began + from - clientX;
+    }, { signal });
+    window.addEventListener('pointerup', () => {
+      stop.abort();
+      // Ikan yang kebetulan di bawah mouse-nya tidak ikut dipilih.
+      if (!dragged) return;
+      const hush = new AbortController();
+      window.addEventListener('click', (click) => click.stopPropagation(), { capture: true, signal: hush.signal });
+      window.setTimeout(() => hush.abort());
+    }, { signal });
+    for (const name of ['pointercancel', 'blur']) window.addEventListener(name, () => stop.abort(), { signal });
+  });
   for (const button of turns) button.addEventListener('click', () => row.scrollBy({ left: Number(button.dataset.tankTurn) * row.clientWidth * 0.7, behavior: still() ? 'auto' : 'smooth' }));
 
-  // Layar penuh: seperti screensaver, lengkap dengan jamnya. Tombol-tombolnya menghilang kalau tidak disentuh.
+  // Layar penuh: seperti screensaver, lengkap dengan jamnya. Tombol-tombolnya menghilang kalau tidak disentuh, kecuali
+  // tombol keluarnya, yang hanya meredup.
   let rest = 0;
   let ticking = 0;
   const show = () => {
@@ -430,6 +457,9 @@ export function setupAquarium(frame: HTMLElement, sound: Sound, still: () => boo
   };
   fullButton.hidden = !document.fullscreenEnabled;
   fullButton.addEventListener('click', () => tankBox.requestFullscreen().catch(() => undefined));
+  tankBox.querySelector('[data-tank-leave]')!.addEventListener('click', () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+  });
   document.addEventListener('fullscreenchange', () => {
     window.clearInterval(ticking);
     if (document.fullscreenElement === tankBox) {

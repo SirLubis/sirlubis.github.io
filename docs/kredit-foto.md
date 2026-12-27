@@ -21,6 +21,7 @@ Pengolahnya `scripts/foto.mjs`, dan `scripts/ruang/buat.mjs` untuk layar Power. 
 | `akun.webp` | gambar akun di layar login | foto rumput yang sama dengan latar desktop | Ante Samarzija |
 | `langit.webp`, `langit-hp.webp`, `siluet.webp`, `siluet-hp.webp` | langit tanpa matahari, dan batas kota, pohon, dan rumputnya: untuk aurora di login dan matahari terbit di layar selamat datang | bagian dari `rumput.webp`, dibuat `scripts/foto.mjs` | pemotret latar desktop di atas |
 | `ikan.webp` | ikan di Akuarium | sembilan foto di iNaturalist, daftarnya di bawah, dan https://unsplash.com/photos/a-fish-that-is-swimming-in-some-water-r_0Xu69gliQ (harlequin tuskfish) | pemotret di iNaturalist melepas semua haknya (CC0); David Clode |
+| `ikan-badut.webp` | ikan yang keluar dari monitor di layar Power | ikan badut di `ikan.webp`, dibuat `scripts/ikan.mjs` | pemotretnya melepas semua haknya (CC0) |
 | `karang.webp` | terumbu karang di Akuarium | https://www.inaturalist.org/observations/81998143 | pemotretnya melepas semua haknya (CC0) |
 | `laut.webp` | penyu, pari, ubur-ubur, lumba-lumba, dua kawanan ikan, kuda laut, dan bintang laut di Akuarium | delapan foto di iNaturalist, daftarnya di bawah | pemotretnya melepas semua haknya (CC0) |
 | `taman-karang.webp` | pemandangan Taman karang di Akuarium, disusun dari tiga foto | https://unsplash.com/photos/vibrant-coral-reef-teeming-with-diverse-marine-life-5Yog-Exrq_s, https://unsplash.com/photos/an-aquarium-filled-with-lots-of-different-types-of-corals-cutIQy-P0d0, https://unsplash.com/photos/a-large-group-of-colorful-corals-in-an-aquarium-UPw6XouLfao | Nuraini Arsad, David Clode (dua foto) |
@@ -109,7 +110,7 @@ Ukuran dan cerita tiap hewan di kartu kenalannya ditulis ulang dari FishBase (ht
 
 Di ikan badut, dua lengan anemon yang menutupi badannya diganti warna badannya. Ujung sirip panjang *Zanclus cornutus* dipendekkan. Malamnya, cahayanya, dan gerakan renangnya dihitung `src/scripts/reef.ts` dan `src/lib/aquarium.ts`.
 
-Ikon di `src/images/icons`, ikon karya di `src/images/karya`, alat di `src/images/alat`, serta medali dan pesawat di `src/images/game` adalah benda 3D buatan sendiri dari `scripts/ikon.mjs`.
+Ikon di `src/images/icons`, ikon karya di `src/images/karya`, alat di `src/images/alat`, serta medali dan pesawat di `src/images/game` adalah benda 3D buatan sendiri dari `scripts/ikon.mjs`. Ikan di ikon akuarium berasal dari `ikan.webp`, sedangkan foto di ikon Galeri dan Ganti Latar berasal dari `rumput.webp` dan `aurora.webp`.
 
 Gambar karya di `src/content/gambar` adalah potret layar websitenya sendiri. Potret tambahan Kost For You serta LAero PDF dibuat `scripts/potret-karya.mjs`. Peta di `kost-for-you.jpg`, `kost-for-you-dekat.jpg`, `kost-for-you-peringkat.jpg`, dan
 `kost-for-you-tanjakan.jpg` berasal dari Esri, HERE, Garmin, dan OpenStreetMap; tulisan sumbernya ikut tampil di gambar.

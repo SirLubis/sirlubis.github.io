@@ -61,6 +61,8 @@ const puff = (f, h, r) => ([x, y, z]) => {
   return Math.min(Math.max(a, b), 0) + Math.hypot(Math.max(a, 0), Math.max(b, 0)) - r;
 };
 const ball = (r) => (p) => Math.hypot(p[0], p[1], p[2]) - r;
+/** Bulat telur berjari-jari a, b, c. */
+const egg = (a, b, c) => ([x, y, z]) => (Math.hypot(x / a, y / b, z / c) - 1) * Math.min(a, b, c) * 0.8;
 /** Kerucut terpotong sepanjang sumbu x, dari x=-h (jari-jari r1) ke x=h (jari-jari r2). */
 const cone = (h, r1, r2) => ([x, y, z]) => {
   const q = Math.hypot(y, z);
@@ -73,8 +75,8 @@ const cone = (h, r1, r2) => ([x, y, z]) => {
 };
 
 // ---------- Benda ----------
-/** Benda = bentuk + bahan + letak. `turn` dalam derajat: [x, y, z]. */
-function thing(shape, colour, { at = [0, 0, 0], turn = [0, 0, 0], gloss = 1, metal = 0, glow = 0.55, bend = 0, sheen } = {}) {
+/** Benda = bentuk + bahan + letak. `turn` dalam derajat: [x, y, z]. `glass` = kepekatan kaca; `behind` = ditumpuk sebelum fotonya. */
+function thing(shape, colour, { at = [0, 0, 0], turn = [0, 0, 0], gloss = 1, metal = 0, glow = 0.55, bend = 0, sheen, glass = 0, behind = false } = {}) {
   const [a, b, c] = turn.map((v) => (-v * Math.PI) / 180);
   const [ca, sa, cb, sb, cc, sc] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b), Math.cos(c), Math.sin(c)];
   const local = (p) => {
@@ -100,8 +102,29 @@ function thing(shape, colour, { at = [0, 0, 0], turn = [0, 0, 0], gloss = 1, met
     gloss,
     metal,
     glow,
+    glass,
+    behind,
   };
 }
+
+/** Foto bertepi tembus yang berdiri menghadap kamera, misalnya ikan di dalam mangkuk kaca. `w` = setengah lebarnya. */
+async function cutout(picture, { at, w }) {
+  const { data, info } = await sharp(picture).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const h = (w * info.height) / info.width;
+  return {
+    at,
+    pixel(x, y) {
+      const u = ((x - at[0]) / w / 2 + 0.5) * info.width;
+      const v = (0.5 - (y - at[1]) / h / 2) * info.height;
+      if (u < 0 || v < 0 || u >= info.width || v >= info.height) return null;
+      const i = (Math.floor(v) * info.width + Math.floor(u)) * 4;
+      return [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255, data[i + 3] / 255];
+    },
+  };
+}
+
+/** Warna yang berangsur dari `low` di bawah ke `high` di atas benda. */
+const fade = (low, high, from, to) => (p) => mix3(hex(low), hex(high), smooth(from, to, p[1]));
 
 /** Kilap khas gel: separuh atas muka benda lebih terang, berhenti tajam di garis melengkung setinggi `line`. */
 const gel = (line, top, power = 0.5) => ([x, y]) => {
@@ -125,7 +148,7 @@ const KEY = norm([-0.45, 0.85, 0.62]);
 /** Yang dipantulkan benda: kotak lampu putih di atas dengan tepi tajam, langit biru, dan lantai terang. */
 function studio(d) {
   const sky = mix3([0.5, 0.74, 0.95], [0.86, 0.95, 1], smooth(0, 0.9, d[1]));
-  const floor = mix3([0.24, 0.42, 0.6], [0.62, 0.84, 0.98], smooth(0, -0.9, d[1]));
+  const floor = mix3([0.07, 0.19, 0.34], [0.6, 0.84, 1], smooth(0.02, -0.85, d[1]));
   let c = mix3(floor, sky, smooth(-0.03, 0.03, d[1]));
   const lamp = smooth(0.4, 0.45, d[1] + 0.12 * d[0]) * smooth(-0.55, -0.35, d[2]);
   c = mix3(c, [1.25, 1.27, 1.3], lamp);
@@ -142,11 +165,14 @@ const VIEW = (() => {
 })();
 const FLOOR = -1.22;
 
-function render(things) {
-  const near = (p) => {
+function render(all) {
+  const things = all.filter((t) => t.d && !t.glass);
+  const panes = all.filter((t) => t.glass);
+  const pictures = all.filter((t) => t.pixel);
+  const near = (p, list = things) => {
     let d = Infinity;
     let hit = null;
-    for (const t of things) {
+    for (const t of list) {
       if (t.far(p) > d) continue;
       const v = t.d(p);
       if (v < d) [d, hit] = [v, t];
@@ -159,10 +185,10 @@ function render(things) {
     return d;
   };
   const along = (o, d, t) => [o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t];
-  function march(o, d, from, to) {
+  function march(o, d, from, to, list = things) {
     let t = from;
     for (let i = 0; i < 90 && t < to; i++) {
-      const [s, hit] = near(along(o, d, t));
+      const [s, hit] = near(along(o, d, t), list);
       if (s < 0.0012) return [t, hit];
       t += s * 0.82;
     }
@@ -178,15 +204,30 @@ function render(things) {
     }
     return clamp(k);
   }
-  function light(p, hit, v, depth) {
+  function normal(p, hit) {
     const e = 0.0015;
-    const n = norm([0, 1, 2].map((i) => {
+    return norm([0, 1, 2].map((i) => {
       const a = [...p];
       const b = [...p];
       a[i] += e;
       b[i] -= e;
       return hit.d(a) - hit.d(b);
     }));
+  }
+  /** Kaca di depan benda lain: warna kacanya, tepi yang lebih pekat, lalu pantulan lampunya. Hasilnya [r, g, b, a] siap ditumpuk. */
+  function pane(p, hit, v) {
+    const n = normal(p, hit);
+    const facing = clamp(-dot(n, v));
+    const r = v.map((k, i) => k - 2 * dot(v, n) * n[i]);
+    const base = hit.colour(p).map((k) => clamp(k * (0.86 + 0.5 * smooth(0.5, -0.9, n[1]))));
+    const body = clamp(hit.glass + 0.75 * (1 - facing) ** 2.4);
+    const env = studio(r);
+    const shine = clamp((0.05 + 0.75 * (1 - facing) ** 4) * env[1] + clamp((env[0] - 1) * 4) * 0.62 * hit.gloss + clamp(dot(r, KEY)) ** 160 + hit.sheen(p));
+    const a = shine + body * (1 - shine);
+    return [...base.map((k) => (shine + k * body * (1 - shine)) / (a || 1)), a];
+  }
+  function light(p, hit, v, depth) {
+    const n = normal(p, hit);
     const base = hit.colour(p);
     const off = along(p, n, 0.01);
     const facing = clamp(-dot(n, v));
@@ -195,12 +236,12 @@ function render(things) {
     const amount = 0.66 + 0.18 * n[1] + 0.6 * key;
     let c = base.map((k) => k * amount * mix(0.7, 1, open));
     // Tepi sedikit lebih gelap, bagian bawah menyala seolah cahaya menembus gel.
-    c = c.map((k) => k * (1 - 0.32 * (1 - facing) ** 2));
+    c = c.map((k) => k * (1 - 0.46 * (1 - facing) ** 2));
     const under = hit.glow * smooth(0.15, -0.95, n[1]) * open;
     c = c.map((k, i) => k + under * (0.25 + base[i]) * 0.75);
 
     const r = v.map((k, i) => k - 2 * dot(v, n) * n[i]);
-    const f = clamp((0.09 + 0.8 * (1 - facing) ** 4) * hit.gloss + hit.metal * 0.62);
+    const f = clamp((0.08 + 0.85 * (1 - facing) ** 3.6) * hit.gloss + hit.metal * 0.66);
     let mirror = studio(r);
     if (!depth && f > 0.05) {
       const again = march(off, r, 0.03, 3);
@@ -208,12 +249,14 @@ function render(things) {
     }
     const tint = hit.metal ? mix3([1, 1, 1], base, 0.55) : [1, 1, 1];
     // Kotak lampu dibuat lebih kuat dari pantulan biasa: kilap patah khas ikon lama.
-    const lamp = clamp((mirror[0] - 1) * 4) * 0.5 * hit.gloss * open;
+    const lamp = clamp((mirror[0] - 1) * 4) * 0.58 * hit.gloss * open;
     c = c.map((k, i) => mix(k, mirror[i] * tint[i], f));
     const face = depth ? 0 : hit.sheen(p) * smooth(0.55, 0.85, facing);
     c = c.map((k) => 1 - (1 - clamp(k)) * (1 - lamp) * (1 - face));
     const spark = clamp(dot(r, KEY)) ** 160 * hit.gloss;
-    return c.map((k) => clamp(k + spark));
+    // Warna dibuat sedikit lebih pekat, seperti ikon kaca zaman itu.
+    const grey = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    return c.map((k) => clamp(mix(grey, k, 1.14) + spark));
   }
 
   const N = SIZE * AA;
@@ -227,17 +270,34 @@ function render(things) {
         const k = 0.204;
         const d = norm([0, 1, 2].map((i) => VIEW.f[i] + VIEW.r[i] * x * k + VIEW.u[i] * y * k));
         const hit = march(EYE, d, 5, 10);
+        const over = (c, a) => {
+          const under = [0, 1, 2, 3].map((i) => sample[i] * (1 - a));
+          sample = [c[0] * a + under[0], c[1] * a + under[1], c[2] * a + under[2], a + under[3]];
+        };
+        let sample = [0, 0, 0, 0];
         if (hit) {
           const c = light(along(EYE, d, hit[0]), hit[1], d, 0);
-          for (let i = 0; i < 3; i++) sum[i] += c[i];
-          sum[3] += 1;
+          sample = [...c, 1];
         } else if (d[1] < 0) {
           const p = along(EYE, d, (FLOOR - EYE[1]) / d[1]);
           const a = 0.62 * (1 - smooth(0, 0.62, dist([p[0], p[1], p[2]]))) ** 1.6 * smooth(1.8, 1.1, Math.hypot(p[0], p[2] * 0.8)) * smooth(0, 0.16, 1 - Math.max(Math.abs(x), Math.abs(y)));
-          sum[1] += 0.1 * a;
-          sum[2] += 0.22 * a;
-          sum[3] += a;
+          sample = [0, 0.1 * a, 0.22 * a, a];
         }
+        const through = (glass) => {
+          const front = march(EYE, d, 5, 10, [glass]);
+          if (!front || (hit && front[0] > hit[0])) return;
+          const c = pane(along(EYE, d, front[0]), glass, d);
+          over(c, c[3]);
+        };
+        panes.filter((glass) => glass.behind).forEach(through);
+        for (const picture of pictures) {
+          const t = (picture.at[2] - EYE[2]) / d[2];
+          const p = along(EYE, d, t);
+          const c = (!hit || t < hit[0]) && picture.pixel(p[0], p[1]);
+          if (c) over(c, c[3]);
+        }
+        panes.filter((glass) => !glass.behind).forEach(through);
+        for (let i = 0; i < 4; i++) sum[i] += sample[i];
       }
       const i = (py * SIZE + px) * 4;
       const a = sum[3] / (AA * AA);
@@ -266,6 +326,10 @@ const sheetShape = puff(cut(box2(W, H, 0.05), poly([[W - 0.47, H + 0.1], [W + 0.
 const face = await skin(page(title + lines), W, H);
 const paper = (colour, place) => thing(sheetShape, colour, { gloss: 0.75, glow: 0.1, bend: 0.1, ...place });
 
+/** Peta kecil: jalan, sungai, dan taman. */
+const mapSvg =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="340"><rect width="420" height="340" fill="#f3ecd2"/><path d="M0 0h150l-30 120L0 150z" fill="#bfe39a"/><path d="M300 340l20-120 100-40v160z" fill="#bfe39a"/><path d="M-10 250C90 210 120 300 220 250S360 90 430 70" fill="none" stroke="#6fc0ee" stroke-width="26"/><path d="M190-10L150 130 240 350M-10 190L150 130 430 210M240 -10L330 180 300 350" fill="none" stroke="#fff" stroke-width="17"/><path d="M190-10L150 130 240 350M-10 190L150 130 430 210" fill="none" stroke="#f2a33c" stroke-width="8"/></svg>';
+
 /** Foto cetak dari foto asli website, dengan tepi putih. */
 const PW = 0.92;
 const PH = 0.72;
@@ -292,13 +356,13 @@ function bin(filled) {
   // Kertas remas: bola dengan bidang-bidang datar yang jaraknya tidak sama dari tengah.
   const crumple = (radius, seed) => {
     const random = (i) => Math.abs(Math.sin(i * 127.1 + seed * 311.7) * 43758.5453) % 1;
-    const planes = Array.from({ length: 26 }, (_, i) => {
-      const y = 1 - (2 * i + 1) / 26;
+    const planes = Array.from({ length: 64 }, (_, i) => {
+      const y = 1 - (2 * i + 1) / 64;
       const turn = i * 2.39996 + seed;
       const side = Math.sqrt(1 - y * y);
       const jitter = (k) => (random(i * 3 + k) - 0.5) * 0.5;
       const n = norm([side * Math.cos(turn) + jitter(0), y + jitter(1), side * Math.sin(turn) + jitter(2)]);
-      return [n, radius * (0.8 + 0.24 * random(i + 90))];
+      return [n, radius * (0.84 + 0.2 * random(i + 90))];
     });
     return (q) => Math.max(...planes.map(([n, away]) => dot(q, n) - away)) * 0.9;
   };
@@ -316,26 +380,40 @@ const icons = {
   async unggulan() {
     const points = Array.from({ length: 10 }, (_, k) => {
       const a = Math.PI / 2 + (k * Math.PI) / 5;
-      const r = k % 2 ? 0.56 : 1.18;
-      return [r * Math.cos(a), r * Math.sin(a) - 0.04];
+      const r = k % 2 ? 0.52 : 1.1;
+      return [r * Math.cos(a), r * Math.sin(a) - 0.05];
     });
-    return [thing(puff(poly(points), 0.1, 0.16), hex('#ffb300'), { turn: [-6, -18, 4], glow: 0.8, sheen: gel(0.06, 1, 0.62) })];
+    const edge = poly(points);
+    // Menggembung ke tengah seperti kaca tiup, dengan ujung yang membulat.
+    const star = ([x, y, z]) => {
+      const d = edge(x, y) - 0.09;
+      const dome = 0.06 + 0.36 * Math.sqrt(1 - (1 - clamp(-d / 0.6)) ** 2);
+      return Math.max(d, Math.abs(z) - dome) * 0.55;
+    };
+    return [thing(star, fade('#ffcf1f', '#ff9a00', -0.9, 0.9), { turn: [-8, -16, 5], glow: 0.95, sheen: gel(0.12, 1.1, 0.6) })];
   },
   async tentang() {
-    const chest = (x, y) => Math.max(Math.hypot(x / 0.98, (y + 1.02) / 1.02) - 1, -(y + 1.02)) * 0.9;
+    const chest = ([x, y, z]) => Math.max(egg(1.0, 1.0, 0.56)([x, y + 1.06, z]), -(y + 1.06)) - 0.03;
+    // Kemeja putih terlihat di kerah jas birunya.
+    const suit = ([x, y]) => mix3([0.97, 0.985, 1], BLUE, smooth(-0.015, 0.015, Math.abs(x) - (y + 0.62) * 0.52));
+    const skull = egg(0.47, 0.51, 0.47);
+    const hair = ([x, y, z]) => Math.max(egg(0.54, 0.57, 0.56)([x, y - 0.03, z]), 0.03 + 0.42 * z - y - 0.55 * x * x + 0.1 * x) * 0.8;
+    const turn = [-4, -14, 0];
     return [
-      thing(puff(chest, 0.2, 0.2), BLUE, { at: [0, -0.02, 0], turn: [-4, -14, 0], sheen: gel(-0.52, 0, 0.55) }),
-      thing(ball(0.52), hex('#ffc08a'), { at: [0, 0.5, 0.06], glow: 0.7, sheen: ([x, y]) => smooth(1, 0.94, Math.hypot(x / 0.36, (y - 0.24) / 0.2)) * 0.5 }),
+      thing(chest, suit, { at: [0, 0, 0], turn, glow: 0.7, sheen: ([x, y]) => smooth(1, 0.95, Math.hypot(x / 0.8, (y + 0.36) / 0.3)) * 0.3 }),
+      thing(([x, y, z]) => cone(0.16, 0.2, 0.18)([y, x, z]), hex('#f0a873'), { at: [0, -0.06, 0.02], turn, glow: 0.4 }),
+      thing(skull, hex('#ffc793'), { at: [0, 0.5, 0.06], turn, glow: 0.6 }),
+      thing(hair, hex('#3b2010'), { at: [0, 0.5, 0.03], turn, gloss: 0.42, glow: 0.3 }),
     ];
   },
   async proyek() {
-    const yellow = hex('#ffbe1a');
     const back = join(box2(1.06, 0.76, 0.07), (x, y) => box2(0.4, 0.2, 0.08)(x + 0.6, y - 0.76));
+    const map = await skin(mapSvg, 0.86, 0.68);
     return [
-      thing(puff(back, 0.02, 0.05), hex('#e99a08'), { at: [0, -0.18, -0.35], turn: [-6, 14, 0] }),
-      paper(face, { at: [-0.12, 0.18, -0.12], turn: [-8, 14, 5] }),
-      paper(face, { at: [0.3, 0.12, 0.02], turn: [-8, 14, -7] }),
-      thing(puff(box2(1.1, 0.66, 0.09), 0.02, 0.07), yellow, { at: [0.04, -0.42, 0.42], turn: [-20, 14, 0], sheen: gel(0.02, 0.66, 0.6) }),
+      thing(puff(back, 0.02, 0.05), fade('#d98200', '#f3a913', -0.7, 0.9), { at: [0, -0.18, -0.35], turn: [-6, 14, 0] }),
+      paper(face, { at: [-0.16, 0.2, -0.14], turn: [-8, 14, 6] }),
+      thing(puff(box2(0.86, 0.68, 0.03), 0.012, 0.022), map, { at: [0.22, 0.32, 0.04], turn: [-8, 14, -7], gloss: 0.8, glow: 0.12 }),
+      thing(puff(box2(1.12, 0.66, 0.1), 0.02, 0.075), fade('#ff9c00', '#ffd042', -0.6, 0.62), { at: [0.04, -0.42, 0.42], turn: [-20, 14, 0], glow: 0.6, sheen: gel(0.16, 0.9, 0.34) }),
     ];
   },
   async galeri() {
@@ -371,6 +449,7 @@ const icons = {
       thing(puff(half(1), 0.03, 0.05), RED, { at: [0.02, 0.03, 0.26], turn: lean, glow: 0.6 }),
       thing(puff(half(-1), 0.03, 0.05), BLUE, { at: [0.02, 0.03, 0.26], turn: lean, glow: 0.6 }),
       thing(ball(0.12), hex('#ffd35a'), { at: [0.03, 0.04, 0.36], metal: 0.4, glow: 0.4 }),
+      thing(egg(0.98, 0.98, 0.4), hex('#bfe6fb'), { at: [0, 0, 0.1], turn, glass: 0.02, gloss: 0.4 }),
     ];
   },
   /** Ganti Latar: layar lebar yang menampilkan pemandangan desktopnya. */
@@ -407,16 +486,28 @@ const icons = {
       thing(([x, y, z]) => cone(0.12, 0.1, 0.08)([y, x, z]), STEEL, { at: [-0.06, -0.96, 0], metal: 0.75, glow: 0.15 }),
     ];
   },
-  /** Pemutar Musik: dua not dari gel hijau. */
+  /** Pemutar Musik: not gel hijau di depan keping perak yang berpendar. */
   async musik() {
     const slant = (cx, cy, a, b) => (x, y) => {
       const [u, v] = [(x - cx) * 0.94 + (y - cy) * 0.34, -(x - cx) * 0.34 + (y - cy) * 0.94];
       return (Math.hypot(u / a, v / b) - 1) * b * 0.9;
     };
-    const stem = (x0, bottom, top) => (x, y) => box2(0.085, (top - bottom) / 2)(x - x0, y - (top + bottom) / 2);
-    const beam = poly([[-0.485, 0.62], [0.885, 0.9], [0.885, 1.24], [-0.485, 0.96]]);
-    const note = join(slant(-0.7, -0.72, 0.36, 0.26), slant(0.6, -0.46, 0.36, 0.26), stem(-0.4, -0.7, 0.9), stem(0.8, -0.44, 1.16), beam);
-    return [thing(puff(note, 0.1, 0.07), hex('#4fbf12'), { at: [-0.05, -0.14, 0], turn: [-6, -20, 0], glow: 0.75, sheen: gel(0.62, 1.2, 0.62) })];
+    const stem = (x0, bottom, top) => (x, y) => box2(0.095, (top - bottom) / 2)(x - x0, y - (top + bottom) / 2);
+    const beam = poly([[-0.495, 0.56], [0.895, 0.84], [0.895, 1.22], [-0.495, 0.94]]);
+    const note = join(slant(-0.7, -0.72, 0.38, 0.28), slant(0.6, -0.46, 0.38, 0.28), stem(-0.4, -0.7, 0.88), stem(0.8, -0.44, 1.14), beam);
+    // Keping perak: warnanya berpendar menurut arah, seperti alur keping sungguhan.
+    const wheel = (t) => [0, 1, 2].map((i) => 0.5 + 0.5 * Math.cos(2 * Math.PI * (t - i / 3)));
+    const disc = ([x, y]) => {
+      const r = Math.hypot(x, y);
+      if (r < 0.34) return r < 0.3 ? [0.9, 0.95, 1] : [0.62, 0.7, 0.78];
+      const a = Math.atan2(y, x);
+      const beamed = Math.abs(Math.cos(a - 0.7)) ** 7 + 0.7 * Math.abs(Math.cos(a - 2.1)) ** 12;
+      return mix3([0.72, 0.8, 0.88], wheel(r * 1.15 + a * 0.12), 0.72 * clamp(beamed)).map((k) => k * (0.9 + 0.35 * beamed));
+    };
+    return [
+      thing(puff(cut(circle2(1.36), circle2(0.19)), 0.014, 0.03), disc, { at: [0, 0, -0.5], turn: [-8, 18, 0], gloss: 0.9, glow: 0.2 }),
+      thing(puff(note, 0.09, 0.1), fade('#7fe01a', '#1fa300', -0.9, 1.1), { at: [-0.06, -0.08, 0.42], turn: [-6, -14, 0], glow: 0.95, sheen: gel(0.76, 1.2, 0.5) }),
+    ];
   },
   /** Lukis: palet kayu dengan lima warna gel dan sebuah kuas. */
   async lukis() {
@@ -461,7 +552,7 @@ const icons = {
       return cut(rim, circle2(hole));
     };
     return [
-      thing(puff(gear(0.7, 9, 0.28), 0.12, 0.08), STEEL, { at: [-0.24, 0.2, -0.1], turn: [-8, 20, 6], metal: 0.75, glow: 0.15 }),
+      thing(puff(gear(0.7, 9, 0.28), 0.12, 0.08), fade('#5f7f9c', '#c3d3e2', -0.8, 0.8), { at: [-0.24, 0.2, -0.1], turn: [-8, 20, 6], metal: 0.6, glow: 0.3, sheen: gel(0.1, 0.9, 0.4) }),
       thing(puff(gear(0.42, 8, 0.16), 0.12, 0.08), ORANGE, { at: [0.66, -0.56, 0.45], turn: [-8, 14, 12], sheen: gel(0.02, 0.5, 0.5) }),
     ];
   },
@@ -513,23 +604,25 @@ const icons = {
     ];
   },
   async kontak() {
-    const letter = await skin(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="300"><defs><linearGradient id="k" x2="0" y2="1"><stop offset="0" stop-color="#fdfeff"/><stop offset="1" stop-color="#d3e4f3"/></linearGradient></defs><rect width="440" height="300" fill="url(#k)"/><path d="M0 300l168-150M440 300L272 150" stroke="#9db8d0" stroke-width="7"/></svg>',
-      1.14,
-      0.78,
-    );
     const turn = [-8, 16, 4];
-    const flap = poly([[-1.12, 0.76], [1.12, 0.76], [0.1, -0.16], [-0.1, -0.16]]);
+    const at = [0, -0.3, 0];
+    const pocket = await skin(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="300"><defs><linearGradient id="k" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9cdec"/></linearGradient><linearGradient id="s" x2="0" y2="1"><stop offset="0" stop-color="#dcebf8"/><stop offset="1" stop-color="#8fb9de"/></linearGradient></defs><rect width="440" height="300" fill="url(#k)"/><path d="M0 0L200 168Q220 182 240 168L440 0V300H0z" fill="url(#s)"/><path d="M0 300L190 138Q220 114 250 138L440 300z" fill="url(#k)"/><path d="M0 300L190 138Q220 114 250 138L440 300" fill="none" stroke="#6f9cc6" stroke-width="5"/><path d="M4 0L186 150" stroke="#7fa9d0" stroke-width="4"/><path d="M436 0L254 150" stroke="#7fa9d0" stroke-width="4"/></svg>',
+      1.12,
+      0.74,
+    );
+    const front = cut(box2(1.12, 0.74, 0.07), poly([[-1.3, 0.84], [1.3, 0.84], [1.12, 0.7], [0.1, -0.06], [-0.1, -0.06], [-1.12, 0.7]]));
+    const lid = poly([[-1.1, 0.6], [1.1, 0.6], [0.16, 1.4], [-0.16, 1.4]]);
     return [
-      thing(puff(box2(1.14, 0.78, 0.08), 0.06, 0.06), letter, { at: [0, -0.14, 0], turn, gloss: 0.8, glow: 0.15 }),
-      thing(part(puff(flap, 0.015, 0.035), 0, 0, 0.15), hex('#eef6fd'), { at: [0, -0.14, 0], turn, gloss: 0.8, glow: 0.15 }),
-      thing(part(puff(circle2(0.23), 0.04, 0.07), 0, -0.06, 0.24), RED, { at: [0, -0.14, 0], turn, sheen: gel(0.02, 0.2, 0.55) }),
+      thing(part(puff(box2(1.12, 0.74, 0.07), 0.02, 0.03), 0, 0, -0.12), hex('#2f8fdc'), { at, turn }),
+      thing(part(puff(lid, 0.012, 0.03), 0, 0, -0.14), fade('#1673c4', '#58b7f5', 0.6, 1.4), { at, turn, glow: 0.6 }),
+      thing((p) => Math.max(sheetShape([p[0], p[1] + 0.06, p[2]]), -0.6 - p[1]), (q) => face([q[0], q[1] + 0.06, q[2]]), { at, turn, gloss: 0.6, glow: 0.1 }),
+      thing(part(puff(front, 0.02, 0.05), 0, 0, 0.14), pocket, { at, turn, gloss: 1, glow: 0.3 }),
     ];
   },
 };
 
-// Lonceng, dan ikan akuariumnya.
-const egg = (a, b, c) => ([x, y, z]) => (Math.hypot(x / a, y / b, z / c) - 1) * Math.min(a, b, c) * 0.8;
+// Lonceng dan akuarium.
 Object.assign(icons, {
   /** Lonceng kuning yang sedang berayun. */
   async lonceng() {
@@ -543,33 +636,56 @@ Object.assign(icons, {
       thing(ball(0.17), gold, { at: [0.27, 1.0, 0], glow: 0.7 }),
     ];
   },
-  /** Ikan jingga berpita putih, dengan dua gelembung. */
+  /** Mangkuk kaca dengan ikan badut dari foto akuariumnya. */
   async akuarium() {
-    const turn = [-4, 24, 6];
-    const coat = ([x]) => {
-      const band = Math.max(smooth(0.1, 0.06, Math.abs(x - 0.34)), smooth(0.1, 0.06, Math.abs(x + 0.26)));
-      return mix3(hex('#ff7a12'), [1, 1, 1], band);
+    const at = [0, -0.04, 0];
+    const fish = await sharp('src/images/foto/ikan.webp').extract({ left: 1024, top: 320, width: 512, height: 320 }).trim().modulate({ saturation: 1.25, brightness: 1.08 }).toBuffer();
+    // Mangkuk kaca berisi air. Bagian atasnya terbuka, dan bibirnya tebal.
+    const bowl = ([x, y, z]) => Math.max(egg(1.24, 1.12, 1.05)([x, y, z]), y - 0.8);
+    const water = ([x, y, z]) => Math.max(egg(1.17, 1.05, 0.98)([x, y, z]), y - 0.52 - 0.02 * Math.sin(x * 7)) * 0.9;
+    const lip = ([x, y, z]) => Math.hypot((Math.hypot(x / 0.9, z / 0.76) - 1) * 0.8, y - 0.82) - 0.06;
+    const sand = ([x, y, z]) => Math.max(egg(1.14, 1.02, 0.95)([x, y, z]), y + 0.62 - 0.05 * Math.sin(x * 4 + 1)) * 0.8;
+    const weed = (x0, z0, height, lean) => ([x, y, z]) => {
+      const t = clamp((y + 0.75) / height);
+      const cx = x0 + lean * t * t + 0.05 * Math.sin(t * 9);
+      return (Math.max(Math.hypot(x - cx, (z - z0) * 1.6) - 0.085 * Math.sin(Math.PI * clamp(0.12 + 0.85 * t)), y + 0.75 - height, -0.75 - y) - 0.01) * 0.6;
     };
-    const fin = (points) => puff(poly(points), 0.02, 0.07);
+    const green = fade('#0d8a3a', '#8be33a', -0.8, 0.3);
     return [
-      thing(egg(0.92, 0.6, 0.36), coat, { at: [0.12, -0.08, 0], turn, glow: 0.75 }),
-      thing(fin([[-0.66, -0.04], [-1.2, 0.46], [-1.08, -0.04], [-1.2, -0.54]]), hex('#ff8a1e'), { at: [0.12, -0.08, 0], turn, glow: 0.8 }),
-      thing(fin([[-0.4, 0.44], [-0.22, 0.86], [0.3, 0.78], [0.5, 0.42]]), hex('#ff8a1e'), { at: [0.12, -0.08, 0], turn, glow: 0.8 }),
-      thing(fin([[-0.05, -0.1], [-0.42, -0.34], [-0.36, -0.02]]), hex('#ffa02e'), { at: [0.26, -0.2, 0.42], turn, glow: 0.8 }),
-      thing(ball(0.13), [1, 1, 1], { at: [0.68, 0.08, 0.02], glow: 0.2 }),
-      thing(ball(0.08), hex('#14222c'), { at: [0.73, 0.09, 0.1], glow: 0 }),
-      thing(ball(0.15), hex('#9fe4ff'), { at: [1.02, 0.68, 0.1], glow: 1 }),
-      thing(ball(0.09), hex('#9fe4ff'), { at: [0.82, 1.0, 0.1], glow: 1 }),
+      thing(sand, fade('#c98d45', '#ffe2a8', -0.85, -0.45), { at, gloss: 0.2, glow: 0.2 }),
+      thing(weed(-0.72, -0.3, 1.1, -0.08), green, { at, glow: 0.7 }),
+      thing(weed(-0.5, -0.4, 0.8, 0.12), green, { at, glow: 0.7 }),
+      thing(weed(0.72, -0.3, 1.0, 0.04), green, { at, glow: 0.7 }),
+      await cutout(fish, { at: [0.04, -0.1, 0.1], w: 0.84 }),
+      thing(ball(0.07), hex('#e9fbff'), { at: [0.84, 0.2, 0.3], glass: 0.25 }),
+      thing(ball(0.045), hex('#e9fbff'), { at: [0.76, 0.36, 0.3], glass: 0.25 }),
+      thing(water, fade('#0059c4', '#19b4f2', -0.9, 0.5), { at, glass: 0.52, gloss: 0, behind: true }),
+      thing(bowl, hex('#4fb4ea'), { at, glass: 0.02, gloss: 0.75 }),
+      thing(lip, hex('#c9ecfb'), { at, glass: 0.35, gloss: 1.2 }),
     ];
   },
 });
+
+// Ikon tautan kode di Kontak.
+icons.kode = async () => {
+  const turn = [-6, -16, 0];
+  const stroke = (ax, ay, bx, by) => (x, y) => {
+    const t = clamp(((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2));
+    return Math.hypot(x - mix(ax, bx, t), y - mix(ay, by, t)) - 0.095;
+  };
+  const sign = join(stroke(-0.36, 0.34, -0.7, 0), stroke(-0.7, 0, -0.36, -0.34), stroke(0.36, 0.34, 0.7, 0), stroke(0.7, 0, 0.36, -0.34), stroke(0.14, 0.44, -0.14, -0.44));
+  return [
+    thing(puff(box2(1.08, 1.02, 0.3), 0.1, 0.2), fade('#0a63d6', '#1c9bf2', -0.9, 0.9), { at: [0, 0, -0.1], turn, glow: 0.95, sheen: gel(0.12, 1, 0.5) }),
+    thing(puff(sign, 0.03, 0.05), [1, 1, 1], { at: [0.05, 0, 0.24], turn, glow: 0.3 }),
+  ];
+};
 
 // Ikon karya, dipakai lewat kolom `icon` di src/content/projects.
 const works = {
   /** Kost For You: peta terlipat dengan pin rumah. */
   async kost() {
     const map = await skin(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="340"><rect width="420" height="340" fill="#f3ecd2"/><path d="M0 0h150l-30 120L0 150z" fill="#bfe39a"/><path d="M300 340l20-120 100-40v160z" fill="#bfe39a"/><path d="M-10 250C90 210 120 300 220 250S360 90 430 70" fill="none" stroke="#6fc0ee" stroke-width="26"/><path d="M190-10L150 130 240 350M-10 190L150 130 430 210M240 -10L330 180 300 350" fill="none" stroke="#fff" stroke-width="17"/><path d="M190-10L150 130 240 350M-10 190L150 130 430 210" fill="none" stroke="#f2a33c" stroke-width="8"/></svg>',
+      mapSvg,
       1.16,
       0.92,
     );
@@ -588,6 +704,49 @@ const works = {
       thing(fold(puff(box2(1.16, 0.92, 0.03), 0.02, 0.025)), map, { at: [0, -0.28, -0.25], turn: [-34, 12, 6], gloss: 0.7, glow: 0.12 }),
       thing(drop, RED, { at: [0.1, 0.12, 0.62], glow: 0.75, sheen: ([x, y]) => smooth(1, 0.94, Math.hypot(x / 0.34, (y - 0.66) / 0.2)) * 0.6 }),
       thing(puff(poly(house), 0.02, 0.03), [1, 1, 1], { at: [0.12, 0.54, 1.13], turn: [-4, 0, 0], glow: 0.2 }),
+    ];
+  },
+  /** Peta Batimetri: balok air bening dengan bukit di dasar lautnya. */
+  async batimetri() {
+    const place = { at: [0, 0.02, 0], turn: [27, 36, 0] };
+    const bed = (x, z) => -0.46 + 0.78 * Math.exp(-((x + 0.22) ** 2 + (z + 0.12) ** 2) / 0.14) + 0.36 * Math.exp(-((x - 0.5) ** 2 + (z - 0.3) ** 2) / 0.07) + 0.05 * Math.sin(x * 5 + z * 3);
+    const depth = [[-0.75, '#0a2f86'], [-0.42, '#0d58c0'], [-0.24, '#12b4d8'], [-0.06, '#7be06a'], [0.12, '#ffd23d'], [0.3, '#ff7a1a']].map(([y, c]) => [y, hex(c)]);
+    const tone = ([, y]) => {
+      const i = Math.max(1, depth.findIndex(([level]) => y < level));
+      const [[a, from], [b, to]] = y >= 0.3 ? depth.slice(-2) : [depth[i - 1], depth[i]];
+      return mix3(from, to, clamp((y - a) / (b - a)));
+    };
+    const block = (w, y0, y1) => ([x, y, z]) => Math.max(Math.abs(x) - w, Math.abs(z) - w, y0 - y, y - y1);
+    return [
+      thing(([x, y, z]) => (Math.max(block(0.86, -0.78, 0.5)([x, y, z]), y - bed(x, z)) - 0.01) * 0.6, tone, { ...place, gloss: 0.35, glow: 0.6 }),
+      thing((p) => block(0.87, -0.8, 0.5)(p) - 0.03, fade('#0f7fe0', '#5fd0ff', -0.7, 0.5), { ...place, glass: 0.1, gloss: 0.7 }),
+    ];
+  },
+  /** Jangkauan Mal Slawi: tas belanja dengan pin peta. */
+  async slawi() {
+    const turn = [-8, -24, 0];
+    const handle = ([x, y, z]) => Math.hypot(Math.hypot(x, Math.max(y, 0) * 0.86) - 0.36, z) - 0.05;
+    const arc = (z) => thing((p) => Math.max(handle([p[0], p[1] - 0.72, p[2] - z]), 0.56 - p[1]), [1, 1, 1], { at: [0, -0.24, 0], turn, glow: 0.3 });
+    const pin = join(cut(circle2(0.33, 0, 0.12), circle2(0.13, 0, 0.12)), cut(poly([[-0.3, 0], [0.3, 0], [0, -0.52]]), circle2(0.2, 0, 0.12)));
+    return [
+      arc(-0.24),
+      thing(puff(poly([[-0.92, -0.86], [0.92, -0.86], [0.8, 0.72], [-0.8, 0.72]]), 0.28, 0.07), fade('#f2380f', '#ff9a2e', -0.9, 0.8), { at: [0, -0.24, 0], turn, glow: 0.8, sheen: gel(0.1, 0.8, 0.42) }),
+      thing(part(puff(pin, 0.012, 0.03), 0, -0.02, 0.36), [1, 1, 1], { at: [0, -0.24, 0], turn, glow: 0.3 }),
+      arc(0.24),
+    ];
+  },
+  /** Peta Rawan Banjir: rumah yang tergenang air. */
+  async banjir() {
+    const place = { at: [0, -0.02, 0], turn: [16, 32, 0] };
+    const walls = ([x, y, z]) => Math.max(Math.abs(x) - 0.56, Math.abs(z) - 0.5, Math.abs(y + 0.25) - 0.6, y + Math.abs(x) * 0.8 - 0.78) - 0.02;
+    const wall = ([x, y, z]) => (z > 0.49 && Math.abs(x) < 0.17 && y < 0.22 ? hex('#1d6fb8') : hex('#fff4dd'));
+    const roof = (s) => thing(([x, y, z]) => { const [u, v] = [(x * s) * 0.78 + (0.86 - y) * 0.62, (y - 0.86) * 0.78 + x * s * 0.62]; return Math.max(Math.abs(u - 0.5) - 0.56, Math.abs(v) - 0.06, Math.abs(z) - 0.66) - 0.03; }, fade('#c81a08', '#ff5a36', 0, 0.9), { ...place, glow: 0.6 });
+    const wave = (x, z) => -0.3 + 0.045 * Math.sin(x * 7 + z * 2) + 0.03 * Math.sin(z * 8 - x * 3);
+    return [
+      thing(walls, wall, { ...place, gloss: 0.5, glow: 0.3 }),
+      roof(1),
+      roof(-1),
+      thing(([x, y, z]) => (Math.max(Math.hypot(x, z) - 1.12 + 0.25 * clamp(-0.45 - y), y - wave(x, z), -0.86 - y) - 0.03) * 0.7, fade('#0058c8', '#2ec4f7', -0.85, -0.3), { ...place, glass: 0.5, gloss: 0.55 }),
     ];
   },
   /** LAero PDF: lembar PDF di atas tombol gel biru. */

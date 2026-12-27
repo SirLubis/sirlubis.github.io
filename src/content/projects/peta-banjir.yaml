@@ -286,6 +286,7 @@ images:
       pt: "Roxo-escuro: muito propenso nas quatro combinações. Mapa-base: RBI 1:25.000, Badan Informasi Geospasial."
       hi: "गहरा बैंगनी: चारों भारों में सबसे ऊँची श्रेणी। आधार नक्शा: RBI 1:25,000, Badan Informasi Geospasial।"
 featuredOrder: 5
+icon: "../../images/karya/banjir.webp"
 kind: peta
 published: true
 # Dikerjakan sendiri: laporannya hanya memuat satu nama.

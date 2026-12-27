@@ -1,25 +1,26 @@
 /**
  * Penghuninya. Urutannya sama dengan kotak di src/images/foto/ikan.webp (yang `way`-nya fish), lalu laut.webp
  * (scripts/ikan.mjs). `length`: dibanding tinggi airnya. `size`: ukuran terbesarnya di alam dalam sentimeter, dari
- * sumber di docs/kredit-foto.md.
+ * sumber di docs/kredit-foto.md. `many`: yang tinggal di sini sejak awal, sengaja sedikit supaya airnya lega. Yang 0
+ * baru ada kalau ditambah pengunjung, dan yang `giant` hanya mampir sebentar.
  */
 export const CREATURES = [
   { id: 'regal', latin: 'Pygoplites diacanthus', size: 25, length: 0.3, many: 1, way: 'fish' },
-  { id: 'tang', latin: 'Paracanthurus hepatus', size: 31, length: 0.28, many: 2, way: 'fish' },
-  { id: 'kaisar', latin: 'Pomacanthus imperator', size: 40, length: 0.4, many: 1, way: 'fish' },
-  { id: 'kuning', latin: 'Zebrasoma flavescens', size: 20, length: 0.22, many: 3, way: 'fish' },
-  { id: 'rakun', latin: 'Chaetodon lunula', size: 20, length: 0.24, many: 1, way: 'fish' },
+  { id: 'tang', latin: 'Paracanthurus hepatus', size: 31, length: 0.28, many: 1, way: 'fish' },
+  { id: 'kaisar', latin: 'Pomacanthus imperator', size: 40, length: 0.4, many: 0, way: 'fish' },
+  { id: 'kuning', latin: 'Zebrasoma flavescens', size: 20, length: 0.22, many: 2, way: 'fish' },
+  { id: 'rakun', latin: 'Chaetodon lunula', size: 20, length: 0.24, many: 0, way: 'fish' },
   { id: 'idola', latin: 'Zanclus cornutus', size: 23, length: 0.3, many: 1, way: 'fish' },
   { id: 'badut', latin: 'Amphiprion ocellaris', size: 11, length: 0.18, many: 2, way: 'fish' },
-  { id: 'harlequin', latin: 'Choerodon fasciatus', size: 30, length: 0.36, many: 1, way: 'fish' },
-  { id: 'picasso', latin: 'Rhinecanthus aculeatus', size: 30, length: 0.33, many: 1, way: 'fish' },
+  { id: 'harlequin', latin: 'Choerodon fasciatus', size: 30, length: 0.36, many: 0, way: 'fish' },
+  { id: 'picasso', latin: 'Rhinecanthus aculeatus', size: 30, length: 0.33, many: 0, way: 'fish' },
   { id: 'buntal', latin: 'Diodon holocanthus', size: 50, length: 0.36, many: 1, way: 'fish' },
-  { id: 'penyu', latin: 'Chelonia mydas', size: 120, length: 0.5, many: 1, way: 'giant' },
-  { id: 'pari', latin: 'Mobula alfredi', size: 550, length: 0.7, many: 1, way: 'giant' },
-  { id: 'ubur', latin: 'Chrysaora hysoscella', size: 30, length: 0.32, many: 3, way: 'jelly' },
+  { id: 'penyu', latin: 'Chelonia mydas', size: 120, length: 0.5, many: 0, way: 'giant' },
+  { id: 'pari', latin: 'Mobula alfredi', size: 550, length: 0.7, many: 0, way: 'giant' },
+  { id: 'ubur', latin: 'Chrysaora hysoscella', size: 30, length: 0.32, many: 1, way: 'jelly' },
   { id: 'lumba', latin: 'Tursiops truncatus', size: 400, length: 0.56, many: 1, way: 'dolphin' },
-  { id: 'antias', latin: 'Pseudanthias squamipinnis', size: 15, length: 0.08, many: 16, way: 'school' },
-  { id: 'kromis', latin: 'Chromis viridis', size: 10, length: 0.066, many: 18, way: 'school' },
+  { id: 'antias', latin: 'Pseudanthias squamipinnis', size: 15, length: 0.08, many: 5, way: 'school' },
+  { id: 'kromis', latin: 'Chromis viridis', size: 10, length: 0.066, many: 11, way: 'school' },
   { id: 'kuda', latin: 'Hippocampus kuda', size: 30, length: 0.26, many: 1, way: 'horse' },
   { id: 'bintang', latin: 'Fromia nodosa', size: 10, length: 0.17, many: 1, way: 'star' },
 ] as const;
@@ -27,8 +28,6 @@ export const CREATURES = [
 /** Jenis yang bisa ditambah, dan paling banyak berapa ekor. */
 export const KINDS = CREATURES.filter(({ way }) => way === 'fish').length;
 export const MOST_EACH = 4;
-/** Paling banyak seluruh penghuninya. */
-export const CROWD = CREATURES.reduce((sum, { many, way }) => sum + (way === 'fish' ? MOST_EACH : many), 0);
 export const MOST_FOOD = 28;
 /** Tinggi udara di atas airnya, di pemandangan yang memperlihatkan langitnya. */
 export const AIR = 0.27;
@@ -41,6 +40,9 @@ export const SCENES = [
   { id: 'laut', air: AIR, photo: [4 / 3, 0.56, 0], horizon: 0.185, vents: [0.17, 0.44, 0.73] },
   { id: 'karam', air: -0.03, photo: [16 / 9, 0.77, 1], horizon: 0.84, vents: [0.2, 0.52, 0.66] },
 ] as const;
+/** Yang mampir: berapa lama ia tinggal, dan berapa lama sampai yang berikutnya. Dalam detik. */
+const STAY_S = 24;
+const GUESTS = CREATURES.flatMap(({ way }, kind) => (way === 'giant' ? [kind] : []));
 /** Yang mengembung kalau terancam. */
 const PUFFER = CREATURES.findIndex(({ id }) => id === 'buntal');
 
@@ -131,6 +133,8 @@ interface Mind {
   peek: { x: number; y: number; wait: number; left: number } | null;
   /** Detik sampai ia mengempis lagi. */
   round: number;
+  /** Tamu: sisa detiknya di sini. Setelah habis ia berenang keluar. */
+  stay: number | null;
 }
 
 const TOP = 0.09;
@@ -155,11 +159,13 @@ export function createTank(wide: number, random: () => number = Math.random, pac
   let open = true;
   /** Ketukan di kacanya, untuk kawanannya. */
   let shock: { x: number; y: number; left: number } | null = null;
+  /** Detik sampai tamu berikutnya datang. */
+  let nextGuest = 0;
   let finger: { x: number; y: number; moved: number; rest: number } | null = null;
 
   const between = (a: number, b: number) => a + (b - a) * random();
   /** Di air yang sempit, seperti layar HP, ikannya lebih kecil. */
-  const scale = () => clamp(0.16 + 0.5 * width, 0.42, 1);
+  const scale = () => 0.84 * clamp(0.16 + 0.5 * width, 0.46, 1);
   const grown = (kind: number, meals: number) => CREATURES[kind]!.length * scale() * (1 + 0.3 * (1 - Math.exp(-meals / 14)));
   const seen = (one: Swimmer) => one.length * (1 - 0.5 * one.depth);
   const way = (one: Swimmer) => CREATURES[one.kind]!.way;
@@ -174,7 +180,7 @@ export function createTank(wide: number, random: () => number = Math.random, pac
       // Dari beberapa tempat dipilih yang paling jauh dari tujuan yang lain, supaya tidak menumpuk di tengah.
       let most = -1;
       for (let i = 0; i < 4; i++) {
-        const goal = { x: between(side, width - side), y: between(TOP + 0.05, large ? 0.6 : BOTTOM - 0.08), depth: random() < 0.34 ? between(-0.5, -0.1) : between(0, large ? 0.6 : 0.85) };
+        const goal = { x: between(side, width - side), y: between(TOP + 0.05, large ? 0.6 : BOTTOM - 0.08), depth: random() < 0.2 ? between(-0.5, -0.1) : between(0, large ? 0.6 : 0.85) };
         let room = 9;
         for (const [other, { goal: theirs }] of minds) if (other !== one && way(other) !== 'school') room = Math.min(room, Math.hypot(goal.x - theirs.x, (goal.y - theirs.y) * 1.4));
         if (room > most) [mind.goal, most] = [goal, room];
@@ -215,6 +221,7 @@ export function createTank(wide: number, random: () => number = Math.random, pac
       offset: { x: between(-1, 1), y: between(-1, 1) },
       peek: null,
       round: 0,
+      stay: null,
     };
     if (kindOfWay === 'jelly') [one.facing, one.y, one.depth] = [1, between(0.18, 0.5), between(0.15, 0.7)];
     if (kindOfWay === 'dolphin') [one.x, one.y, one.depth] = [-1, 0.5, 0.2];
@@ -226,7 +233,17 @@ export function createTank(wide: number, random: () => number = Math.random, pac
     return one;
   }
 
+  /** Yang besar datang dari luar kacanya, tinggal sebentar, lalu pergi lagi. */
+  function visit(kind: number): Swimmer {
+    const one = join(kind, null);
+    one.facing = random() < 0.5 ? -1 : 1;
+    [one.x, one.y, one.depth] = [one.facing > 0 ? -seen(one) * 0.6 : width + seen(one) * 0.6, between(0.3, 0.5), 0.25];
+    minds.get(one)!.stay = STAY_S;
+    return one;
+  }
+
   function fill(counts: readonly number[]): void {
+    nextGuest = between(16, 26);
     fish = [];
     minds.clear();
     CREATURES.forEach(({ way: kindOfWay }, kind) => {
@@ -244,7 +261,8 @@ export function createTank(wide: number, random: () => number = Math.random, pac
   }
   const usual: number[] = CREATURES.map(({ many }) => many);
   const counts = () => CREATURES.map((_, kind) => fish.reduce((sum, one) => sum + (one.kind === kind ? 1 : 0), 0));
-  const saved = new RegExp(`^[1-9]{${KINDS}}$`).test(packed ?? '') ? [...packed!].map((digit) => Math.min(MOST_EACH, Number(digit))) : [];
+  // Diawali huruf: simpanan dari akuarium yang dulu masih ramai tidak dipakai lagi.
+  const saved = new RegExp(`^b[0-9]{${KINDS}}$`).test(packed ?? '') ? [...packed!.slice(1)].map((digit) => Math.min(MOST_EACH, Number(digit))) : [];
   fill(usual.map((many, kind) => saved[kind] ?? many));
 
   function nearestFood(one: Swimmer): Pellet | null {
@@ -281,7 +299,7 @@ export function createTank(wide: number, random: () => number = Math.random, pac
     const out = seen(one) * 0.75;
     const along = mind.trip * LEAP.speed - out;
     if (along > width + out) {
-      mind.trip = -between(28, 48);
+      mind.trip = -between(55, 90);
       one.x = -1;
       return;
     }
@@ -468,6 +486,14 @@ export function createTank(wide: number, random: () => number = Math.random, pac
     let speed = mind.home;
     let look = 0;
 
+    if (mind.stay !== null && (mind.stay -= seconds) < 0) {
+      mind.called = 0;
+      const out = one.facing < 0 ? -1 : 1;
+      mind.goal = { x: width / 2 + out * (width / 2 + long * 1.4), y: 0.4, depth: 0.4 };
+      mind.bored = 9;
+      speed = 0.15;
+    }
+
     const { peek } = mind;
     if (peek && (peek.wait -= seconds) < 0 && (peek.left -= seconds) < 0) mind.peek = null;
     mind.round -= seconds;
@@ -526,7 +552,8 @@ export function createTank(wide: number, random: () => number = Math.random, pac
     one.depth = clamp(one.depth + (depth - one.depth) * ease(pellet || mind.called > 0 || peek ? 2.2 : 0.35, seconds), -0.5, 1);
 
     const side = margin(one);
-    if (one.x < side || one.x > width - side) {
+    // Tamu memang datang dan pergi lewat tepinya.
+    if (mind.stay === null && (one.x < side || one.x > width - side)) {
       const back = one.x < side ? side : width - side;
       // Setelah jendelanya mengecil ia berenang kembali, tidak meloncat.
       one.x = Math.abs(one.x - back) < 0.02 ? back : one.x + (back - one.x) * ease(3, seconds);
@@ -615,8 +642,9 @@ export function createTank(wide: number, random: () => number = Math.random, pac
       finger = null;
     },
     call(kind) {
-      const one = fish.find((other) => other.kind === kind)!;
+      const one = fish.find((other) => other.kind === kind) ?? visit(kind);
       const mind = minds.get(one)!;
+      if (mind.stay !== null) mind.stay = STAY_S;
       if (way(one) === 'dolphin') {
         // Yang sedang melintas dibiarkan selesai.
         if (mind.trip < 0) mind.trip = -0.001;
@@ -636,9 +664,9 @@ export function createTank(wide: number, random: () => number = Math.random, pac
       return all;
     },
     get changed() {
-      return counts().some((many, kind) => many !== usual[kind]);
+      return counts().some((many, kind) => kind < KINDS && many !== usual[kind]);
     },
-    pack: () => counts().slice(0, KINDS).join(''),
+    pack: () => `b${counts().slice(0, KINDS).join('')}`,
     reset: () => fill(usual),
     resize(next) {
       if (next === width) return;
@@ -658,6 +686,14 @@ export function createTank(wide: number, random: () => number = Math.random, pac
       }
       for (const [kind, anchor] of anchors) lead(anchor, seconds, kind);
       for (const [one, mind] of minds) live(one, mind, seconds);
+      const guests = fish.filter((one) => minds.get(one)!.stay !== null);
+      for (const one of guests) {
+        if (minds.get(one)!.stay! > 0 || Math.abs(one.x - width / 2) < width / 2 + seen(one) * 0.7) continue;
+        minds.delete(one);
+        fish = fish.filter((other) => other !== one);
+      }
+      if (guests.length > 0) nextGuest = between(45, 80);
+      else if ((nextGuest -= seconds) < 0) visit(GUESTS[Math.floor(random() * GUESTS.length)]!);
       if (shock && (shock.left -= seconds) < 0) shock = null;
       if (finger) {
         finger.rest += seconds;

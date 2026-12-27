@@ -18,9 +18,11 @@ interface Props {
    * dan `app` untuk aplikasi dan game, yang bukan bagian portofolio.
    */
   frame?: 'folder' | 'panel' | 'player' | 'page' | 'app';
+  /** Daftar isi di sisi kiri `panel`: id bagiannya di dalam jendela ini, dan namanya. */
+  contents?: { id: string; name: string }[];
 }
 
-const { id, lang, icons, kinds, frame = 'page' } = Astro.props;
+const { id, lang, icons, kinds, frame = 'page', contents = [] } = Astro.props;
 const ui = UI[lang];
 const isApp = frame === 'app';
 const isPlayer = frame === 'player';
@@ -41,7 +43,7 @@ const arrows = [
       !isApp && !isPlayer && (
         <div class="window-nav">
           {arrows.map(({ action, label, path, off, sound }) => (
-            <button type="button" data-window-action={action} data-sound={sound} aria-label={label} disabled={off}>
+            <button type="button" data-window-action={action} data-back-to={ui['window.backTo']} data-sound={sound} aria-label={label} disabled={off}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
             </button>
           ))}
@@ -57,7 +59,18 @@ const arrows = [
       ) : (
         <div class="address">
           <Icon name={id} size={20} />
-          <span class="crumb" aria-hidden="true">{ui['site.title']}</span>
+          {/* Seperti bilah alamat lama: nama folder induknya membuka daftar bagian yang lain, selalu di tempat yang sama. */}
+          <button type="button" class="crumb" data-crumb aria-expanded="false" aria-label={ui['window.jump']}>{ui['site.title']}</button>
+          <ul class="crumb-menu" hidden>
+            {icons.map((icon) => (
+              <li>
+                <button type="button" data-switch={icon === id ? undefined : icon} aria-current={icon === id ? 'page' : undefined}>
+                  <Icon name={icon} size={24} />
+                  {ui[`section.${icon}`]}
+                </button>
+              </li>
+            ))}
+          </ul>
           <h2 id={`judul-${id}`}>{ui[`section.${id}`]}</h2>
           {frame === 'folder' && <span class="crumb-file" data-folder-name hidden />}
         </div>
@@ -88,7 +101,7 @@ const arrows = [
         <div class="player-tabs">
           <div class="window-nav">
             {arrows.map(({ action, label, path, off, sound }) => (
-              <button type="button" data-window-action={action} data-sound={sound} aria-label={label} disabled={off}>
+              <button type="button" data-window-action={action} data-back-to={ui['window.backTo']} data-sound={sound} aria-label={label} disabled={off}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
               </button>
             ))}
@@ -101,13 +114,21 @@ const arrows = [
     {
       frame === 'panel' ? (
         <div class="side-panel">
+          {/* Hanya menggulir isi jendela ini. Pindah bagian lewat bilah alamatnya. */}
+          <nav class="nav-pane" aria-label={ui['window.here']}>
+            <h3>{ui['window.here']}</h3>
+            <ul>
+              {contents.map(({ id: part, name }) => (
+                <li><button type="button" data-jump={part}>{name}</button></li>
+              ))}
+            </ul>
+          </nav>
           {Astro.slots.has('commands') && (
             <div class="commands">
-              <h3>{ui['window.tasks']}</h3>
+              <h3>{ui['window.reach']}</h3>
               <slot name="commands" />
             </div>
           )}
-          <NavPane current={id} icons={icons} lang={lang} title={Astro.slots.has('commands') ? ui['window.also'] : undefined} plain />
         </div>
       ) : (
         Astro.slots.has('commands') && (
@@ -117,7 +138,7 @@ const arrows = [
         )
       )
     }
-    {frame === 'folder' && <NavPane current={id} icons={icons} kinds={kinds} lang={lang} />}
+    {frame === 'folder' && <NavPane current={id} icons={id === 'proyek' ? [] : icons} kinds={kinds} lang={lang} />}
     {/* Gambar samar di pojok, seperti folder komputer lama. */}
     {!PICTURED.includes(id) && <span class="watermark"><Icon name={id} size={176} /></span>}
     {/* tabindex: supaya isi yang panjang bisa digulir dengan keyboard. */}

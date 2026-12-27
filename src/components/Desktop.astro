@@ -3,7 +3,7 @@ import Aquarium from './Aquarium.astro';
 import Balloon from './Balloon.astro';
 import type { Site } from '../data';
 import { UI } from '../i18n';
-import { APPS, contactsOf, cvPath, EXTRAS, kindsOf } from '../lib/content';
+import { APPS, contactsOf, cvPath, EXTRAS, kindsOf, toolsOf } from '../lib/content';
 import { localePath, t, type Locale } from '../lib/i18n';
 import ClockPanel from './ClockPanel.astro';
 import ContextMenu from './ContextMenu.astro';
@@ -38,6 +38,19 @@ const ui = UI[lang];
 const { profile, projects, featured, icons } = site;
 const base = import.meta.env.BASE_URL;
 const frame = { lang, icons, kinds: kindsOf(projects) };
+/** Daftar isi jendela Tentang Saya dan Keahlian. Yang tidak ada isinya tidak disebut. */
+const aboutParts = [
+  { id: 'tentang-perkenalan', name: ui['about.hello'], shown: true },
+  { id: 'tentang-karya', name: ui['about.works'], shown: projects.length > 0 },
+  { id: 'tentang-pendidikan', name: ui['about.education'], shown: profile.education.length > 0 },
+  { id: 'tentang-pengalaman', name: ui['section.pengalaman'], shown: profile.experience.length > 0 },
+  { id: 'tentang-keahlian', name: ui['section.keahlian'], shown: profile.skills.length > 0 },
+  { id: 'tentang-alat', name: ui['about.tools'], shown: toolsOf(projects).length > 0 },
+].filter(({ shown }) => shown);
+const skillParts = [
+  ...profile.skills.map(({ name }, i) => ({ id: `keahlian-${i + 1}`, name: t(name, lang) })),
+  ...(toolsOf(projects).length > 0 ? [{ id: 'keahlian-alat', name: ui['about.tools'] }] : []),
+];
 ---
 
 <section class="desktop" data-screen="desktop">
@@ -154,20 +167,26 @@ const frame = { lang, icons, kinds: kindsOf(projects) };
         }
         if (icon === 'tentang') {
           return (
-            <Window id={icon} {...frame} frame="panel">
+            <Window id={icon} {...frame} frame="panel" contents={aboutParts}>
               <div slot="commands">
                 {profile.cvFile && <a href={cvPath(profile, lang, base)}>{ui['cv.view']}</a>}
                 {contactsOf(profile).map(({ id, href }) => (
                   <a href={href}>{{ email: ui['contact.email'], linkedin: 'LinkedIn', github: 'GitHub' }[id]}</a>
                 ))}
-                <a class="wide-only" href={localePath(base, lang, 'ringkas/')}>{ui['compact.title']}</a>
               </div>
               <Content site={site} lang={lang} />
             </Window>
           );
         }
+        if (icon === 'keahlian') {
+          return (
+            <Window id={icon} {...frame} frame="panel" contents={skillParts}>
+              <Content site={site} lang={lang} />
+            </Window>
+          );
+        }
         return (
-          <Window id={icon} {...frame} frame={icon === 'galeri' || icon === 'kontak' ? 'page' : 'panel'}>
+          <Window id={icon} {...frame} frame="page">
             <Content site={site} lang={lang} />
           </Window>
         );

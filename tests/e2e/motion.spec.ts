@@ -115,7 +115,7 @@ test('isi jendela berganti tanpa gerakan', async ({ page }) => {
   expect(await moving(page, 'proyek')).toBe(0);
   expect(await moving(page, 'unggulan')).toBe(0);
   await expect(win(page, 'Karya Unggulan')).toBeHidden();
-  await win(page, 'Proyek').getByRole('button', { name: 'Bagian sebelumnya' }).click();
-  expect(await moving(page, 'tentang')).toBe(0);
+  await win(page, 'Proyek').getByRole('button', { name: 'Kembali ke Karya Unggulan' }).click();
+  expect(await moving(page, 'unggulan')).toBe(0);
   await expect(win(page, 'Proyek')).toBeHidden();
 });

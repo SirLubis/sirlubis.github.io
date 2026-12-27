@@ -277,6 +277,7 @@ images:
       pt: "Visto do mar para a costa. A altura está exagerada 13 vezes."
       hi: "समुद्र से तट की ओर का दृश्य। ऊँचाई 13 गुना बढ़ाकर दिखाई गई है।"
 featuredOrder: 3
+icon: "../../images/karya/batimetri.webp"
 kind: peta
 published: true
 # Dikerjakan sendiri: laporannya hanya memuat satu nama.

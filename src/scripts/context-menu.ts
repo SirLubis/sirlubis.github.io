@@ -1,7 +1,7 @@
 /** Bagian desktop yang bukan latar kosong. */
 const BUSY = 'button, a, input, .window, .sidebar, .taskbar, .start-menu, .context-menu, [data-balloon]';
 
-const onBlank = (target: EventTarget | null) => target instanceof Element && !target.closest(BUSY);
+export const onBlank = (target: EventTarget | null) => target instanceof Element && !target.closest(BUSY);
 
 /** Bagian bilah tugas yang kosong, dan tombol jendelanya. */
 export const onTaskbar = (target: EventTarget | null) =>

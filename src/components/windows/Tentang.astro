@@ -22,7 +22,7 @@ const ui = UI[lang];
 const tools = toolsOf(projects);
 ---
 
-<header class="hello">
+<header class="hello" id="tentang-perkenalan">
   <Avatar profile={profile} />
   <div>
     <h3>{profile.name}</h3>
@@ -35,7 +35,7 @@ const tools = toolsOf(projects);
 </div>
 {
   projects.length > 0 && (
-    <section class="about-works">
+    <section class="about-works" id="tentang-karya">
       <h4>{ui['about.works']}</h4>
       <Folders site={site} lang={lang} />
     </section>
@@ -45,7 +45,7 @@ const tools = toolsOf(projects);
 <dl class="facts">
   {
     profile.education.length > 0 && (
-      <div>
+      <div id="tentang-pendidikan">
         <dt><img src={globe.src} alt="" width="48" height="48" loading="lazy" />{ui['about.education']}</dt>
         <Schools schools={profile.education} lang={lang} />
       </div>
@@ -53,7 +53,7 @@ const tools = toolsOf(projects);
   }
   {
     profile.experience.length > 0 && (
-      <div class="jobs">
+      <div class="jobs" id="tentang-pengalaman">
         <dt><Icon name="pengalaman" size={48} />{ui['section.pengalaman']}</dt>
         {profile.experience.map(({ organization, about, roles }) => (
           <dd class="job">
@@ -68,8 +68,21 @@ const tools = toolsOf(projects);
     )
   }
   {
+    profile.skills.length > 0 && (
+      <div id="tentang-keahlian">
+        <dt><Icon name="unggulan" size={48} />{ui['section.keahlian']}</dt>
+        <dd>
+          <ul class="skill-names">
+            {profile.skills.map(({ name }) => <li>{t(name, lang)}</li>)}
+          </ul>
+          <button type="button" data-switch="keahlian">{ui['about.proof']}</button>
+        </dd>
+      </div>
+    )
+  }
+  {
     tools.length > 0 && (
-      <div>
+      <div id="tentang-alat">
         <dt><Icon name="keahlian" size={48} />{ui['about.tools']}</dt>
         <dd>{tools.join(', ')}</dd>
       </div>

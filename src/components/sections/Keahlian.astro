@@ -21,8 +21,8 @@ const page = (slug: string) => localePath(import.meta.env.BASE_URL, lang, `proye
 {/* Tiap keahlian ditunjukkan dengan gambar dan tautan ke karyanya, bukan dengan nilai atau persen. */}
 <ul class="skills">
   {
-    profile.skills.map(({ name, note, tools, works, picture }) => (
-      <li>
+    profile.skills.map(({ name, note, tools, works, picture }, i) => (
+      <li id={`keahlian-${i + 1}`}>
         {picture && (
           <div class="cover-face">
             <ContentImage src={picture} alt="" />

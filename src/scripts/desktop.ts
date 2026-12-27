@@ -5,6 +5,7 @@ import { setupBubbles } from './bubbles';
 import { setupCalendar } from './calendar';
 import { startClock } from './clock';
 import { onIcon, onTaskbar, setupContextMenu, setupSelection } from './context-menu';
+import { setupContents } from './contents';
 import { setupCopy } from './copy';
 import { setupCoverFlow } from './cover-flow';
 import { setupFlip3d } from './flip-3d';
@@ -22,6 +23,7 @@ import { setupPower } from './power';
 import { createProjectFolder } from './folder';
 import { rehearse } from './rehearse';
 import { setupRoom } from './room';
+import { setupSelectAll } from './select-all';
 import { setupSlides } from './slides';
 import { createSound, type SoundName } from './sound';
 import { setupStartSearch } from './start-search';
@@ -110,6 +112,7 @@ const menus = [
   setupPopup(element('#language-button'), element('#language-menu')),
   setupPopup(element('#volume-button'), element('#volume-panel')),
   setupPopup(element('#clock-button'), element('#clock-panel')),
+  ...[...document.querySelectorAll<HTMLElement>('[data-crumb]')].map((crumb) => setupPopup(crumb, crumb.nextElementSibling as HTMLElement)),
 ];
 const orbit = setupOrbit(element('.boot'), element('.login'), still);
 const wallpaper = setupWallpaper(element('.desktop'), openStorage('localStorage'));
@@ -300,6 +303,7 @@ document.addEventListener('keydown', (event) => {
 
 document.querySelectorAll<HTMLElement>('[data-photos]').forEach(setupPhotos);
 document.querySelectorAll<HTMLElement>('[data-window="unggulan"]').forEach(setupCoverFlow);
+document.querySelectorAll<HTMLElement>('[data-frame="panel"]').forEach((frame) => setupContents(frame, still));
 document.querySelectorAll<HTMLElement>('[data-clock]').forEach(startClock);
 document.querySelectorAll<HTMLElement>('[data-globe]').forEach(setupGlobeGadget);
 document.querySelectorAll<HTMLElement>('[data-water]').forEach(setupWater);
@@ -310,6 +314,7 @@ document.querySelectorAll<HTMLElement>('[data-slides]').forEach((gadget) => setu
 setupPower(element('.power'), still, room.posterLight, sound);
 setupTrash(element('.desktop'), icons);
 setupSelection(element('.desktop'));
+setupSelectAll(element('.desktop'), () => stage);
 setupInfotips(element('.desktop'));
 setupTimeTravel(element('.desktop'), { still, play: (name) => playSoon(name) });
 document.querySelectorAll<HTMLElement>('[data-guess]').forEach((game) => setupGuess(game, openStorage('localStorage'), sound, still));

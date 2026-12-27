@@ -15,6 +15,7 @@ import { createLight } from './light';
 import { createPost } from './post';
 import { createScenery } from './scenery';
 import type { Sound, SoundName } from './sound';
+import { setupStray } from './stray';
 
 /** Pemandangan jendela cukup digambar sekitar 30 kali per detik. */
 const FRAME_MS = 28;
@@ -29,6 +30,8 @@ const SHIFT_MS = 2600;
 const FLASH: Color = [1.5, 1.7, 2.3];
 /** Terang tiap sumber cahaya di poster, dari peta cahayanya: di sebelah jendela, dan di atasnya. */
 const POSTER: Spot = { window: 0.32, room: 0.55, lamp: 0.005, screen: 0.018 };
+/** Di udara di depan mejanya. */
+const MIDAIR: Spot = { window: 0.34, room: 0.54, lamp: 0.13, screen: 0.12 };
 const POSTER_ABOVE: Spot = { window: 0.13, room: 0.47, lamp: 0.003, screen: 0.028 };
 /** Tata letak yang memperlihatkan monitornya. Sama dengan di aero.css. */
 const MONITOR_SHOWN = window.matchMedia('(max-aspect-ratio: 27/25), (min-width: 30.01rem)');
@@ -334,6 +337,15 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
     },
     flicker: (ms) => (flickerTo = performance.now() + ms),
   });
+  const stray = setupStray(room, find('.boot .tube'), {
+    still,
+    light() {
+      const now = performance.now();
+      return lightOn(MIDAIR, indoors(suited(now)), { lamp: lamp(now), screen: screen(now) });
+    },
+    // Sebelum pengunjungnya menyentuh apa pun, browser belum mengizinkan suara.
+    dip: () => sound.ready && play('dip'),
+  });
   for (const thing of room.querySelectorAll<HTMLElement>('[data-hint]')) {
     const tell = () => {
       told = thing.dataset.hint || thing.getAttribute('aria-label')!;
@@ -362,6 +374,7 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
       camera.rest();
       if (next === 'boot') visitor = desk.name;
       desk.show(next === 'power');
+      stray.show(next === 'power' && MONITOR_SHOWN.matches, next === 'boot');
       written = '';
       turn = 0;
       say();
@@ -373,7 +386,11 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
 
       if (next === 'power') {
         whenIdle(preparePost);
-        window.setTimeout(() => stage === 'power' && sound.prepare('keys'), KEYS_MS);
+        window.setTimeout(() => {
+          if (stage !== 'power') return;
+          sound.prepare('keys');
+          desk.prepare();
+        }, KEYS_MS);
       }
       if (next === 'boot') {
         preparePost();
@@ -381,6 +398,7 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
         camera.enter(find('.boot .tube'), (ms) => {
           if (room.style.visibility) return;
           post?.draw(ms, kilobytes);
+          stray.lead(ms);
           // Kameranya sudah di dalam layar: ruangannya tidak perlu digambar lagi.
           if (ms < ENTER_MS) return;
           room.style.visibility = 'hidden';

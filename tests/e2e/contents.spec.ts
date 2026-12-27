@@ -110,7 +110,6 @@ test.describe('isi jendela', () => {
 
       const commands = win(page, 'Tentang Saya').locator('.commands');
       await expect(commands.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', GITHUB);
-      await expect(commands.getByRole('link', { name: 'Versi ringkas' })).toHaveAttribute('href', '/portofolio/id/ringkas/');
     });
 
     test('jenis karya membuka Proyek yang sudah tersaring', async ({ page }) => {

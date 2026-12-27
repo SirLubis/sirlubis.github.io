@@ -45,6 +45,7 @@ for (const mood of ['senja', 'malam']) {
   await save(sharp(view).resize(2200), mood, quality);
   await save(sharp(view).extract({ left: 1475, top: 0, width: 880, height: 1500 }), `${mood}-hp`, quality);
 }
+// `malam.webp` yang dipakai sekarang dikompres sekali lagi (kualitas 62), supaya gambar sampai login tetap di bawah 400 KB.
 // Siluet kota, pohon, dan rumputnya, dan langit di belakangnya: di antaranya aurora login bergerak dan mataharinya terbit.
 if (want('siluet')) {
   const sky = await landscape(photo, { part: 'sky' });

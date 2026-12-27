@@ -501,6 +501,29 @@ test.describe('Akuarium', () => {
     expect(await page.evaluate(() => localStorage.getItem('akuarium'))).toBeNull();
   });
 
+  test('daftar ikannya bisa digulir dengan roda mouse, diseret, dan dengan panahnya', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 700 });
+    await openApp(page, 'akuarium');
+    const app = frame(page, 'akuarium');
+    await expect(app.locator('[data-tank]')).toHaveAttribute('data-ready');
+    const row = app.locator('[data-tank-row]');
+    const at = () => row.evaluate((element) => Math.round(element.scrollLeft));
+    const { x, y, width } = (await row.boundingBox())!;
+    await page.mouse.move(x + width / 2, y + 20);
+    await page.mouse.wheel(0, 240);
+    await expect.poll(at).toBeGreaterThan(150);
+
+    // Diseret balik: daftarnya bergeser, dan tidak ada ikan yang ikut ditambah.
+    await page.mouse.down();
+    await page.mouse.move(x + width / 2 + 400, y + 20, { steps: 6 });
+    await page.mouse.up();
+    await expect.poll(at).toBe(0);
+    await expect(app.locator('[data-tank-tag]')).toBeHidden();
+
+    await app.getByRole('button', { name: 'Hewan berikutnya' }).click();
+    await expect.poll(at).toBeGreaterThan(150);
+  });
+
   test('lumba-lumba dan penyu datang saat dipanggil', async ({ page }) => {
     await openApp(page, 'akuarium');
     const app = frame(page, 'akuarium');
@@ -664,4 +687,24 @@ test.describe('Lukis', () => {
     await page.keyboard.up(' ');
     expect(await ink(page)).toBeGreaterThan(500);
   });
+});
+
+test('Akuarium di layar penuh selalu punya tombol keluar yang menyebut Esc', async ({ page }) => {
+  await openApp(page, 'akuarium');
+  const app = frame(page, 'akuarium');
+  await expect(app.locator('[data-tank]')).toHaveAttribute('data-ready');
+  const leave = app.locator('[data-tank-leave]');
+  const full = () => page.evaluate(() => document.fullscreenElement !== null);
+  await expect(leave).toBeHidden();
+  await app.locator('[data-tank-full]').click();
+  await expect.poll(full).toBe(true);
+  await expect(leave).toBeVisible();
+  await expect(leave).toContainText('Keluar layar penuh');
+  await expect(leave.locator('kbd')).toHaveText('Esc');
+  // Tombol lainnya menghilang kalau tidak disentuh, yang ini tidak.
+  await expect(app.locator('[data-tank]')).toHaveAttribute('data-idle', '', { timeout: 10_000 });
+  await expect(leave).toBeVisible();
+  await leave.click();
+  await expect.poll(full).toBe(false);
+  await expect(app).toBeVisible();
 });

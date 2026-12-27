@@ -133,3 +133,56 @@ test.describe('gerakan dikurangi', () => {
     expect(first.reduce((most, value, i) => Math.max(most, Math.abs(value - second[i])), 0)).toBeLessThanOrEqual(2);
   });
 });
+
+test.describe('ikan yang tinggal di sampul CD', () => {
+  const fish = (page: Page) => page.locator('.stray');
+
+  test('muncul sendiri, keluar dari sampulnya, dan menunggu di sebelah tombol daya', async ({ page }) => {
+    test.slow();
+    await page.goto('id/');
+    await expect(fish(page)).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('.pond')).toHaveClass(/is-wet/);
+    const gap = () =>
+      page.evaluate(() => {
+        const middle = (selector: string) => {
+          const { x, y, width, height } = document.querySelector(selector)!.getBoundingClientRect();
+          return [x + width / 2, y + height / 2, width] as const;
+        };
+        const [[fx, fy], [bx, by, wide]] = [middle('.stray'), middle('.power-press')];
+        return Math.hypot(fx - bx, fy - by) / wide;
+      });
+    await expect.poll(gap, { timeout: 15_000 }).toBeLessThan(1.2);
+    // Tombolnya tetap bisa ditekan, dan ikannya pulang ke sampulnya.
+    await page.getByRole('button', { name: 'Nyalakan', exact: true }).click();
+    await expect(page.locator('.stray-ahead')).toHaveCount(1);
+    await expect(page.locator('body')).not.toHaveAttribute('data-stage', 'power');
+    await expect(page.locator('.stray-ahead')).toHaveCount(0, { timeout: 10_000 });
+    await expect(fish(page)).toBeHidden();
+  });
+
+  test('tidak mengganggu mouse: klik di mouse-nya tetap mengganti screensaver', async ({ page }) => {
+    await page.goto('id/');
+    await expect(fish(page)).toBeVisible({ timeout: 10_000 });
+    const mouse = page.getByRole('button', { name: 'Klik mouse ini untuk ganti screensaver' });
+    await mouse.click();
+    await expect(page.locator('.room')).toHaveClass(/has-saver/);
+    await expect(page.locator('.saver')).toHaveCount(1);
+    await expect(fish(page)).toBeVisible();
+    await mouse.click();
+    await expect(page.locator('.saver')).toHaveCount(1);
+  });
+
+  test('sampul yang diketuk memanggilnya saat itu juga', async ({ page }) => {
+    await page.goto('id/');
+    await page.getByRole('button', { name: 'Ketuk sampul CD ini' }).click();
+    await expect(fish(page)).toBeVisible({ timeout: 2500 });
+  });
+
+  test('tidak muncul jika pengunjung mengurangi gerakan', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('id/');
+    await page.waitForTimeout(4500);
+    await expect(fish(page)).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Ketuk sampul CD ini' })).toBeHidden();
+  });
+});

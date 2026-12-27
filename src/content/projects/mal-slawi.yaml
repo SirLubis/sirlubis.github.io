@@ -214,6 +214,7 @@ images:
       hi: "असली काम का नक्शा। पीला बस्ती, हल्का नीला धान के खेत, लाल बिंदु तीनों मॉल।"
 kind: peta
 featuredOrder: 4
+icon: "../../images/karya/slawi.webp"
 published: true
 # Dikerjakan sendiri. Nama narasumber tidak ditulis.
 group: false
