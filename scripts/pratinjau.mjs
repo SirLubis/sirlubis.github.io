@@ -13,9 +13,11 @@ const OUT = 'public/images/pratinjau.png';
 // Jendela Karya Unggulan yang asli, tetapi panel dan rinciannya diganti nama yang besar,
 // karena pratinjau tautan biasanya tampil kecil.
 const STYLE = `
-  .icons, .bubbles, .sidebar, .commands, .nav-pane, .cover-titles, .cover-details { display: none !important; }
+  .icons, .bubbles, .notes, .desk-notes, [data-notes], .player-tabs [type='search'], .player-tabs .search-box, .sidebar, .commands, .nav-pane, .cover-titles, .cover-details { display: none !important; }
   .window { inset: 2.25rem 5.5rem auto !important; width: auto !important; height: 31.5rem !important; }
-  .window-body { grid-template: 'content' 1fr / 1fr !important; }
+  .window-body { display: flex !important; flex-direction: column; }
+  .player-tabs { flex: none; order: -1; }
+  .window-content { flex: 1; width: 100%; }
   .covers { --titles: 0rem !important; --mirror: 10.5rem !important; --cover-top: 7.5rem !important; }
   .owner { position: absolute; inset: 1.5rem 0 auto; margin: 0; color: #fff; font-size: 3.75rem; font-weight: 300; line-height: 1.2; text-align: center; text-shadow: 0 0.125rem 0.75rem #04264a; }
 `;

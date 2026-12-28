@@ -97,6 +97,7 @@ const stars = (moon) => {
     const r = 0.7 + 2 * big ** 9;
     return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(2)}" opacity="${((0.25 + 0.75 * big) * (1 - (y / 960) ** 2)).toFixed(2)}"/>`;
   }).join('');
+  if (!moon) return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><g fill="#eaf4ff">${dots}</g></svg>`);
   const [x, y] = moon;
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs>
     <radialGradient id="g"><stop offset=".1" stop-color="#cfe6ff" stop-opacity=".42"/><stop offset=".4" stop-color="#8fc0f5" stop-opacity=".12"/><stop offset="1" stop-color="#8fc0f5" stop-opacity="0"/></radialGradient>
@@ -174,7 +175,7 @@ export const CLEAR_SKY = '#0b4aaf';
  * `part`: `front` hanya kota, pohon, dan rumputnya, sebagai siluet putih di atas hitam. `sky` hanya langit dan awannya.
  * Keduanya untuk matahari terbit di src/scripts/lake.ts.
  */
-export async function landscape(photo, { withSun = true, clear = false, part = 'all', mood } = {}) {
+export async function landscape(photo, { withSun = true, withMoon = true, clear = false, part = 'all', mood } = {}) {
   const look = MOODS[mood];
   const crop = (name, left, top, width, height) => photo(name).extract({ left, top, width, height });
 
@@ -263,7 +264,7 @@ export async function landscape(photo, { withSun = true, clear = false, part = '
     }
     return sharp(sky)
       .composite([
-        ...(mood === 'malam' ? [{ input: stars([1780, 300]), left: 0, top: 0 }] : []),
+        ...(mood === 'malam' ? [{ input: stars(withMoon && [1780, 300]), left: 0, top: 0 }] : []),
         { input: singleTint, left: 330, top: 210 },
         { input: bankTint, left: -210, top: 640 },
         { input: heapTint, left: 1130, top: 505 },

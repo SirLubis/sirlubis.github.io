@@ -9,6 +9,11 @@ describe('matches', () => {
     expect(matches('Geografía', 'GEOGRAFIA')).toBe(true);
   });
 
+  test('petik lurus dari papan ketik cocok dengan petik lengkung di judulnya', () => {
+    expect(matches("can't resist", 'Can’t Resist the Groove')).toBe(true);
+    expect(matches('can’t', "Can't")).toBe(true);
+  });
+
   test('semua kata harus ada, tetapi boleh di teks yang berbeda', () => {
     expect(matches('kost python', 'Kost For You', 'Python')).toBe(true);
     expect(matches('kost astro', 'Kost For You', 'Python')).toBe(false);

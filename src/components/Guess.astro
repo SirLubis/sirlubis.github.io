@@ -2,12 +2,18 @@
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { UI } from '../i18n';
+import SHAPES from '../data-bumi/negara.json';
 import world from '../images/foto/dunia.webp';
 import map from '../images/foto/tebak.webp';
+import flagsCard from '../images/game/bendera.webp';
+import mixedCard from '../images/game/campuran.webp';
 import plane from '../images/game/pesawat.webp';
-import { SCENES, sceneAt, WONDERS } from '../lib/citra';
-import { CITIES, FAR_RULE, MEDALS, NATURE, NEAR_RULE, PLACES, ROUNDS, type Place } from '../lib/guess';
+import { SCENES, sceneAt, SNAPS, WONDERS } from '../lib/citra';
+import { FAR_RULE, MEDALS, NATION_RULE, NEAR_RULE, ROUNDS, type Place } from '../lib/guess';
 import { t, type Locale } from '../lib/i18n';
+import { FLAGS } from '../lib/nations';
+import { CITIES, NATURE, PLACES, RIDDLES } from '../lib/places';
+import type { Target } from '../lib/questions';
 import Icon from './Icon.astro';
 import Relief from './Relief.astro';
 
@@ -19,22 +25,32 @@ const { lang } = Astro.props;
 const ui = UI[lang];
 const shots = import.meta.glob<{ default: ImageMetadata }>('../images/citra/*-3.webp', { eager: true });
 const medals = import.meta.glob<{ default: ImageMetadata }>('../images/game/medali-*.webp', { eager: true });
-const shot = async (id: string, width: number, height: number) =>
-  (await getImage({ src: shots[`../images/citra/${id}-3.webp`]!.default, width, height, fit: 'cover', quality: 74 })).src;
+const snaps = import.meta.glob<{ default: ImageMetadata }>('../images/satelit/*.webp', { eager: true });
+const flags = import.meta.glob<{ default: ImageMetadata }>('../images/bendera/*.webp', { eager: true });
+const small = async (src: ImageMetadata, width: number, height: number) => (await getImage({ src, width, height, fit: 'cover', quality: 74 })).src;
+const shot = (id: string, width: number, height: number) => small(shots[`../images/citra/${id}-3.webp`]!.default, width, height);
 const crop = async (src: ImageMetadata, position: string) => (await getImage({ src, width: 320, height: 200, fit: 'cover', position, quality: 72 })).src;
 
-/** [nama, lintang, bujur, foto satelit di Jelajah Bumi] */
-const list = (places: Place[]) => places.map(({ name, lat, lon }) => [t(name, lang), lat, lon, sceneAt(lat, lon)]);
-const wonders = await Promise.all(
-  WONDERS.map(async (id) => [ui[`wonder.${id}`], SCENES[id].lat, SCENES[id].lon, id, await shot(id, 560, 560)]),
-);
+const list = (places: Place[]): Target[] => places.map(({ name, lat, lon }) => ({ name: t(name, lang), lat, lon, scene: sceneAt(lat, lon), clue: RIDDLES[name.id] && t(RIDDLES[name.id]!, lang) }));
+const wonders: Target[] = await Promise.all([
+  ...WONDERS.map(async (id) => ({ name: ui[`wonder.${id}`], lat: SCENES[id].lat, lon: SCENES[id].lon, scene: id, photo: await shot(id, 560, 560) })),
+  ...Object.entries(SNAPS).map(async ([id, { name, lat, lon }]) => ({ name: t(name, lang), lat, lon, photo: await small(snaps[`../images/satelit/${id}.webp`]!.default, 560, 560) })),
+]);
+const nationName = new Intl.DisplayNames(lang, { type: 'region' });
+const nations: Target[] = FLAGS.map((nation) => {
+  const [lon, lat] = SHAPES[nation].at as [number, number];
+  return { name: nationName.of(nation)!, lat, lon, nation, photo: flags[`../images/bendera/${nation.toLowerCase()}.webp`]!.default.src };
+});
 const modes = [
   { id: 'kota', picture: await crop(map, 'centre'), places: list(PLACES), rule: NEAR_RULE },
   { id: 'alam', picture: await shot('bromo', 320, 200), places: list(NATURE), rule: NEAR_RULE },
   { id: 'dunia', picture: await crop(world, 'centre'), places: list(CITIES), rule: FAR_RULE, world: true },
   { id: 'satelit', picture: await shot('palm', 320, 200), places: wonders, rule: FAR_RULE, world: true },
+  { id: 'bendera', picture: await crop(flagsCard, 'centre'), places: nations, rule: NATION_RULE, world: true },
+  // Tempatnya diambil dari permainan lain, lihat lib/questions.ts.
+  { id: 'campuran', picture: await crop(mixedCard, 'centre'), places: [], rule: FAR_RULE, world: true },
 ] as const;
-const keys = ['where', 'photo', 'result', 'exact', 'over', 'best', 'record', 'next', 'finish', 'hint', 'quick', 'seconds', 'streak', 'perfect', 'near', 'fair', 'far', 'map', 'mapWorld', 'missing', 'bonus', 'emas', 'perak', 'perunggu'] as const;
+const keys = ['where', 'clue', 'flag', 'pick4', 'option', 'picked', 'missed', 'inside', 'right', 'wrong', 'photo', 'result', 'exact', 'over', 'best', 'record', 'next', 'finish', 'hint', 'quick', 'seconds', 'streak', 'perfect', 'near', 'fair', 'far', 'map', 'mapWorld', 'missing', 'bonus', 'emas', 'perak', 'perunggu'] as const;
 const texts = Object.fromEntries(keys.map((key) => [key, ui[`guess.${key}`]]));
 const medal = Object.fromEntries(MEDALS.map(([id]) => [id, medals[`../images/game/medali-${id}.webp`]!.default.src]));
 ---
@@ -61,7 +77,7 @@ const medal = Object.fromEntries(MEDALS.map(([id]) => [id, medals[`../images/gam
         <div class="guess-map" data-guess-map tabindex="0" role="application" aria-label={ui['guess.map']}>
           <img src={map.src} width={map.width} height={map.height} alt="" loading="lazy" data-guess-land="near" />
           <img src={world.src} width={world.width} height={world.height} alt="" loading="lazy" data-guess-land="world" hidden />
-          <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" data-guess-line /></svg>
+          <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><path class="guess-land" data-guess-shape /><path pathLength="1" data-guess-line /></svg>
           <span class="guess-clue" data-guess-clue hidden></span>
           <span class="guess-aim" data-guess-aim hidden></span>
           <span class="guess-pin" data-guess-pin hidden></span>
@@ -71,6 +87,8 @@ const medal = Object.fromEntries(MEDALS.map(([id]) => [id, medals[`../images/gam
       </div>
       <p class="guess-word" aria-hidden="true" data-guess-word hidden><b></b><span></span></p>
     </div>
+    {/* Empat bendera untuk dipilih; negaranya menyala di petanya. */}
+    <div class="guess-picks" data-guess-picks hidden>{Array.from({ length: 4 }, () => <button type="button" data-guess-option><img width="180" height="120" alt="" /><span /></button>)}</div>
     <div class="guess-over" data-guess-over hidden>
       <div class="guess-card">
         <img width="150" height="150" alt="" data-guess-medal />

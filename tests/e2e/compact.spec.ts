@@ -129,7 +129,7 @@ test('tiap tempat memakai gambar karya yang berbeda', async ({ page }) => {
   const desktop = [
     ...(await names('.covers .cover-face img')),
     ...(await names('.gadget-works img')),
-    ...(await names('.work-stage .cover-face img')),
+    ...(await names('.work-stage .cover-face:not(.reel-more) img')),
   ];
   expect(compact).toHaveLength(3);
   expect(desktop).toHaveLength(3);

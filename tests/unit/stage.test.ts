@@ -19,6 +19,27 @@ describe('nextStage', () => {
     expect(nextStage('shutdown', 'shutdown-done')).toBe('power');
   });
 
+  test('dimulai ulang: mati, lalu menyala lagi sendiri sampai login', () => {
+    expect(nextStage('desktop', 'restart')).toBe('restart');
+    expect(nextStage('login', 'restart')).toBe('restart');
+    expect(nextStage('restart', 'restart-done')).toBe('boot');
+  });
+
+  test('tidur, lalu bangun di layar yang ditinggalkan', () => {
+    expect(nextStage('desktop', 'sleep')).toBe('sleep');
+    expect(nextStage('login', 'sleep')).toBe('sleep');
+    expect(nextStage('sleep', 'wake')).toBe('waking');
+    expect(nextStage('waking', 'woken', 'desktop')).toBe('desktop');
+    expect(nextStage('waking', 'woken', 'login')).toBe('login');
+  });
+
+  test('HP: dari layar kunci langsung ke layar utama, dan bisa dikunci lagi', () => {
+    expect(nextStage('login', 'unlock')).toBe('desktop');
+    expect(nextStage('desktop', 'lock')).toBe('login');
+    expect(nextStage('desktop', 'unlock')).toBe('desktop');
+    expect(nextStage('power', 'lock')).toBe('power');
+  });
+
   test('mengabaikan event yang tidak berlaku, misalnya klik ganda', () => {
     expect(nextStage('login', 'press-power')).toBe('login');
     expect(nextStage('desktop', 'boot-done')).toBe('desktop');

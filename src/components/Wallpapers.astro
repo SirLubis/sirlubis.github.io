@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import { UI } from '../i18n';
 import air from '../images/foto/air.webp';
 import auroraTall from '../images/foto/aurora-hp.webp';
@@ -27,6 +27,10 @@ const choices = {
   air: [air, air],
 } as const;
 type Choice = keyof typeof choices;
+/** Di HP gambar mininya setegak layarnya. */
+const tall = Object.fromEntries(
+  await Promise.all(Object.entries(choices).map(async ([name, [, src]]) => [name, (await getImage({ src, width: 352, height: 563, fit: 'cover', quality: 68 })).src])),
+) as Record<Choice, string>;
 ---
 
 {/*
@@ -45,7 +49,10 @@ type Choice = keyof typeof choices;
             data-backdrops={choices[name].map(({ src }) => src).join(' ')}
             aria-pressed={name === 'siang' ? 'true' : 'false'}
           >
-            <Image src={choices[name][0]} width={400} height={250} quality={68} alt="" loading="lazy" />
+            <picture>
+              <source media="(max-width: 767px)" srcset={tall[name]} width="352" height="563" />
+              <Image src={choices[name][0]} width={400} height={250} quality={68} alt="" loading="lazy" />
+            </picture>
             <span>{ui[`wallpaper.${name}`]}</span>
           </button>
         </li>

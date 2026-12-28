@@ -3,7 +3,10 @@ import { COVERS } from '../lib/covers';
 import { bands, clock, evenly, fall, TRACKS } from '../lib/music';
 import { setupBeat } from './beat';
 import { createMetro, TURN } from './metro';
+import { setupMusicPages } from './music-pages';
+import { onPhone } from './on-phone';
 import { createShaderSoon, NOISE, type Shader } from './shader';
+import { setupSongSearch } from './song-search';
 import type { Sound } from './sound';
 
 const BANDS = 40;
@@ -112,8 +115,9 @@ export function setupMusic(frame: HTMLElement, sound: Sound, still: () => boolea
   const hint = player.querySelector<HTMLElement>('[data-player-hint]')!;
   const seek = player.querySelector<HTMLInputElement>('[data-music-seek]')!;
   const note = player.querySelector<HTMLElement>('[data-music-note]')!;
-  const mini = document.querySelector<HTMLElement>('[data-mini]')!;
-  const miniBars = mini.querySelector<HTMLCanvasElement>('canvas')!;
+  /** Pemutar kecilnya ada di bilah tugas, dan di layar utama HP. */
+  const minis = [...document.querySelectorAll<HTMLElement>('[data-mini]')];
+  const showMinis = (on: boolean) => minis.forEach((mini) => (mini.hidden = !on));
   const all = (name: string) => document.querySelectorAll<HTMLElement>(`[data-music${name}]`);
 
   const audio = new Audio();
@@ -174,6 +178,8 @@ export function setupMusic(frame: HTMLElement, sound: Sound, still: () => boolea
     all('-track').forEach((button, i) => {
       if (i !== current) return button.removeAttribute('aria-current');
       button.setAttribute('aria-current', 'true');
+      // Sedang mencari lagu lain.
+      if (button.parentElement!.hidden) return;
       // Daftarnya digulir sendiri, tanpa menggeser jendelanya.
       const [row, list] = [button.parentElement!, button.closest('ol')!];
       const top = row.offsetTop - list.offsetTop;
@@ -197,7 +203,7 @@ export function setupMusic(frame: HTMLElement, sound: Sound, still: () => boolea
       button.setAttribute('aria-label', (playing ? button.dataset.pause : button.dataset.play)!);
     }
     player.toggleAttribute('data-playing', playing);
-    if (playing) mini.hidden = false;
+    if (playing) showMinis(true);
   }
 
   function showTime(): void {
@@ -244,6 +250,8 @@ export function setupMusic(frame: HTMLElement, sound: Sound, still: () => boolea
     // Di tengah lagu kembali ke awal dulu, seperti pemutar musik lain.
     previous: () => (audio.currentTime > 4 && loaded === current ? void (audio.currentTime = 0) : choose(current - 1, !audio.paused)),
   };
+  setupSongSearch(player);
+  setupMusicPages(frame);
   document.addEventListener('click', ({ target }) => {
     if (!(target instanceof Element)) return;
     const action = target.closest<HTMLElement>('[data-music]')?.dataset.music;
@@ -268,10 +276,21 @@ export function setupMusic(frame: HTMLElement, sound: Sound, still: () => boolea
     navigator.mediaSession.setActionHandler('previoustrack', actions.previous!);
   }
   sound.watch(setVolume);
+  // Komputernya tidur: lagunya ikut berhenti, dan tersambung lagi saat bangun.
+  let resumes: (() => void) | undefined;
+  document.addEventListener('computer-sleep', () => {
+    resumes = beat.playing ? beat.start : audio.paused ? undefined : play;
+    audio.pause();
+    beat.stop();
+  });
+  document.addEventListener('computer-wake', () => {
+    resumes?.();
+    resumes = undefined;
+  });
   frame.addEventListener('window-close', () => {
     audio.pause();
     beat.stop();
-    mini.hidden = true;
+    showMinis(false);
   });
 
   // Gambarnya.
@@ -301,7 +320,8 @@ export function setupMusic(frame: HTMLElement, sound: Sound, still: () => boolea
     if (strike && look === 0) metro?.hit(strike);
   }
 
-  function drawMini(): void {
+  function drawMini(mini: HTMLElement): void {
+    const miniBars = mini.querySelector('canvas')!;
     const pen = miniBars.getContext('2d')!;
     const { width, height } = miniBars;
     pen.clearRect(0, 0, width, height);
@@ -346,7 +366,7 @@ export function setupMusic(frame: HTMLElement, sound: Sound, still: () => boolea
     if (still()) level.forEach((_, i) => (level[i] = sounding() ? 0.3 + 0.2 * Math.sin(i * 1.3) : 0.12));
     else listen(passed, now);
     draw(now);
-    if (!mini.hidden) drawMini();
+    minis.forEach((mini) => mini.offsetParent && drawMini(mini));
     const resting = !sounding() && Math.max(...level) < 0.01;
     frameId = still() || (frame.hidden && resting) ? 0 : requestAnimationFrame(run);
   }
@@ -433,7 +453,7 @@ export function setupMusic(frame: HTMLElement, sound: Sound, still: () => boolea
 
   const fit = () => {
     if (!stage.clientWidth) return;
-    metro?.resize(stage.clientWidth, stage.clientHeight);
+    metro?.resize(stage.clientWidth, stage.clientHeight, onPhone.matches);
     draw(performance.now());
   };
   new ResizeObserver(fit).observe(stage);

@@ -2,12 +2,14 @@
 //
 //   node scripts/citra.mjs <folder unduhan> [nama tempat ...]
 //
+// Yang di SNAPS hanya satu foto untuk ditebak di Tebak Letak, ke src/images/satelit.
+//
 // Hampir semuanya dari Sentinel-2 cloudless 2016 (EOX, CC BY 4.0), lapisan tahun itu saja yang bebas dipakai untuk apa pun.
 // Depok dan Danau Toba di sana berawan, dan pasir Giza dan Richat terlalu terang, jadi diganti foto satu hari yang cerah: Sentinel-2 dan Landsat lewat
 // Microsoft Planetary Computer. Kreditnya di docs/kredit-foto.md. Website tidak pernah menghubungi kedua layanan ini.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { SCENES } from '../src/lib/citra.ts';
+import { SCENES, SNAPS } from '../src/lib/citra.ts';
 
 const [folder, ...only] = process.argv.slice(2);
 if (!folder) throw new Error('Tulis folder unduhannya: node scripts/citra.mjs <folder>');
@@ -18,7 +20,7 @@ mkdirSync(folder, { recursive: true });
 const PIXELS = [1024, 1200, 1200];
 const QUALITY = [70, 66, 68];
 /** Pasir gurun di sumbernya kuning menyala, jadi diredam: merah, hijau, birunya dikali sekian. */
-const DESERT = { giza: [0.8, 0.7, 0.66], palm: [0.92, 0.88, 0.95], richat: [0.78, 0.62, 0.55] };
+const DESERT = { suez: [0.78, 0.68, 0.64], giza: [0.8, 0.7, 0.66], palm: [0.92, 0.88, 0.95], richat: [0.78, 0.62, 0.55] };
 const landsat = (item) => ({ collection: 'landsat-c2-l2', item, assets: 'assets=red&assets=green&assets=blue&rescale=7000,17000' });
 const sentinel = (item, assets) => ({ collection: 'sentinel-2-l2a', item, assets });
 const NATURAL = 'assets=B04&assets=B03&assets=B02&rescale=1200,7000';
@@ -86,4 +88,14 @@ async function make(id, level) {
   return `${id}-${level + 1}: ${Math.round(statSync(file).size / 1024)} KB`;
 }
 
-for (const id of only.length ? only : Object.keys(SCENES)) console.log((await Promise.all([0, 1, 2].map((level) => make(id, level)))).join('  '));
+async function snap(id) {
+  const { lat, lon, wide } = SNAPS[id];
+  const box = [lon - wide / 2, lat - wide / 2, lon + wide / 2, lat + wide / 2].map((value) => value.toFixed(5)).join(',');
+  let image = sharp(await download(`tebak-${id}.jpg`, `https://tiles.maps.eox.at/wms?service=wms&version=1.1.1&request=getmap&layers=s2cloudless&styles=&srs=epsg:4326&bbox=${box}&width=1000&height=1000&format=image/jpeg`));
+  if (DESERT[id]) image = image.linear(DESERT[id], [0, 0, 0]);
+  await image.resize(700).webp({ quality: 72, effort: 5 }).toFile(`src/images/satelit/${id}.webp`);
+}
+
+mkdirSync('src/images/satelit', { recursive: true });
+await Promise.all(Object.keys(SNAPS).filter((id) => !only.length || only.includes(id)).map(snap));
+for (const id of only.length ? only.filter((name) => name in SCENES) : Object.keys(SCENES)) console.log((await Promise.all([0, 1, 2].map((level) => make(id, level)))).join('  '));

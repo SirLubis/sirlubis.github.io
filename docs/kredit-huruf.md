@@ -10,6 +10,17 @@ website, asal teks lisensinya ikut. Teksnya ada di `public/lisensi-huruf.txt`.
 | `judul-cjk.woff2` | judul berbahasa Jepang dan Tionghoa | https://fonts.google.com/specimen/M+PLUS+Rounded+1c | The Rounded M+ Project Authors |
 | `judul-hindi.woff2` | judul berbahasa Hindi | https://fonts.google.com/specimen/Baloo+2 | The Baloo 2 Project Authors |
 
+## Catatan tempel
+
+Tulisan tangan di catatan tempel desktop: [Kalam](https://fonts.google.com/specimen/Kalam) buatan Indian Type Foundry, SIL Open
+Font License 1.1. Diambil dari paket [@fontsource/kalam](https://www.npmjs.com/package/@fontsource/kalam) 5.2.8 pada
+28 Desember 2026. Bahasa Jepang dan Tionghoa memakai huruf tulis yang sudah ada di komputer pengunjung.
+
+| Berkas | Dipakai untuk |
+|---|---|
+| `tangan-latin.woff2` | aksara Latin |
+| `tangan-hindi.woff2` | bahasa Hindi |
+
 ## Tulisan lainnya
 
 Semua tulisan selain judul memakai Segoe UI yang sudah ada di komputer pengunjung; berkasnya tidak disertakan. HP dan komputer

@@ -5,12 +5,15 @@ export interface ProjectFolder {
   set(filter: { query?: string; kind?: string | null }): void;
   /** Membuka satu karya di dalam foldernya. `null` kembali ke daftarnya. */
   open(slug: string | null): void;
-  readonly opened: boolean;
 }
+
+/** Pilihan "Semua" di HP bernilai kosong. */
+const kindOf = (value: string | undefined) => value || null;
 
 /**
  * Jendela Proyek sebagai folder: karyanya berupa berkas yang bisa disaring, diurutkan, dan dilihat rinciannya
- * di panel bawah. Yang diklik dibuka di jendela yang sama, dan panah kembali mengembalikannya ke daftar.
+ * di panel bawah. Yang diklik dibuka di jendela yang sama. Panah kembali mengembalikannya ke daftar, dan panah maju membuka
+ * lagi karya yang terakhir dibaca.
  */
 export function createProjectFolder(section: HTMLElement): ProjectFolder {
   const find = <T extends HTMLElement = HTMLElement>(selector: string) => section.querySelector<T>(selector);
@@ -24,13 +27,14 @@ export function createProjectFolder(section: HTMLElement): ProjectFolder {
   const content = find('[data-window-content]')!;
   const name = find('[data-folder-name]')!;
   const back = find<HTMLButtonElement>('[data-window-action="previous"]')!;
-  // Di luar sebuah karya, tulisannya diatur window-manager.ts.
-  back.dataset.label = back.getAttribute('aria-label')!;
-  const toList = find('[data-folder-back]')!.textContent!.trim();
+  const forward = find<HTMLButtonElement>('[data-window-action="next"]')!;
+  const forwardTo = forward.dataset.pattern!;
   const [folderBar, fileBar] = [find('[data-folder-bar]')!, find('[data-file-bar]')!];
   const nextButton = find<HTMLButtonElement>('[data-folder-next]')!;
   const details = all('[data-file-details]');
   const kindButtons = all('[data-kind][aria-pressed]');
+  /** HP: karya sebelum dan sesudahnya, di kiri dan kanan bola bumi. */
+  const turns = [...document.querySelectorAll<HTMLButtonElement>('[data-folder-turn]')];
   const sortButtons = all('[data-sort]');
   const viewButtons = all('[data-view-as]');
   const works = all('[data-file]').map((file) => {
@@ -53,6 +57,8 @@ export function createProjectFolder(section: HTMLElement): ProjectFolder {
   let query = '';
   let kind: string | null = null;
   let opened: string | null = null;
+  /** Karya yang terakhir dibaca, untuk panah maju. */
+  let last: string | null = null;
   /** Tempat gulirannya sebelum sebuah karya dibuka. */
   let scrolled = 0;
 
@@ -73,7 +79,7 @@ export function createProjectFolder(section: HTMLElement): ProjectFolder {
     }
     const visible = shown();
     if (!visible.some(({ file }) => file.hasAttribute('data-selected'))) select(visible[0]?.slug);
-    for (const button of kindButtons) button.setAttribute('aria-pressed', String(button.dataset.kind === kind));
+    for (const button of kindButtons) button.setAttribute('aria-pressed', String(kindOf(button.dataset.kind) === kind));
 
     const filtered = kind !== null || query.trim() !== '';
     status?.toggleAttribute('data-filtered', filtered && !isOpen);
@@ -87,24 +93,38 @@ export function createProjectFolder(section: HTMLElement): ProjectFolder {
     files.hidden = isOpen || visible.length === 0;
     folderBar.hidden = isOpen;
     fileBar.hidden = !isOpen;
-    nextButton.hidden = visible.length < 2;
+    for (const button of [nextButton, ...turns]) button.hidden = visible.length < 2;
     name.hidden = !isOpen;
     name.textContent = works.find(({ slug }) => slug === opened)?.title ?? '';
     section.toggleAttribute('data-file-open', isOpen);
-    back.setAttribute('aria-label', isOpen ? toList : back.dataset.label!);
+    back.disabled = !isOpen;
+    forward.disabled = isOpen || last === null;
   }
 
   function open(slug: string | null): void {
     if (slug === opened) return;
-    const last = opened;
-    if (last === null) scrolled = content.scrollTop;
+    const from = opened;
+    if (from === null) scrolled = content.scrollTop;
     // Karya di luar saringannya tetap bisa dituju dari jendela lain.
     if (slug && works.find((work) => work.slug === slug)?.file.hidden) set({ query: '', kind: null });
     opened = works.some((work) => work.slug === slug) ? slug : null;
-    if (opened) select(opened);
+    if (opened) {
+      last = opened;
+      select(opened);
+      const label = forwardTo.replace('{name}', works.find((work) => work.slug === opened)!.title);
+      forward.setAttribute('aria-label', label);
+      forward.title = label;
+    }
     update();
     content.scrollTop = opened ? 0 : scrolled;
-    if (!opened) works.find((work) => work.slug === last)?.link.focus({ preventScroll: true });
+    if (!opened) works.find((work) => work.slug === from)?.link.focus({ preventScroll: true });
+  }
+
+  /** Karya di sebelahnya, menurut urutan daftarnya. Dari yang terakhir kembali ke yang pertama. */
+  function turn(step: number): void {
+    const visible = shown();
+    const at = visible.findIndex(({ slug }) => slug === opened);
+    open(visible[(at + step + visible.length) % visible.length]!.slug);
   }
 
   function set(filter: { query?: string; kind?: string | null }): void {
@@ -134,7 +154,7 @@ export function createProjectFolder(section: HTMLElement): ProjectFolder {
   section.addEventListener('click', ({ target }) => {
     if (!(target instanceof Element)) return;
     const pressed = target.closest<HTMLElement>('[data-kind]')?.dataset.kind;
-    if (pressed) set({ kind: pressed === kind && !opened ? null : pressed });
+    if (pressed !== undefined) set({ kind: kindOf(pressed) === kind && !opened ? null : kindOf(pressed) });
     if (target.closest('[data-search-clear]')) set({ query: '', kind: null });
     const idea = target.closest<HTMLElement>('[data-search-idea]')?.dataset.searchIdea;
     if (idea) set({ query: idea, kind: null });
@@ -146,12 +166,14 @@ export function createProjectFolder(section: HTMLElement): ProjectFolder {
       files.dataset.view = view;
       for (const button of viewButtons) button.setAttribute('aria-pressed', String(button.dataset.viewAs === view));
     }
-    if (target.closest('[data-folder-back]')) open(null);
-    if (target.closest('[data-folder-next]')) {
-      const visible = shown();
-      open(visible[(visible.findIndex(({ slug }) => slug === opened) + 1) % visible.length]!.slug);
+    if (target.closest('[data-folder-back], [data-window-action="previous"]')) open(null);
+    if (target.closest('[data-window-action="next"]')) {
+      open(last);
+      back.focus();
     }
+    if (target.closest('[data-folder-next]')) turn(1);
   });
+  for (const button of turns) button.addEventListener('click', () => turn(Number(button.dataset.folderTurn)));
 
   for (const { link, slug } of works) {
     link.addEventListener('pointerenter', ({ pointerType }) => pointerType === 'mouse' && select(slug));
@@ -179,8 +201,5 @@ export function createProjectFolder(section: HTMLElement): ProjectFolder {
   return {
     set,
     open,
-    get opened() {
-      return opened !== null;
-    },
   };
 }

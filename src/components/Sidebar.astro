@@ -5,6 +5,8 @@ import { located } from '../lib/content';
 import { localePath, t, type Locale } from '../lib/i18n';
 import Clock from './Clock.astro';
 import Globe from './Globe.astro';
+import MoonGadget from './MoonGadget.astro';
+import PuzzleGadget from './PuzzleGadget.astro';
 import WeatherGadget from './WeatherGadget.astro';
 import WorksGadget from './WorksGadget.astro';
 
@@ -34,14 +36,21 @@ const places = [
 ].slice(0, 2);
 ---
 
-{/* Bilah gadget: jam, cuaca sebenarnya, karya yang bergantian, dan bola dunia. */}
-<aside class="sidebar" aria-label={ui['gadget.label']}>
-  <Clock lang={lang} />
+{/* Bilah gadget dua halaman (scripts/gadgets.ts): cuaca, karya, dan bola dunia, lalu Bulan dan puzzle. Jamnya selalu tampil. */}
+<aside class="sidebar" aria-label={ui['gadget.label']} data-gadgets data-page="1">
+  <Clock lang={lang}>
+    <button type="button" class="gadget-arrow" data-gadget-page="1" aria-label={ui['gadget.previousPage']} title={ui['gadget.previousPage']} disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 5.500 8 12l6.500 6.500" /></svg>
+    </button>
+    <button type="button" class="gadget-arrow" data-gadget-page="2" aria-label={ui['gadget.nextPage']} title={ui['gadget.nextPage']}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 5.500 16 12l-6.500 6.500" /></svg>
+    </button>
+  </Clock>
   <WeatherGadget lang={lang} />
   <WorksGadget site={site} lang={lang} />
   {
     places.length > 0 && (
-      <section class="gadget gadget-map" aria-label={ui['gadget.map']}>
+      <section class="gadget gadget-map" data-on="1" aria-label={ui['gadget.map']}>
         <div class="globe-room">
           <div class="globe" data-globe data-label={ui['gadget.globe']}>
             <Globe />
@@ -76,4 +85,6 @@ const places = [
       </section>
     )
   }
+  <MoonGadget lang={lang} />
+  <PuzzleGadget lang={lang} />
 </aside>

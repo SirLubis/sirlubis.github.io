@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { hasText, pictureFor, type WindowId } from '../lib/content';
+import { localePath, t, type Locale } from '../lib/i18n';
+import { shortName } from '../lib/short-name';
+import Icon from './Icon.astro';
+import MiniPlayer from './MiniPlayer.astro';
+import PhoneFace from './PhoneFace.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const { profile, featured, icons } = site;
+/** Yang tidak ada di raknya. Bagian yang belum ada isinya tidak ikut. */
+const ORDER: WindowId[] = ['unggulan', 'galeri', 'keahlian', 'tebak', 'bumi', 'musik', 'akuarium', 'lukis', 'pengalaman', 'sertifikat'];
+const SECTIONS: WindowId[] = ['unggulan', 'galeri', 'keahlian', 'pengalaman', 'sertifikat'];
+const apps = ORDER.filter((id) => !SECTIONS.includes(id) || (icons as WindowId[]).includes(id));
+const star = featured[0];
+const picture = star && pictureFor(star, 'unggulan');
+const hasNote = hasText(profile.about) || hasText(profile.seeking);
+const pages = [ui['apps.title'], ...(hasNote || star ? [ui['section.tentang']] : [])];
+---
+
+{/* Layar utama HP: dua halaman yang digeser, di atas rak kacanya. Geraknya di scripts/phone.ts. */}
+<div class="phone-home" role="group" aria-label={ui['phone.home']} tabindex="-1" data-phone-home data-focus>
+  <PhoneFace lang={lang} opens="clock-panel" />
+  <div class="home-pages" data-home-pages>
+    <section aria-label={pages[0]}>
+      <ul class="home-grid">
+        {apps.map((id, i) => (
+          <li style={`--i: ${i}`}>
+            <button type="button" data-open={id} class="home-icon">
+              <Icon name={id} size={64} />
+              {shortName(id, lang)}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+    {pages.length > 1 && (
+      <section aria-label={pages[1]}>
+        {hasNote && (
+          <div class="home-note">
+            {hasText(profile.about) && <p><b>{ui['note.hello']}</b> {t(profile.about!, lang)}</p>}
+            {hasText(profile.seeking) && <p><b>{ui['about.seeking']}:</b> {t(profile.seeking!, lang)}</p>}
+          </div>
+        )}
+        {star && (
+          <a class="home-star" href={localePath(import.meta.env.BASE_URL, lang, `proyek/${star.slug}/`)} data-project={star.slug}>
+            {picture && <Image src={picture.src} width={840} widths={[420, 840]} sizes="100vw" alt="" loading="lazy" />}
+            <span>
+              <strong>{t(star.title, lang)}</strong>
+              {hasText(star.summary) && <span>{t(star.summary!, lang)}</span>}
+            </span>
+          </a>
+        )}
+      </section>
+    )}
+  </div>
+  <div class="home-foot">
+    <MiniPlayer lang={lang} />
+    {pages.length > 1 && (
+      <div class="home-dots">
+        {pages.map((name, i) => (
+          <button type="button" data-home-dot aria-label={name} aria-current={i === 0 ? 'true' : undefined} />
+        ))}
+      </div>
+    )}
+  </div>
+</div>

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { enter, launch } from './enter';
 
 const LAPTOP = { width: 1366, height: 650 };
 const PHONE = { width: 390, height: 844 };
@@ -16,20 +17,19 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 async function goToDesktop(page: Page) {
   await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
   await page.goto('id/');
-  await page.locator('[data-event="sign-in"]').click();
-  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop');
+  await enter(page);
 }
 
 async function openGame(page: Page, mode: RegExp | null = /Kota Indonesia/) {
-  // Di HP, jendela Karya Unggulan menutupi ikonnya.
+  // Karya Unggulan yang terbuka sendiri bisa menutupi ikonnya.
   await page.keyboard.press('Escape');
-  await page.locator('.icons').getByRole('button', { name: 'Tebak Letak' }).click();
+  await launch(page, 'tebak');
   if (mode) await game(page).getByRole('button', { name: mode }).click();
 }
 
 /** Latar desktopnya benar-benar terunduh, bukan alamat yang berkasnya sudah tidak ada. */
-async function backdrop(page: Page): Promise<string> {
-  return desktop(page).evaluate(async (element) => {
+async function backdrop(page: Page, place = desktop(page)): Promise<string> {
+  return place.evaluate(async (element) => {
     const url = /url\("(.+?)"\)/.exec(getComputedStyle(element).backgroundImage)![1]!;
     const photo = new Image();
     photo.src = url;
@@ -48,7 +48,8 @@ for (const size of [LAPTOP, PHONE]) {
       const names = new Set<string>();
       for (let round = 1; round <= 5; round++) {
         await expect(page.locator('[data-guess-round]')).toHaveText(String(round));
-        await expect(ask(page)).toHaveText(/^Di mana .+\? Tunjuk di peta\.$/);
+        // Babak kedua dan keempat boleh memakai teka-teki.
+        await expect(ask(page)).toHaveText(round % 2 ? /^Di mana .+\? Tunjuk di peta\.$/ : /^Di mana .+\? Tunjuk di peta\.$|. Di mana letaknya\?$/);
         names.add((await ask(page).textContent())!);
         await map(page).click();
         await expect(ask(page)).toHaveText(/meleset [\d.]+ km, nilai [\d.]+$|^Tepat!/);
@@ -108,15 +109,15 @@ test('Tebak Letak bisa dimainkan dengan papan ketik', async ({ page }) => {
   await expect(next(page)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(map(page)).toBeFocused();
-  await expect(ask(page)).toHaveText(/^Di mana/);
+  await expect(ask(page)).toHaveText(/Di mana/);
 });
 
-test('empat permainan bisa dipilih, dan rekornya disimpan sendiri-sendiri', async ({ page }) => {
+test('enam permainan bisa dipilih, dan rekornya disimpan sendiri-sendiri', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('tebak-terbaik-dunia', '4700'));
   await goToDesktop(page);
   await openGame(page, null);
   const modes = game(page).locator('[data-guess-mode]');
-  await expect(modes).toHaveCount(4);
+  await expect(modes).toHaveCount(6);
   await expect(page.locator('[data-guess-record="dunia"]')).toHaveText('4.700');
   await expect(page.locator('[data-guess-record="dunia"] img')).toHaveAttribute('src', /medali-emas/);
   await expect(page.locator('[data-guess-record="kota"]')).toBeHidden();
@@ -124,6 +125,73 @@ test('empat permainan bisa dipilih, dan rekornya disimpan sendiri-sendiri', asyn
   await expect(page.locator('[data-guess-land="world"]')).toBeVisible();
   await expect(page.locator('[data-guess-land="near"]')).toBeHidden();
   await expect(map(page)).toHaveAttribute('aria-label', /dunia/);
+});
+
+for (const size of [LAPTOP, PHONE]) {
+  test(`Tebak bendera: menunjuk negaranya, lalu memilih benderanya, di ${size.width}x${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await goToDesktop(page);
+    await openGame(page, /Tebak bendera/);
+    const [flag, options, land] = [page.locator('[data-guess-photo]'), page.locator('[data-guess-option]'), page.locator('[data-guess-shape]')];
+    for (let round = 1; round <= 5; round++) {
+      if (round % 2) {
+        await expect(ask(page)).toHaveText(/^Bendera negara mana ini\?/);
+        await expect(flag).toBeVisible();
+        expect(await flag.evaluate((image: HTMLImageElement) => image.decode().then(() => image.naturalWidth))).toBe(360);
+        await expect(options.first()).toBeHidden();
+        await map(page).click();
+        await expect(ask(page)).toHaveText(/meleset [\d.]+ km, nilai [\d.]+$|^Tepat/);
+      } else {
+        const name = /^Yang mana bendera (.+)\?$/.exec((await ask(page).textContent())!)![1]!;
+        await expect(flag).toBeHidden();
+        await expect(options.first()).toBeFocused();
+        // Sebelum dijawab, namanya tidak dibocorkan.
+        for (const option of await options.all()) await expect(option).toHaveAccessibleName(/^Bendera \d$/);
+        const frame = (await page.locator('[data-window="tebak"] .window-content').boundingBox())!;
+        for (const option of await options.all()) {
+          const box = (await option.boundingBox())!;
+          expect(box.x).toBeGreaterThanOrEqual(frame.x);
+          expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+          expect(box.y + box.height).toBeLessThanOrEqual(frame.y + frame.height);
+        }
+        await options.nth(round - 2).click();
+        await expect(options.filter({ hasText: name })).toHaveClass(/is-right/);
+        await expect(page.locator('[data-guess-status]')).toHaveText(new RegExp(`^(Benar!|Belum tepat\\.).+${name}`));
+      }
+      await next(page).click();
+    }
+    await expect(page.locator('[data-guess-total]')).toBeVisible();
+    await expect(options.first()).toBeHidden();
+    await expect(land).toHaveAttribute('d', '');
+  });
+}
+
+test('petunjuk di pilihan bendera menyisakan dua', async ({ page }) => {
+  await goToDesktop(page);
+  await openGame(page, /Tebak bendera/);
+  await map(page).click();
+  await next(page).click();
+  await page.locator('[data-guess-hint]').click();
+  await expect(page.locator('[data-guess-hint]')).toBeDisabled();
+  await expect(page.locator('[data-guess-option]:enabled')).toHaveCount(2);
+  const name = /^Yang mana bendera (.+)\?$/.exec((await ask(page).textContent())!)![1]!;
+  await page.locator('[data-guess-option]:enabled').first().click();
+  // Yang benar tidak pernah ikut disingkirkan.
+  await expect(page.locator('[data-guess-option].is-right')).toHaveText(name);
+});
+
+test('Campuran berpindah peta dan bisa dimainkan sampai skornya', async ({ page }) => {
+  await goToDesktop(page);
+  await openGame(page, /Campuran/);
+  const maps = new Set<boolean>();
+  for (let round = 1; round <= 5; round++) {
+    maps.add(await page.locator('[data-guess-land="world"]').isVisible());
+    const pick = page.locator('[data-guess-option]').first();
+    await ((await pick.isVisible()) ? pick : map(page)).click();
+    await next(page).click();
+  }
+  expect(maps.size).toBe(2);
+  await expect(page.locator('[data-guess-list] li')).toHaveCount(5);
 });
 
 test('petunjuk melingkari tempatnya, dan jumlahnya terbatas', async ({ page }) => {
@@ -147,7 +215,10 @@ test('petunjuk melingkari tempatnya, dan jumlahnya terbatas', async ({ page }) =
 test('foto satelit yang ditebak bisa dilihat di Jelajah Bumi', async ({ page }) => {
   await page.route(/open-meteo/, (route) => route.abort());
   await goToDesktop(page);
-  await openGame(page, /Foto satelit/);
+  await openGame(page, null);
+  // Hanya sebagian fotonya punya tempat di Jelajah Bumi; yang pertama di daftarnya punya.
+  await page.evaluate(() => (Math.random = () => 0));
+  await game(page).getByRole('button', { name: /Foto satelit/ }).click();
   await expect(page.locator('[data-guess-photo]')).toBeVisible();
   await expect(ask(page)).toHaveText(/^Foto ini diambil di mana/);
   await map(page).click();
@@ -184,8 +255,10 @@ for (const [size, day, night] of [[LAPTOP, 'rumput', 'malam'], [PHONE, 'rumput-h
   test(`latar pilihan dipakai dan diingat di ${size.width}x${size.height}`, async ({ page }) => {
     await page.setViewportSize(size);
     await goToDesktop(page);
-    expect(await backdrop(page)).toBe(day);
-    await page.getByRole('button', { name: 'Mulai', exact: true }).click();
+    // Siangnya di HP adalah pemandangan yang diterbitkan dari layar kuncinya.
+    const start = page.locator(size === PHONE ? '#phone-orb' : '#start-button');
+    expect(await backdrop(page, size === PHONE ? page.locator('.phone-day') : desktop(page))).toBe(day);
+    await start.click();
     await page.locator('.start-menu [data-open="latar"]').click();
     await win(page, 'Ganti Latar').getByRole('button', { name: 'Malam' }).click();
     await expect(desktop(page)).toHaveAttribute('data-latar', 'malam');
@@ -193,9 +266,8 @@ for (const [size, day, night] of [[LAPTOP, 'rumput', 'malam'], [PHONE, 'rumput-h
 
     await page.reload();
     await expect(desktop(page)).toHaveAttribute('data-latar', 'malam');
-    await page.locator('[data-event="sign-in"]').click();
-    await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop');
-    await page.getByRole('button', { name: 'Mulai', exact: true }).click();
+    await enter(page);
+    await start.click();
     await page.locator('.start-menu [data-open="latar"]').click();
     await win(page, 'Ganti Latar').getByRole('button', { name: 'Siang' }).click();
     await expect(desktop(page)).not.toHaveAttribute('data-latar');
@@ -216,7 +288,7 @@ test.describe('menu klik kanan', () => {
   test('terbuka di latar kosong, bisa dipakai dengan panah, dan ditutup Escape', async ({ page }) => {
     await goToDesktop(page);
     await page.keyboard.press('Escape');
-    await page.mouse.click(560, 200, { button: 'right' });
+    await page.mouse.click(700, 200, { button: 'right' });
     await expect(menu(page)).toBeVisible();
     await expect(menu(page).getByRole('menuitem', { name: 'Segarkan' })).toBeFocused();
     await page.keyboard.press('ArrowUp');
@@ -247,7 +319,7 @@ test.describe('menu klik kanan', () => {
   test('menyeret di latar memilih ikon yang tersentuh, tanpa menyorot tulisan', async ({ page }) => {
     await goToDesktop(page);
     await page.keyboard.press('Escape');
-    await page.mouse.move(500, 90);
+    await page.mouse.move(900, 90);
     await page.mouse.down();
     await page.mouse.move(30, 330, { steps: 5 });
     await expect(page.locator('.selection')).toBeVisible();
@@ -255,7 +327,7 @@ test.describe('menu klik kanan', () => {
     expect(await page.evaluate(() => String(getSelection()))).toBe('');
     await page.mouse.up();
     await expect(page.locator('.selection')).toHaveCount(0);
-    await page.mouse.click(560, 300);
+    await page.mouse.click(900, 300);
     await expect(page.locator('.icons [data-picked]')).toHaveCount(0);
   });
 });
@@ -334,7 +406,8 @@ test.describe('layar Selamat datang', () => {
       await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
       await page.goto('id/');
       await page.locator('[data-event="sign-in"]').click();
-      await expect(page.locator('body')).toHaveAttribute('data-stage', 'welcome');
+      await expect(page.locator('body')).toHaveClass(/is-dawning/);
+      await page.waitForTimeout(800);
       if (way === 'klik') await page.mouse.click(400, 300);
       else await page.keyboard.press('Space');
       await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop', { timeout: 700 });

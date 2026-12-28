@@ -27,11 +27,13 @@ const star = (x: number, y: number, r: number, inner: number, tips: number, turn
     }),
   );
 /** Sinar yang menyebar sampai ke luar bidangnya. */
+// Sinarnya mulai sedikit dari pusatnya: belasan segitiga yang bertemu di satu titik bisa membuat kartu grafis browser mogok.
 const rays = (x: number, y: number, many: number, turn = 0) =>
   Array.from({ length: many }, (_, i) => {
     const a = turn + (i * 2 * Math.PI) / many;
     const wide = Math.PI / many / 2;
-    return dots([[x, y], [x + 60 * Math.cos(a - wide), y + 60 * Math.sin(a - wide)], [x + 60 * Math.cos(a + wide), y + 60 * Math.sin(a + wide)]]);
+    const at = (far: number, angle: number): [number, number] => [x + far * Math.cos(angle), y + far * Math.sin(angle)];
+    return dots([at(1, a - wide), at(60, a - wide), at(60, a + wide), at(1, a + wide)]);
   }).join('');
 /** Kelopak dari (x, y) ke arah `turn`. */
 const petal = (x: number, y: number, long: number, wide: number, turn: number) => {
@@ -55,6 +57,31 @@ export const COVERS: Readonly<Record<string, Cover>> = {
   elevator: {
     paper: ['#ffffff', '#c9f0ff'], hues: ['#12a9e2', '#ffc21a', '#7ac70c', '#ff5fa8'], ink: '#05456b',
     shapes: [[rays(24, 48, 12), 'w'], ['M8 10h32v38H8z', 'k'], ['M10.500 12.500h9V48h-9zM28.500 12.500h9V48h-9z', 1], ['M19.500 12.500h9V48h-9z', 'w'], [dots([[24, 18], [29.500, 25], [18.500, 25]]) + dots([[24, 27], [29.500, 34], [18.500, 34]]) + dots([[24, 36], [29.500, 43], [18.500, 43]]), 3], [circle(18, 5.5, 2) + circle(24, 5.5, 2) + circle(30, 5.5, 2), 2]],
+  },
+  // Ubur-ubur yang naik ke cahaya.
+  underwater: {
+    paper: ['#ffffff', '#a6f0ee'], hues: ['#007f9e', '#3fe0d0', '#ff7ab8', '#ffe45c'], ink: '#023f52',
+    shapes: [[rays(24, -8, 11, 0.1), 1], [[13, 19, 25, 31].map((x, i) => `M${x} 23q${i % 2 ? 6 : -6} 6 0 12t0 12h3.500q${i % 2 ? -5 : 5}-6 0-12t0-12z`).join(''), 'w'], ['M8 24C8 12 15 6 24 6s16 6 16 18c-3 3-5 3-8 0-3 3-5 3-8 0-3 3-5 3-8 0-3 3-5 3-8 0z', 2], ['M13 19c1-5 4-8 8-9-3 3-4 6-4.500 9z', 'w'], [ring(41, 34, 3.400, 1.200) + ring(6, 38, 2.600, 1), 3]],
+  },
+  // Dua kaus kaki, dua-duanya kiri.
+  socks: {
+    paper: ['#ffffff', '#ffe0ec'], hues: ['#ff5c93', '#22b8e6', '#ffd21a', '#7ac70c'], ink: '#6b0f36',
+    shapes: [[rays(24, 24, 12), 'w'], ['M9 6h11v20c0 5 1 6 4 9 3 4-3 8-8 5-5-3-7-7-7-13z', 1], ['M9 6h11v4.500H9zM9 15h11v3.500H9z', 'w'], ['M9 23h11v3.500H9z', 2], ['M28 6h11v20c0 5 1 6 4 9 3 4-3 8-8 5-5-3-7-7-7-13z', 3], ['M28 6h11v4.500H28zM28 15h11v3.500H28z', 'w'], ['M28 23h11v3.500H28z', 2]],
+  },
+  // Botol mustar di rak toko.
+  mustard: {
+    paper: ['#ffffff', '#fff0b8'], hues: ['#ffb400', '#e8322b', '#2aa84a', '#1b8fd6'], ink: '#5c3600',
+    shapes: [[rays(24, 20, 16), 'w'], ['M0 41h48v7H0z', 'k'], ['M22.500 4h3l1.500 7h-6z', 1], ['M17 11h14v3.500H17z', 'k'], ['M17 14.500h14c3 4 4 7 4 12V41H13V26.500c0-5 1-8 4-12z', 0], ['M13 24h22v11H13z', 'w'], [star(24, 29.500, 4.500, 2, 5), 1], ['M2 27h8v14H2zM38 27h8v14h-8z', 2], ['M2 31h8v5H2zM38 31h8v5h-8z', 'w']],
+  },
+  // Bunyi yang terlihat sebagai warna.
+  synesthesia: {
+    paper: ['#ffffff', '#e6dcff'], hues: ['#6a35d9', '#ff3f9a', '#19c8e8', '#c4f01e'], ink: '#2c0f66',
+    shapes: [[circle(17, 18, 13), 1], [circle(31, 18, 13), 2], [circle(24, 31, 13), 3], [circle(24, 23, 6.500), 'w'], [note(25.500, 24, 1.500), 'k'], [circle(5, 41, 2.500) + circle(43, 41, 3.500) + circle(43, 4, 2), 'w']],
+  },
+  // Kepingan salju bersayap.
+  snowfield: {
+    paper: ['#ffffff', '#d5e8ff'], hues: ['#2f6fd6', '#8fd0ff', '#ff9d3c', '#0a3f86'], ink: '#0a2f66',
+    shapes: [[wave(38, 6, 0.8), 'w'], [flower(24, 21, 6, 19, 2.200, Math.PI / 6), 'w'], [Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + (i * Math.PI) / 3; return petal(24 + 9 * Math.cos(a), 21 + 9 * Math.sin(a), 7, 1.500, a + 0.8) + petal(24 + 9 * Math.cos(a), 21 + 9 * Math.sin(a), 7, 1.500, a - 0.8); }).join(''), 1], [circle(24, 21, 4), 2], [wave(43, 5, -0.6), 3]],
   },
   // Lumba-lumba yang menyelam di antara gelembung.
   deepdive: {

@@ -10,6 +10,7 @@ import {
   focus,
   minimize,
   move,
+  only,
   open,
   placement,
   replace,
@@ -251,5 +252,26 @@ describe('alone', () => {
     const ws = minimize(open(alone(three(), 'tentang'), 'proyek'), 'proyek');
     const back = alone(focus(ws, 'tentang'), 'tentang');
     expect(back.filter((win) => win.minimized).map((win) => win.id)).toEqual(['proyek']);
+  });
+});
+
+describe('only', () => {
+  const three = () => open(open(open([], 'tentang'), 'proyek'), 'galeri');
+
+  test('HP: satu aplikasi yang terlihat, yang lain tetap berjalan di belakangnya', () => {
+    const ws = only(three(), 'tentang');
+    expect(ws).toHaveLength(3);
+    expect(ws.filter((win) => !win.minimized).map((win) => win.id)).toEqual(['tentang']);
+    expect(activeId(ws)).toBe('tentang');
+  });
+
+  test('aplikasi yang belum terbuka ikut dibuka', () => {
+    expect(activeId(only(three(), 'musik'))).toBe('musik');
+  });
+
+  test('tanpa aplikasi: layar utama, dan tidak ada yang ditutup', () => {
+    const ws = only(three(), null);
+    expect(ws).toHaveLength(3);
+    expect(activeId(ws)).toBeNull();
   });
 });

@@ -20,7 +20,7 @@ const works = site.projects.flatMap((project) => {
 
 {
   works.length > 0 && (
-    <section class="gadget gadget-works" data-slides aria-label={ui['section.proyek']}>
+    <section class="gadget gadget-works" data-on="1" data-slides aria-label={ui['section.proyek']}>
       <ul>
         {works.map(({ slug, title, summary, image }, i) => (
           <li data-slide data-current={i === 0 ? '' : undefined} inert={i > 0}>

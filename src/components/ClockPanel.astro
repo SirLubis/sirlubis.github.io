@@ -42,7 +42,19 @@ const ui = UI[lang];
       </table>
     </div>
     <div class="clock-big" data-clock>
-      <ClockFace id="big-clock" />
+      <div
+        class="clock-wheel"
+        role="slider"
+        tabindex="0"
+        aria-label={ui['clock.turn']}
+        aria-valuemin="0"
+        aria-valuemax="1439"
+        aria-valuenow="0"
+        data-tip={ui['clock.tip']}
+        data-time-wheel
+      >
+        <ClockFace id="big-clock" />
+      </div>
       <p><time data-clock-time="full"></time></p>
     </div>
     <p class="clock-far" data-calendar-far hidden></p>

@@ -1,10 +1,11 @@
 import { t, type Locale, type LocalizedText } from './i18n';
 
-/** Huruf besar, aksen, dan lebar huruf (ＰＤＦ) disamakan. Tanda baca Hindi dan Jepang tetap. */
+/** Huruf besar, aksen, tanda petik, dan lebar huruf (ＰＤＦ) disamakan. Tanda baca Hindi dan Jepang tetap. */
 function simplify(text: string): string {
   return text
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[‘’`´]/g, "'")
     .toLowerCase();
 }
 

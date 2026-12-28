@@ -1,0 +1,40 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { accountNote } from '../lib/content';
+import { localePath, type Locale } from '../lib/i18n';
+import LanguageLinks from './LanguageLinks.astro';
+import PhoneFace from './PhoneFace.astro';
+import SoundButton from './SoundButton.astro';
+
+interface Props {
+  profile: Site['profile'];
+  lang: Locale;
+}
+
+const { profile, lang } = Astro.props;
+const ui = UI[lang];
+---
+
+{/* Layar kunci HP: digeser ke atas, mataharinya terbit mengikuti jarinya (scripts/phone-lock.ts). */}
+<div class="phone-lock" data-phone-lock>
+  <PhoneFace lang={lang} />
+  <div class="lock-who" data-lock-words>
+    <h1>{profile.name}</h1>
+    <p>{accountNote(profile, lang)}</p>
+  </div>
+  <button type="button" class="lock-open" data-lock-open data-lock-words data-focus data-sound="none">
+    <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 9l5-5 5 5"></path></svg>
+    {ui['lock.open']}
+  </button>
+  <div class="lock-bar" data-lock-words data-lock-bar>
+    <div class="lock-language">
+      <button type="button" id="lock-language" aria-expanded="false" aria-controls="lock-languages">
+        <span class="visually-hidden">{ui['login.language']}: </span>{ui['language.name']}
+      </button>
+      <div id="lock-languages" class="language-menu" hidden><LanguageLinks lang={lang} /></div>
+    </div>
+    <SoundButton lang={lang} />
+    <a href={localePath(import.meta.env.BASE_URL, lang, 'ringkas/')}>{ui['compact.title']}</a>
+  </div>
+</div>

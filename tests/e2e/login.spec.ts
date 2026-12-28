@@ -15,7 +15,8 @@ test('akun pemilik berisi nama dan pendidikan, dan seluruh kotaknya bisa diklik'
   await expect(signIn(page)).toContainText('Muhammad Rafie Nasir Lubis');
   await expect(signIn(page)).toContainText('Geografi, Universitas Indonesia');
   await signIn(page).click({ position: { x: 6, y: 20 } });
-  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop');
+  // Diklik seketika: paginya menunggu gambarnya siap dulu, jadi bisa lebih dari lima detik.
+  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop', { timeout: 10_000 });
 });
 
 test('akun Tamu langsung menuju versi ringkas', async ({ page }) => {
@@ -30,7 +31,6 @@ test('judul, akun pemilik, lalu jalan pintas tamu, berurutan ke bawah di semua l
   const title = page.getByRole('heading', { name: 'Portofolio' });
   for (const [width, height] of [
     [1366, 650],
-    [390, 844],
     [844, 390],
     [768, 1024],
   ] as const) {
@@ -51,14 +51,10 @@ for (const [width, height] of [
   [1366, 650],
   [1440, 810],
   [1920, 950],
-  [390, 844],
-  [360, 640],
   [768, 1024],
   [1024, 768],
   [844, 390],
   [780, 360],
-  [667, 375],
-  [640, 360],
 ]) {
   test(`login muat tanpa digulir di ${width}x${height}, semua bahasa`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -72,7 +68,7 @@ for (const [width, height] of [
           if (scrollWidth > innerWidth || scrollHeight > innerHeight) found.push(`${lang}: menggulir`);
 
           const login = document.querySelector('[data-screen="login"]')!;
-          const parts = [...login.querySelectorAll('h1, .account, .account-guest, .languages a, .login-bar button')];
+          const parts = [...login.querySelectorAll('h1, .account, .account-guest, .languages a, .login-bar button')].filter((part) => part.getClientRects().length > 0);
           const boxes = parts.map((part) => ({ part, box: part.getBoundingClientRect() }));
           for (const { part, box } of boxes) {
             const name = `${lang}: ${part.textContent?.trim().slice(0, 20) || part.className}`;
@@ -100,15 +96,9 @@ for (const [width, height] of [
 
 test('login dan selamat datang memakai pemandangan desktopnya pada malam hari', async ({ page }) => {
   await goToLogin(page);
-  for (const [width, picture] of [
-    [1366, /\/malam\.\w/],
-    [390, /\/malam-hp\.\w/],
-  ] as const) {
-    await page.setViewportSize({ width, height: 800 });
-    for (const screen of ['login', 'welcome']) {
-      await expect(page.locator(`[data-screen="${screen}"]`)).toHaveCSS('background-image', picture);
-    }
-  }
+  for (const screen of ['login', 'welcome']) await expect(page.locator(`[data-screen="${screen}"]`)).toHaveCSS('background-image', /\/malam\.\w/);
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(page.locator('.phone-night')).toHaveCSS('background-image', /\/malam-hp\.\w/);
 });
 
 for (const { name, width, height, limit, backgrounds } of [
@@ -120,7 +110,7 @@ for (const { name, width, height, limit, backgrounds } of [
     await page.goto('id/', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'Nyalakan', exact: true }).click();
     await page.getByRole('button', { name: 'Lewati' }).click();
-    await expect(signIn(page)).toBeVisible();
+    await expect(name === 'HP' ? page.locator('[data-lock-open]') : signIn(page)).toBeVisible();
     await page.waitForLoadState('networkidle');
     const sizes = new Map(
       await page.evaluate(() =>
@@ -134,8 +124,9 @@ for (const { name, width, height, limit, backgrounds } of [
     expect(names.filter((file) => /^(aurora|malam|rumput)/.test(file)).sort()).toEqual(backgrounds);
     expect([...sizes].filter(([, size]) => size === 0)).toEqual([]);
 
-    // Latar desktop diambil lebih awal, tetapi bukan bagian layar Power atau login.
-    const total = names.reduce((sum, file) => sum + (file.startsWith('rumput') ? 0 : sizes.get(file)!), 0);
+    // Latar desktop diambil lebih awal, tetapi bukan bagian layar Power atau login. Di HP senja dan batas kotanya
+    // diambil setelah layar kuncinya tampil.
+    const total = names.reduce((sum, file) => sum + (/^(rumput|senja-hp|topeng-hp)/.test(file) ? 0 : sizes.get(file)!), 0);
     test.info().annotations.push({ type: 'ukuran', description: String(total) });
     expect(total).toBeLessThanOrEqual(limit);
   });

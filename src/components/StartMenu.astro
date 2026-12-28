@@ -9,6 +9,8 @@ import Avatar from './Avatar.astro';
 import Icon from './Icon.astro';
 import LanguageLinks from './LanguageLinks.astro';
 import SearchBox from './SearchBox.astro';
+import PowerButtons from './PowerButtons.astro';
+import SoundButton from './SoundButton.astro';
 import StartItem from './StartItem.astro';
 
 interface Props {
@@ -31,7 +33,7 @@ const others: WindowId[] = [...site.icons.filter((icon) => !MAIN.includes(icon))
 <div id="start-menu" class="start-menu" hidden>
   {/* Diisi dan ditampilkan oleh scripts/start-search.ts. */}
   <div class="start-left">
-    <SearchBox lang={lang} start />
+    <SearchBox lang={lang} finds="start" />
     <p
       class="visually-hidden"
       role="status"
@@ -99,19 +101,23 @@ const others: WindowId[] = [...site.icons.filter((icon) => !MAIN.includes(icon))
       others.length > 0 && (
         <ul class="start-others">
           {others.map((icon) => (
-            <li class:list={{ 'narrow-only': icon === 'sampah' }}>
+            <li class:list={{ 'narrow-only': icon === 'sampah', 'wide-only': icon !== 'sampah' && icon !== 'latar' }}>
               <button type="button" data-open={icon}>
+                {(icon === 'latar' || icon === 'sampah') && <Icon name={icon} size={32} />}
                 {ui[`section.${icon}`]}
               </button>
             </li>
           ))}
+          <li class="wide-only">
+            <button type="button" data-notes-open>{ui['note.title']}</button>
+          </li>
         </ul>
       )
     }
     <ul>
       {
         profile.cvFile && (
-          <li>
+          <li class="wide-only">
             <a href={cvPath(profile, lang, import.meta.env.BASE_URL)}>{ui['cv.view']}</a>
           </li>
         )
@@ -119,13 +125,18 @@ const others: WindowId[] = [...site.icons.filter((icon) => !MAIN.includes(icon))
       {
         profile.github && (
           <li>
-            <a href={profile.github}>GitHub</a>
+            <a href={profile.github}><Icon name="kode" size={32} />GitHub</a>
           </li>
         )
       }
-      <li><a href={localePath(import.meta.env.BASE_URL, lang, 'ringkas/')}>{ui['compact.title']}</a></li>
+      <li><a href={localePath(import.meta.env.BASE_URL, lang, 'ringkas/')}><Icon name="ringkas" size={32} />{ui['compact.title']}</a></li>
     </ul>
     <LanguageLinks lang={lang} />
-    <button type="button" class="blue-button" data-event="shut-down">{ui['shutdown.action']}</button>
+    {/* HP: bilah tugasnya tidak ada, jadi suaranya diatur di sini. */}
+    <div class="start-sound" data-stay>
+      <SoundButton lang={lang} />
+      <input type="range" min="0" max="100" value="50" aria-label={ui['sound.volume']} data-volume />
+    </div>
+    <PowerButtons lang={lang} named />
   </div>
 </div>

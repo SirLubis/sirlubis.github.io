@@ -2,6 +2,7 @@ import { SCENES, sceneAt, type SceneId } from '../lib/citra';
 import { flight, INDONESIA, locate, opposite, project, rotate, scaleBar, shortest, sunOver, turn, type Point, type View } from '../lib/globe';
 import { pointUrl, readWeather } from '../lib/weather';
 import { dateOf, type Quake } from '../lib/quakes';
+import { onPhone } from './on-phone';
 import { setupQuakes } from './quakes';
 import { reliefWorks, setupRelief } from './relief';
 import { createShaderSoon, type Shader } from './shader';
@@ -610,15 +611,26 @@ export function setupEarth(frame: HTMLElement, still: () => boolean, hang: (url:
   const back = frame.querySelector<HTMLButtonElement>('[data-earth-back]')!;
   const screen = app.querySelector<HTMLElement>('[data-relief]')!;
   const leave = screen.querySelector<HTMLElement>('[data-relief-leave]')!;
+  /** Di HP daftar tempatnya satu halaman sendiri, di atas langitnya. */
+  const listing = (open: boolean) => void app.toggleAttribute('data-listing', open);
   back.addEventListener('click', () => {
     if (relief.opened) return leave.click();
+    if (app.hasAttribute('data-listing')) {
+      listing(false);
+      return find('list').focus({ preventScroll: true });
+    }
     stopQuakes();
     canvas.focus({ preventScroll: true });
     wake();
   });
-  const changed = new MutationObserver(() => (back.hidden = screen.hidden && !app.hasAttribute('data-quakes')));
+  const changed = new MutationObserver(() => (back.hidden = screen.hidden && !app.hasAttribute('data-quakes') && !app.hasAttribute('data-listing')));
   changed.observe(screen, { attributeFilter: ['hidden'] });
-  changed.observe(app, { attributeFilter: ['data-quakes'] });
+  changed.observe(app, { attributeFilter: ['data-quakes', 'data-listing'] });
+  find('list').addEventListener('click', () => {
+    listing(true);
+    (buttons[picked] ?? buttons[0])?.focus();
+  });
+  onPhone.addEventListener('change', () => listing(false));
 
   function stopQuakes(): void {
     if (!quakes.on) return;
@@ -635,6 +647,10 @@ export function setupEarth(frame: HTMLElement, still: () => boolean, hang: (url:
 
   function pick(i: number): void {
     stopQuakes();
+    if (app.hasAttribute('data-listing')) {
+      listing(false);
+      canvas.focus({ preventScroll: true });
+    }
     picked = picked === i ? -1 : i;
     buttons.forEach((button, n) => button.setAttribute('aria-pressed', String(n === picked)));
     pins.forEach((pin, n) => pin.toggleAttribute('data-picked', n === picked));
@@ -854,6 +870,7 @@ export function setupEarth(frame: HTMLElement, still: () => boolean, hang: (url:
   });
   // Ditutup dengan X: berikutnya mulai lagi dari awal.
   frame.addEventListener('window-close', () => {
+    listing(false);
     relief.close();
     stopQuakes();
     if (measuring) commands('measure').click();

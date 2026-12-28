@@ -1,11 +1,11 @@
-import { ENTER_MS } from '../lib/camera';
+import { ENTER_MS, LEAVE_MS } from '../lib/camera';
 import { handAngles, SPIN_MS, spun } from '../lib/clock';
 import { dimmed } from '../lib/curtain';
 import {
   hoursOf, LAMP_MS, lampLevel, lightOn, moodAt, moonPhase, screenLevel, type Color, type Mood, type Spot,
 } from '../lib/daylight';
 import { HANGING, HANGING_TALL, TALL, WIDE } from '../lib/photo';
-import { withVisitor, type PostLine } from '../lib/post';
+import { POST_END, withVisitor, type PostLine } from '../lib/post';
 import type { Stage } from '../lib/stage';
 import { between, flashAt, weathered, type Weather } from '../lib/weather';
 import { createCamera } from './camera';
@@ -34,6 +34,8 @@ const POSTER: Spot = { window: 0.32, room: 0.55, lamp: 0.005, screen: 0.018 };
 const MIDAIR: Spot = { window: 0.34, room: 0.54, lamp: 0.13, screen: 0.12 };
 const POSTER_ABOVE: Spot = { window: 0.13, room: 0.47, lamp: 0.003, screen: 0.028 };
 /** Tata letak yang memperlihatkan monitornya. Sama dengan di aero.css. */
+/** Kameranya keluar dari layar monitor, kembali ke meja. */
+const LEAVING: readonly Stage[] = ['shutdown', 'sleep'];
 const MONITOR_SHOWN = window.matchMedia('(max-aspect-ratio: 27/25), (min-width: 30.01rem)');
 
 function find<T extends HTMLElement>(selector: string): T {
@@ -121,7 +123,8 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
 
   function screen(now: number): number {
     if (stage === 'boot') return still() ? 0 : screenLevel(now - stageAt);
-    if (stage === 'shutdown') return still() || now - stageAt > (MONITOR_SHOWN.matches ? 1500 : 900) ? 0 : 1.3;
+    if (stage === 'waking') return still() ? 0 : Math.min(1.3, screenLevel(now - stageAt));
+    if (LEAVING.includes(stage)) return still() || now - stageAt > (MONITOR_SHOWN.matches ? 1500 : 900) ? 0 : 1.3;
     if (!MONITOR_SHOWN.matches) return 0;
     return now < flickerTo && !still() ? 1 + Math.sin(now * 0.11) * 0.85 * ((flickerTo - now) / 1300) : 1;
   }
@@ -195,6 +198,9 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
     paintScenery(now, mood);
   }
 
+  /** Sudah tidur dan kameranya sudah kembali ke meja: ruangannya digambar seperti saat menunggu dinyalakan. */
+  const settled = (now: number) => stage === 'power' || (stage === 'sleep' && now - stageAt > LEAVE_MS + 300);
+
   function step(now: number): void {
     frame = requestAnimationFrame(step);
     if (late < LATE_LIMIT) late = now - lastStep > LATE_MS ? late + 1 : 0;
@@ -212,15 +218,15 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
     // Yang dibandingkan gambar terakhirnya, supaya keadaan akhirnya tergambar walaupun browser tersendat.
     const changing =
       pulling || spinAt !== undefined || lightAt - lampAt < LAMP_MS || lightAt - skyAt < SHIFT_MS || lightAt < flickerTo ||
-      stage !== 'power';
+      !settled(now);
     // Kilatnya sampai ke dinding, dan sesudahnya sekali lagi tanpa kilat.
     const flashing = flash(now).level > 0 || flash(lightAt).level > 0;
     if (changing || flashing || now - lightAt > 10_000) paintLight(now, mood);
     const pause = late < LATE_LIMIT || changing ? FRAME_MS : 10_000;
-    if (stage === 'power' && now - sceneryAt >= pause) {
+    if (settled(now) && now - sceneryAt >= pause) {
       sceneryAt = now;
       paintScenery(now, mood);
-    } else if (pulling || stage !== 'power') {
+    } else if (pulling || !settled(now)) {
       paintCurtain(now, mood);
     }
   }
@@ -244,7 +250,7 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
     }
     // Tanpa WebGL2 atau gambarnya, ruangannya tetap seperti di foto: siang hari.
     room.classList.toggle('is-plain', !scenery);
-    if (stage === 'power' || stage === 'shutdown') paint();
+    if (stage === 'power' || LEAVING.includes(stage)) paint();
     room.classList.remove('is-dark');
   }
 
@@ -258,7 +264,7 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
     curtain = next;
     curtain?.drape.rest(shut);
     room.classList.toggle('has-curtain', Boolean(curtain));
-    if (stage === 'power' || stage === 'shutdown') paint();
+    if (stage === 'power' || LEAVING.includes(stage)) paint();
   }
 
   /** Pengunjung yang langsung ke login atau desktop tidak ikut menunggu ruangannya. */
@@ -275,6 +281,24 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
     post = createPost(text, visitor ? withVisitor(lines, visitor) : lines, find('.boot .tube-main img'));
   }
 
+  /** Setelah Mulai Ulang kameranya tetap di dalam layar, jadi yang digambar hanya layar teksnya. */
+  function restart(kilobytes: number): void {
+    const began = performance.now();
+    const step = (now: number) => {
+      const ms = Math.max(0, now - began);
+      post?.draw(ms, kilobytes);
+      if (ms < POST_END) frame = requestAnimationFrame(step);
+    };
+    step(began);
+  }
+
+  // Benda yang ditekan dengan mouse atau jari tidak ikut terpilih. Kalau terpilih, tuts apa pun sesudahnya memunculkan garis
+  // fokus di sekelilingnya, dan spasi untuk nama malah menekannya lagi. Dengan Tab tetap terpilih seperti biasa.
+  room.addEventListener('mousedown', (event) => {
+    if (!(event.target as Element).closest('button')) return;
+    event.preventDefault();
+    if (room.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+  });
   lampSwitch.addEventListener('click', () => {
     lampChoice = !lampOn;
     paint();
@@ -310,7 +334,8 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
   /** Kosong: tidak ada benda yang ditunjuk. */
   let [told, written] = ['', ''];
   const say = () => {
-    hint.textContent = written ? `> ${written}` : told || invites[turn % invites.length];
+    if (stage === 'sleep') hint.textContent = hint.dataset.wake!;
+    else hint.textContent = written ? `> ${written}` : told || invites[turn % invites.length];
     enter.hidden = !written;
   };
   window.setInterval(() => {
@@ -363,25 +388,27 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
 
   map.addEventListener('load', () => light && void prepare());
   window.setInterval(() => {
-    if (still() && stage === 'power') paint();
+    if (still() && (stage === 'power' || stage === 'sleep')) paint();
   }, 20_000);
 
   return {
     show(next: Stage): void {
+      const again = stage === 'restart' && next === 'boot';
       stage = next;
       stageAt = performance.now();
       cancelAnimationFrame(frame);
       camera.rest();
+      const shown = next === 'power' || (next === 'boot' && !again) || next === 'waking' || LEAVING.includes(next);
       if (next === 'boot') visitor = desk.name;
       desk.show(next === 'power');
-      stray.show(next === 'power' && MONITOR_SHOWN.matches, next === 'boot');
+      stray.show(next === 'power' && MONITOR_SHOWN.matches, next === 'boot' && !again);
       written = '';
       turn = 0;
       say();
       room.style.visibility = '';
-      if (next === 'power' || next === 'boot' || next === 'shutdown') start();
+      if (shown) start();
       else if (next === 'desktop') window.setTimeout(() => whenIdle(start), LATER_MS);
-      if (next === 'power' || next === 'shutdown') paint();
+      if (next === 'power' || LEAVING.includes(next)) paint();
       if (still()) return;
 
       if (next === 'power') {
@@ -395,6 +422,7 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
       if (next === 'boot') {
         preparePost();
         const kilobytes = loadedKilobytes();
+        if (again) return restart(kilobytes);
         camera.enter(find('.boot .tube'), (ms) => {
           if (room.style.visibility) return;
           post?.draw(ms, kilobytes);
@@ -404,10 +432,12 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
           room.style.visibility = 'hidden';
           cancelAnimationFrame(frame);
         });
-      } else if (next === 'shutdown') {
-        camera.leave(find('.off .tube'));
+      } else if (next === 'waking') {
+        camera.enter(find('.rouse .tube'));
+      } else if (LEAVING.includes(next)) {
+        camera.leave(find(`[data-screen="${next}"] .tube`));
       }
-      if (next === 'power' || next === 'boot' || next === 'shutdown') frame = requestAnimationFrame(step);
+      if (shown) frame = requestAnimationFrame(step);
     },
 
     /** Nama yang diketik sebelum menyala, atau kosong. */

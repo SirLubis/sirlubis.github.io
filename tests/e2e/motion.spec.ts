@@ -16,7 +16,8 @@ async function goToDesktop(page: Page) {
   });
   await page.goto('id/');
   await page.locator('[data-event="sign-in"]').click();
-  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop');
+  // Diklik seketika: paginya menunggu gambarnya siap dulu, jadi bisa lebih dari lima detik.
+  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop', { timeout: 10_000 });
   await settle(page, 'unggulan');
 }
 
@@ -45,7 +46,17 @@ async function settle(page: Page, id: string) {
   });
 }
 
+/** Tengah tombolnya, setelah bilah tugasnya selesai naik dan tombolnya selesai melebar. */
 const middle = async (page: Page, name: string) => {
+  let last = '';
+  await expect
+    .poll(async () => {
+      const now = JSON.stringify(await task(page, name).boundingBox());
+      const still = now === last;
+      last = now;
+      return still;
+    }, { intervals: [150] })
+    .toBe(true);
   const box = (await task(page, name).boundingBox())!;
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 };
@@ -115,7 +126,8 @@ test('isi jendela berganti tanpa gerakan', async ({ page }) => {
   expect(await moving(page, 'proyek')).toBe(0);
   expect(await moving(page, 'unggulan')).toBe(0);
   await expect(win(page, 'Karya Unggulan')).toBeHidden();
-  await win(page, 'Proyek').getByRole('button', { name: 'Kembali ke Karya Unggulan' }).click();
+  await win(page, 'Proyek').getByRole('button', { name: 'Buka bagian lain' }).click();
+  await win(page, 'Proyek').locator('.crumb-menu').getByRole('button', { name: 'Karya Unggulan' }).click();
   expect(await moving(page, 'unggulan')).toBe(0);
   await expect(win(page, 'Proyek')).toBeHidden();
 });

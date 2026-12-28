@@ -1,0 +1,68 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { cvPath, EXTRAS, type WindowId } from '../lib/content';
+import type { Locale } from '../lib/i18n';
+import { shortName } from '../lib/short-name';
+import Icon from './Icon.astro';
+
+interface Props {
+  site: Site;
+  lang: Locale;
+}
+
+const { site, lang } = Astro.props;
+const ui = UI[lang];
+const { profile, icons } = site;
+const has = (id: WindowId) => (icons as WindowId[]).includes(id);
+/** Nama tujuan tombol Kembali, untuk scripts/phone.ts. */
+const names = Object.fromEntries([...icons, ...EXTRAS].map((id) => [id, shortName(id, lang)]));
+---
+
+{/* Rak kaca melengkung: yang paling dicari di layar utama. Di dalam aplikasi tinggal bola buminya, yang berarti pulang. */}
+<nav class="shelf" aria-label={ui['phone.home']} data-shelf data-names={JSON.stringify(names)}>
+  <ul>
+    {(['tentang', 'proyek'] as const).map((id) => (
+      <li>
+        {has(id) && (
+          <button type="button" data-open={id} class="home-icon">
+            <Icon name={id} size={64} />
+            {shortName(id, lang)}
+          </button>
+        )}
+      </li>
+    ))}
+    <li aria-hidden="true"></li>
+    <li>
+      {profile.cvFile && (
+        <a href={cvPath(profile, lang, import.meta.env.BASE_URL)} class="home-icon">
+          <Icon name="cv" size={64} />
+          CV
+        </a>
+      )}
+    </li>
+    <li>
+      {has('kontak') && (
+        <button type="button" data-open="kontak" class="home-icon">
+          <Icon name="kontak" size={64} />
+          {shortName('kontak', lang)}
+        </button>
+      )}
+    </li>
+  </ul>
+  {/* Selagi satu karya dibaca: karya di sebelahnya. */}
+  <div class="shelf-turn" data-shelf-turn hidden>
+    <button type="button" data-folder-turn="-1">{ui['phone.previous']}</button>
+    <button type="button" data-folder-turn="1">{ui['phone.next']}</button>
+  </div>
+  <button
+    type="button"
+    id="phone-orb"
+    class="orb"
+    aria-expanded="false"
+    aria-controls="start-menu"
+    aria-label={ui['phone.menu']}
+    data-menu={ui['phone.menu']}
+    data-home={ui['phone.home']}
+  ></button>
+</nav>

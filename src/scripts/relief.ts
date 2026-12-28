@@ -1,14 +1,17 @@
-import { course, crossed, forward, groundOf, RINGS, runway, steer, type Ground, type Plane, type Ring } from '../lib/plane';
-import { readHeights, SIDES, type PeakId } from '../lib/relief';
-import { createReliefView, LENS, type Camera, type ReliefView } from './relief-view';
+import { cloudsOver, course, crossed, forward, groundOf, LIFT, medalOf, onPlane, RINGS, runway, SIZE, steer, type Cloud, type Ground, type Plane, type Ring } from '../lib/plane';
+import { createPace } from '../lib/pace';
+import { readHeights, SIDES, type PeakId, type Three } from '../lib/relief';
+import { shadeOf } from '../lib/shade';
+import { createRadar, type Radar } from './radar';
+import { createReliefView, LENS, LOW_SUN, TRAIL_LONG, WING_TIP, type Burst, type Camera, type ReliefView, type Scene3 } from './relief-view';
 import type { Sound } from './sound';
 import { readItem, saveItem } from './storage';
 
 interface Peak {
   name: string;
   high: string;
-  photos: [string, string];
-  half: [{ x: number; z: number }, { x: number; z: number }];
+  photos: Three<string>;
+  half: Three<{ x: number; z: number }>;
   far: number;
 }
 
@@ -25,6 +28,8 @@ export interface Relief {
 /** Terlalu lama mencari cincinnya: penerbangannya selesai. */
 const LONGEST = 110;
 const TILT_MS = 2600;
+/** Lama dorongan setelah melewati cincin, dalam detik, dan jarak antartitik jejak uapnya. */
+const [PUSH, TRAIL_STEP] = [1.1, 0.03];
 const DEGREE = Math.PI / 180;
 const STICK: Record<string, [right: number, up: number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1], a: [-1, 0], d: [1, 0], w: [0, 1], s: [0, -1] };
 const clamp = (value: number, low = -1, high = 1) => Math.min(high, Math.max(low, value));
@@ -48,13 +53,17 @@ export const reliefWorks = () => typeof DecompressionStream === 'function' && ty
 export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | null, still: () => boolean, left: (rings: number) => void): Relief {
   const find = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-relief-${name}]`)!;
   const canvas = find<HTMLCanvasElement>('view');
-  const [fly, leave, way, pop, help, card, count, clock] = [find('fly'), find('leave'), find('way'), find('pop'), find('help'), find('card'), find('count'), find('clock')];
+  const [fly, leave, way, pop, help, card, count, clock, dash, ends] = [find('fly'), find('leave'), find('way'), find('pop'), find('help'), find('card'), find('count'), find('clock'), find('dash'), find('ends')];
+  const dots = [...find('dots').children] as HTMLElement[];
+  const medals = JSON.parse(root.dataset.medals!) as Record<string, { src: string; name: string }>;
+  const foot = ends.parentElement!;
   const peaks = JSON.parse(root.dataset.peaks!) as Record<PeakId, Peak>;
   const texts = JSON.parse(root.dataset.texts!) as Record<string, string>;
   const bonus = root.dataset.bonus !== undefined;
   const lang = document.documentElement.lang;
   const tenth = new Intl.NumberFormat(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const seconds = (value: number) => texts.time!.replace('{time}', tenth.format(value));
+  const whole = new Intl.NumberFormat(lang, { maximumFractionDigits: 0 });
+  const seconds = (value: number) => texts.seconds!.replace('{count}', tenth.format(value));
 
   let view: Promise<ReliefView | null> | null = null;
   let shown: ReliefView | null = null;
@@ -70,6 +79,15 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
   let touched = false;
   let camera: Camera = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0 };
   let plane: Plane | null = null;
+  let radar: Radar | null = null;
+  let clouds: Cloud[] = [];
+  let bursts: Burst[] = [];
+  /** Jejak uap dari kedua ujung sayap, dan kapan titik terakhirnya ditaruh. */
+  let trails: number[][] = [[], []];
+  let trailed = 0;
+  let mapped = 0;
+  /** Sisa dorongan dari cincin terakhir. */
+  let push = 0;
   let rings: Ring[] = [];
   let next = 0;
   let through = 0;
@@ -78,8 +96,7 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
   const held = new Set<string>();
   let frame = 0;
   let last = 0;
-  let slow = 0;
-  let sharp = 1;
+  let pace = createPace();
   let hiding = 0;
 
   function say(text: string, lasts = 4500): void {
@@ -122,6 +139,23 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
     return { x, z, y: Math.max(y, ground(x, z) + 0.06 * scale), yaw: camera.yaw + turned * ease(rate * 0.75), pitch: camera.pitch + (plane.pitch * 0.6 - 0.1 - camera.pitch) * ease(rate * 0.7), roll: camera.roll + (plane.bank * 0.3 - camera.roll) * ease(4) };
   }
 
+  const eased = () => (still() ? 0 : Math.min(1, push / PUSH) ** 0.7);
+  /** Sudut pandangnya melebar saat pesawatnya terdorong. */
+  const lens = () => LENS * (1 + 0.16 * eased());
+
+  function trail(now: number): void {
+    if (!plane || still() || now - trailed < TRAIL_STEP * 1000) return;
+    trailed = now;
+    // Tampak saat berbelok tajam atau terdorong, seperti di pesawat sungguhan.
+    const thick = clamp((Math.abs(plane.bank) - 0.3) * 1.5, 0, 0.8) + 0.55 * eased();
+    trails.forEach((line, i) => {
+      const [x, y, z] = WING_TIP;
+      const tip = onPlane(plane!, SIZE * scale, [i ? x : -x, y, z]);
+      line.push(tip.x, tip.y, tip.z, Math.min(0.85, thick));
+      if (line.length > TRAIL_LONG * 4) line.splice(0, 4);
+    });
+  }
+
   /** Panah ke cincin berikutnya: di atas cincinnya, atau di tepi layar kalau cincinnya tidak terlihat. */
   function pointWay(): void {
     const ring = rings[next];
@@ -134,7 +168,7 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
     const deep = dx * ahead.x + dy * ahead.y + dz * ahead.z;
     const across = dx * c + dz * s;
     const over = (dy - deep * ahead.y) / Math.max(0.2, Math.cos(camera.pitch));
-    const size = h / 2 / LENS / Math.max(0.01, Math.abs(deep));
+    const size = h / 2 / lens() / Math.max(0.01, Math.abs(deep));
     let [x, y] = [across * size, -over * size];
     if (deep < 0) [x, y] = [Math.sign(across || 1) * w, y];
     const [mx, my] = [w / 2 - 34, h / 2 - 64];
@@ -157,17 +191,36 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
     const before = Number(readItem(store, key)) || Infinity;
     if (all && spent < before) saveItem(store, key, String(spent));
     find('total').textContent = all ? texts.all! : texts.done!.replace('{count}', String(through)).replace('{all}', String(RINGS));
-    find('note').textContent = bonus ? texts.points!.replace('{points}', String(through * 100)) : [seconds(spent), all && Number.isFinite(before) ? texts.best!.replace('{time}', tenth.format(Math.min(before, spent))) : ''].filter(Boolean).join('  ');
+    const fill = (name: string, value: string) => {
+      find(name).textContent = value;
+      find(name).parentElement!.hidden = !value;
+    };
+    fill('spent', seconds(spent));
+    fill('best', Number.isFinite(before) || all ? seconds(all ? Math.min(before, spent) : before) : '');
+    fill('points', bonus ? `+${through * 100}` : '');
+    const medal = medals[medalOf(through) ?? ''];
+    const picture = find<HTMLImageElement>('medal');
+    if (medal) picture.src = medal.src;
+    picture.parentElement!.hidden = !medal;
+    find('prize').textContent = medal?.name ?? '';
+    find('record').hidden = !(all && Number.isFinite(before) && spent < before);
     card.hidden = false;
-    help.hidden = true;
+    // Tombolnya pindah ke bilah bawah jendela hasilnya.
+    card.append(ends);
+    if (!still()) card.animate([{ opacity: 0, scale: 0.94, translate: '0 0.75rem' }, { opacity: 1 }], { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' });
+    for (const element of [way, help, pop]) element.hidden = true;
     fly.hidden = bonus;
+    fly.textContent = texts.again!;
     if (all) sound.play('medal');
     (bonus ? leave : fly).focus({ preventScroll: true });
   }
 
   function move(passed: number): void {
     if (!plane) return;
-    const time = passed / 1000;
+    // Tiap cincin emas memberi dorongan singkat. Waktunya tetap dihitung apa adanya.
+    push = Math.max(0, push - passed / 1000);
+    bursts = bursts.map((burst) => ({ ...burst, age: burst.age + passed / 1000 })).filter(({ age }) => age < 1.5);
+    const time = (passed / 1000) * (1 + 0.55 * eased());
     let { right, up } = stick;
     for (const key of held) {
       const [x, y] = STICK[key]!;
@@ -181,14 +234,19 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
     const away = Math.hypot(plane.x, plane.z) / scale;
     if (away > 11) plane = { ...plane, x: (plane.x * 11) / away, z: (plane.z * 11) / away };
     if (mode !== 'fly') return;
-    spent += time;
+    spent += passed / 1000;
     clock.textContent = tenth.format(spent);
+    find('high').textContent = `${whole.format(Math.round((plane.y / LIFT) * 100) * 10)} m`;
     const ring = rings[next];
     const result = ring && Math.hypot(plane.x - ring.x, plane.z - ring.z) < 2.4 * scale ? crossed(before, plane, ring, scale) : null;
     if (result) {
+      dots[next]!.dataset.ring = result;
       next += 1;
+      if (dots[next]) dots[next]!.dataset.ring = 'next';
       if (result === 'in') {
         through += 1;
+        push = PUSH;
+        if (!still()) bursts.push({ ring, age: 0 });
         find('rings').textContent = String(through);
         shout(bonus ? '+100' : `${through} / ${RINGS}`);
       }
@@ -201,8 +259,7 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
     frame = 0;
     const passed = Math.min(60, now - (last || now));
     // Laptop yang keberatan mendapat gambar yang sedikit lebih kasar, supaya tetap mulus.
-    if (last && now - last < 200) slow = slow * 0.94 + (now - last) * 0.06;
-    if (slow > 27 && sharp > 0.55) [sharp, slow] = [sharp * 0.85, 16];
+    const sharp = pace(last ? now - last : 0);
     last = now;
     const [w, h] = [canvas.clientWidth, canvas.clientHeight];
     if (!shown || root.hidden || !w) return;
@@ -212,11 +269,23 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
     } else {
       move(passed);
       camera = follow(plane!, passed);
+      trail(now);
+      // Petanya kecil, jadi cukup belasan kali tiap detik.
+      if (now - mapped > 60) {
+        mapped = now;
+        radar?.draw(plane!, rings, next, dots, now);
+      }
     }
     const ratio = Math.min(window.devicePixelRatio, 1.6) * sharp;
-    shown.draw(Math.max(1, Math.round(w * ratio)), Math.max(1, Math.round(h * ratio)), camera, mode === 'look' ? null : plane, mode === 'look' ? [] : rings, next);
+    shown.draw(Math.max(1, Math.round(w * ratio)), Math.max(1, Math.round(h * ratio)), scene());
     pointWay();
     if (mode !== 'look' || !still()) wake();
+  }
+
+  function scene(): Scene3 {
+    const time = still() ? 0 : last / 1000;
+    if (mode === 'look' || !plane) return { camera, lens: LENS, plane: null, clouds: [], rings: [], next: 0, time, bursts: [], trails: [] };
+    return { camera, lens: lens(), plane: { ...plane, above: plane.y - ground(plane.x, plane.z) }, clouds, rings, next, time, bursts, trails };
   }
 
   function wake(): void {
@@ -226,11 +295,15 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
   function takeOff(): void {
     mode = 'fly';
     root.dataset.mode = mode;
-    [next, through, spent, stick, slow] = [0, 0, 0, { right: 0, up: 0 }, 0];
+    [next, through, spent, stick, push] = [0, 0, 0, { right: 0, up: 0 }, 0];
+    [bursts, trails] = [[], [[], []]];
     held.clear();
     plane = runway(rings, ground, scale);
+    foot.insertBefore(ends, foot.lastElementChild);
+    dots.forEach((dot, i) => (i ? delete dot.dataset.ring : (dot.dataset.ring = 'next')));
+    for (const { src } of Object.values(medals)) new Image().src = src;
     for (const element of [card, fly, pop]) element.hidden = true;
-    for (const element of [count, clock]) element.hidden = false;
+    for (const element of [count, clock, dash]) element.hidden = false;
     find('rings').textContent = '0';
     say(matchMedia('(pointer: coarse)').matches ? texts.touch! : texts.help!);
     sound.play('plane');
@@ -245,8 +318,10 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
     touched = false;
     orbit = { turn: 0.5, tilt: 0.36, far: peaks[id].far };
     opened = performance.now();
-    for (const element of [card, pop, way, count, clock]) element.hidden = true;
+    foot.insertBefore(ends, foot.lastElementChild);
+    for (const element of [card, pop, way, count, clock, dash]) element.hidden = true;
     fly.hidden = false;
+    fly.textContent = texts.fly!;
     say(texts.look!);
     wake();
   }
@@ -257,18 +332,22 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
     const peak = peaks[wanted];
     root.dataset.loading = '';
     try {
-      view ??= picture(root.dataset.sky!).then((sky) => createReliefView(canvas, sky, window.innerWidth > 767));
-      const [ready, bytes, near, far] = await Promise.all([view, unpack(peak.high), picture(peak.photos[0]), picture(peak.photos[1])]);
+      const { sky, rock, trees, cloud } = JSON.parse(root.dataset.pictures!) as Record<string, string>;
+      view ??= Promise.all([sky!, rock!, trees!, cloud!].map(picture)).then(([sky, rock, trees, cloud]) => createReliefView(canvas, { sky: sky!, rock: rock!, trees: trees!, cloud: cloud! }, window.innerWidth > 767));
+      const [ready, bytes, near, middling, far] = await Promise.all([view, unpack(peak.high), ...(peak.photos.map(picture) as Three<Promise<HTMLImageElement>>)]);
       if (mine !== ask) return true;
       if (!ready) return false;
-      const [high, wide] = readHeights(bytes);
+      const heights = readHeights(bytes);
       id = wanted;
       scale = peak.half[0].z / 7.24;
-      const [inner, outer] = [groundOf(high, SIDES[0], peak.half[0]), groundOf(wide, SIDES[1], peak.half[1])];
-      ground = (x, z) => (Math.abs(x) < peak.half[0].x * 0.92 && Math.abs(z) < peak.half[0].z * 0.92 ? inner(x, z) : outer(x, z));
+      ground = groundOf(heights, SIDES, peak.half);
       middle = ground(0, 0);
-      ready.load({ near: high, far: wide, photos: [near, far], half: peak.half, scale });
+      const shades = heights.map((part, i) => shadeOf(part, SIDES[i]!, peak.half[i]!, LOW_SUN)) as Three<Uint8Array>;
+      pace = createPace();
+      ready.load({ heights, photos: [near, middling, far], shades, half: peak.half, scale });
       rings = course(ground, scale);
+      clouds = cloudsOver(rings, ground, scale);
+      radar = createRadar(find<HTMLCanvasElement>('radar'), near, peak.half[0], scale);
       shown = ready;
       find('name').textContent = peak.name;
       const was = root.hidden;
@@ -385,7 +464,7 @@ export function setupRelief(root: HTMLElement, sound: Sound, store: Storage | nu
     open,
     close,
     picture(width, height) {
-      shown?.draw(Math.round(width), Math.round(height), camera, mode === 'look' ? null : plane, [], 0);
+      shown?.draw(Math.round(width), Math.round(height), { ...scene(), rings: [], next: 0, bursts: [] });
       const made = new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg', 0.92));
       wake();
       return made;

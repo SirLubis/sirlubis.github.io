@@ -24,8 +24,8 @@ const LATE_LIMIT = 24;
 const SOON_MS = 2600;
 /** Setelah login tampil, sampai foto paginya dikirim ke kartu grafis. Gerakannya sudah selesai. */
 const DAY_MS = 1500;
-/** Letak bulan di foto malam laptop dan HP, dan jari-jari cahayanya, dalam bagian lebarnya. */
-const MOON = { wide: { x: 0.7455, y: 0.2, glow: 0.05 }, tall: { x: 0.356, y: 0.2, glow: 0.115 } };
+/** Letak bulan di foto malamnya, dan jari-jari cahayanya, dalam bagian lebarnya. */
+const MOON = { x: 0.7455, y: 0.2, glow: 0.05 };
 /** Gelombang cahaya dari langit yang ditekan bergerak selama ini, dalam detik. */
 const WAVE_SECONDS = 3.2;
 
@@ -125,7 +125,6 @@ uniform float light;
 uniform float sun;
 uniform float dusk;
 uniform float tide;
-uniform float sunny;
 uniform vec4 meteor;
 uniform float age;
 uniform float grain;
@@ -213,11 +212,11 @@ vec3 nightAt(vec2 p, vec2 uv, float solid) {
   return mix(above, ground, solid);
 }
 
-/** Seberapa gelap langit atasnya di belakang tulisannya. Di HP awannya besar dan persis di sana. */
+/** Seberapa gelap langit atasnya di belakang tulisannya. */
 float duskAt(vec2 p) {
   float down = 1.0 - smoothstep(0.26, 0.58, p.y / size.y);
   float aside = (p.x / size.x - 0.5) / 0.3;
-  return dusk * down * (sunny > 0.5 ? 0.46 * (0.4 + 0.6 * exp(-aside * aside)) : 0.66);
+  return dusk * down * 0.46 * (0.4 + 0.6 * exp(-aside * aside));
 }
 
 vec3 dayAt(vec2 p, vec2 uv, float solid) {
@@ -229,25 +228,21 @@ vec3 dayAt(vec2 p, vec2 uv, float solid) {
   vec3 warm = mix(vec3(1.0), mix(vec3(0.62, 0.55, 0.78), vec3(1.08, 0.72, 0.5), smoothstep(0.15, 0.68, uv.y)), low * low);
   vec3 above = mix(half2(sky, uv) * warm, vec3(0.0, 0.115, 0.345), shade);
   above += vec3(1.0, 0.46, 0.16) * exp(-pow((uv.y - 0.66) / 0.16, 2.0)) * low * low * 0.4;
-  if (sunny > 0.5) {
-    // Mataharinya dipotong dari fotonya sendiri, lalu digeser ke tempatnya sekarang. Sudah sampai sebelum fotonya
-    // sendiri yang tampil, jadi tidak pernah terlihat dua. Selagi rendah warnanya keemasan.
-    float rest = max(0.0, (low - 0.12) / 0.88);
-    vec2 q = uv - RISE * pow(rest, 1.35) * vec2(rest, 1.0);
-    vec2 from = (q - SUN) * vec2(1.0, box.w / box.z);
-    float inside = 1.0 - smoothstep(0.085, 0.15, length(from));
-    vec3 bare = half2(sky, q);
-    float disc = clamp((pick(day, q).r - bare.r) / (1.0 - bare.r), 0.0, 1.0) * inside * (1.0 - half2(front, q).r);
-    float gold = min(1.0, rest * 2.4);
-    // Pendarnya mengambil birunya langit, supaya keemasan, bukan merah muda. Awannya hanya ikut hangat.
-    float open = 1.0 - smoothstep(0.44, 0.7, half2(sky, uv).r);
-    float halo = (exp(-dot(from, from) * 60.0) * 0.6 + exp(-dot(from, from) * 420.0) * 0.4) * gold * (0.2 + 0.8 * open);
-    above = mix(above, vec3(1.0, 0.77, 0.36), halo);
-    above = mix(above, mix(vec3(1.0), vec3(1.0, 0.95, 0.76), gold), min(1.0, disc * (1.0 + 0.35 * gold)) * mix(1.0, open, gold));
-    above = mix(above, photo, smoothstep(0.88, 1.0, sun));
-  } else {
-    above = mix(above, photo, smoothstep(0.6, 1.0, sun));
-  }
+  // Mataharinya dipotong dari fotonya sendiri, lalu digeser ke tempatnya sekarang. Sudah sampai sebelum fotonya
+  // sendiri yang tampil, jadi tidak pernah terlihat dua. Selagi rendah warnanya keemasan.
+  float rest = max(0.0, (low - 0.12) / 0.88);
+  vec2 q = uv - RISE * pow(rest, 1.35) * vec2(rest, 1.0);
+  vec2 from = (q - SUN) * vec2(1.0, box.w / box.z);
+  float inside = 1.0 - smoothstep(0.085, 0.15, length(from));
+  vec3 bare = half2(sky, q);
+  float disc = clamp((pick(day, q).r - bare.r) / (1.0 - bare.r), 0.0, 1.0) * inside * (1.0 - half2(front, q).r);
+  float gold = min(1.0, rest * 2.4);
+  // Pendarnya mengambil birunya langit, supaya keemasan, bukan merah muda. Awannya hanya ikut hangat.
+  float open = 1.0 - smoothstep(0.44, 0.7, half2(sky, uv).r);
+  float halo = (exp(-dot(from, from) * 60.0) * 0.6 + exp(-dot(from, from) * 420.0) * 0.4) * gold * (0.2 + 0.8 * open);
+  above = mix(above, vec3(1.0, 0.77, 0.36), halo);
+  above = mix(above, mix(vec3(1.0), vec3(1.0, 0.95, 0.76), gold), min(1.0, disc * (1.0 + 0.35 * gold)) * mix(1.0, open, gold));
+  above = mix(above, photo, smoothstep(0.88, 1.0, sun));
   return mix(above, photo * mix(vec3(1.0), vec3(0.7, 0.5, 0.38), low), solid);
 }
 
@@ -288,8 +283,8 @@ vec3 finish(vec3 seen, Look look, float deep) {
   c += (0.25 + dot(seen, vec3(0.5))) * vec3(0.4, 0.95, 0.9) * smoothstep(0.34, 0.62, look.slope.y) * 0.22;
   c += vec3(0.5, 0.95, 1.0) * clamp(look.here * 0.5, 0.0, 0.14);
   // Air yang dekat dilihat hampir tegak lurus, jadi lebih banyak dalamnya yang tampak daripada pantulannya.
-  // Di layar kecil pilihan bahasanya memenuhi airnya, jadi di sana lebih gelap.
-  float dim = sunny > 0.5 && size.y > 480.0 ? 0.26 : 0.56;
+  // Di layar pendek pilihan bahasanya memenuhi airnya, jadi di sana lebih gelap.
+  float dim = size.y > 480.0 ? 0.26 : 0.56;
   c *= mix(1.0 - dim * smoothstep(0.12, 0.8, far), 1.0, light);
   // Tepi airnya: garis gelap tipis di bawah rumputnya.
   return c * (0.55 + 0.45 * smoothstep(0.0, 5.0 * look.unit, deep));
@@ -360,9 +355,13 @@ async function loadPhoto(screen: HTMLElement) {
  * Login: pemandangan desktopnya pada malam hari, dengan aurora di langitnya dan danau di depannya. Setelah masuk
  * mataharinya terbit dan airnya surut, sampai persis menjadi latar desktop. Tanpa WebGL2 yang tampak foto malamnya.
  */
+/** Paling lama menunggu mataharinya siap setelah Masuk ditekan. Hanya koneksi yang sangat lambat yang melewatinya. */
+const PATIENCE_MS = 4000;
+/** Danau yang baru muncul di layar selamat datang dilihat dulu sebentar, baru mataharinya terbit. */
+const GLIMPSE_MS = 500;
+
 export function setupLake(login: HTMLElement, welcome: HTMLElement, desktop: HTMLElement, still: () => boolean, onWave: () => void) {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'lake';
+  let canvas = blank();
 
   let shader: Shader | null = null;
   let aurora: Layer | null = null;
@@ -375,11 +374,28 @@ export function setupLake(login: HTMLElement, welcome: HTMLElement, desktop: HTM
   let quality = 1;
   let late = 0;
   let soon: number | undefined;
-  /** Ukuran fotonya, dan apakah mataharinya ada di sana. Di foto HP tidak ada. */
   let photo = { width: 2200, height: 1375 };
-  let sunny = true;
   let fetching: Promise<void> | undefined;
   let morning = false;
+  /** Selama login masih menyala perlahan, foto paginya belum dikirim ke kartu grafis. Dipanggil saat boleh. */
+  let allow: () => void = () => undefined;
+  let calm = Promise.resolve();
+
+  /** Kanvasnya. Kalau kartu grafisnya terputus, kembali ke foto malamnya, dan login berikutnya memakai kanvas baru. */
+  function blank(): HTMLCanvasElement {
+    const next = document.createElement('canvas');
+    next.className = 'lake';
+    next.addEventListener('webglcontextlost', () => {
+      stop();
+      [shader, aurora, water, morning] = [null, null, undefined, false];
+      preparing = fetching = undefined;
+      next.remove();
+      canvas = blank();
+      document.body.classList.remove('has-lake');
+      if (stage === 'welcome') welcome.classList.add('is-plain');
+    });
+    return next;
+  }
 
   let size = { width: 1, height: 1 };
   let view: { box: Box; shore: number; lift: number } = { box: { left: 0, top: 0, width: 1, height: 1 }, shore: 1, lift: 0 };
@@ -401,16 +417,13 @@ export function setupLake(login: HTMLElement, welcome: HTMLElement, desktop: HTM
   let waiting = 0;
 
   async function load(): Promise<void> {
-    const mask = JSON.parse(login.dataset.front!) as [string, string];
     const night = await loadPhoto(login);
-    const wide = night.width > night.height;
-    const [created, front] = await Promise.all([createShaderSoon(canvas, FRAGMENT), loadImage(mask[wide ? 0 : 1])]);
+    const [created, front] = await Promise.all([createShaderSoon(canvas, FRAGMENT), loadImage(login.dataset.front!)]);
     aurora = (await created?.layer('aurora', AURORA)) ?? null;
     if (!created || !aurora) return;
-    [photo, sunny] = [night, wide];
+    photo = night;
     created.image('night', night.source);
     created.image('front', front.source);
-    created.set('sunny', wide ? 1 : 0);
     // Gambar pertama selalu yang paling lama. Dikerjakan sekarang, selagi belum ada yang bergerak.
     aurora.draw(8, 8, { size: [8, 8], wide: [1], time: [0], hand: [0, 0, 0], wave: [0, 0, 9] });
     created.draw();
@@ -421,13 +434,15 @@ export function setupLake(login: HTMLElement, welcome: HTMLElement, desktop: HTM
 
   /** Pagi di desktop: foto latarnya, dan langitnya tanpa matahari. */
   async function loadDay(): Promise<void> {
-    const skies = JSON.parse(login.dataset.sky!) as [string, string];
-    const [day, sky] = await Promise.all([loadPhoto(desktop), loadImage(skies[sunny ? 0 : 1])]);
+    // Foto siangnya sendiri, bukan latar pilihan pengunjung.
+    const photo = loadPhoto(desktop.querySelector<HTMLElement>('.skies > div')!);
+    const [day, sky] = await Promise.all([photo, calm.then(() => loadImage(login.dataset.sky!))]);
     if (!shader) return;
     shader.image('sky', sky.source);
     // Satu gambar per bingkai, supaya auroranya tidak tersendat.
     await new Promise((done) => setTimeout(done, 60));
-    shader?.image('day', day.source);
+    if (!shader) return;
+    shader.image('day', day.source);
     morning = true;
   }
   const prepareDay = () => (fetching ??= loadDay().catch(() => void (fetching = undefined)));
@@ -469,12 +484,10 @@ export function setupLake(login: HTMLElement, welcome: HTMLElement, desktop: HTM
       return;
     }
     wordsTo = [main.top + main.height * 0.52, Math.min(width * 0.62, Math.max(300, width * 0.19)), Math.max(120, main.height * 0.6)];
-    const moon = sunny ? MOON.wide : MOON.tall;
-    const [x, y] = [box.left + box.width * moon.x, box.top - lift + box.height * moon.y];
-    // Di laptop tidak terpotong tepi layar. Di HP di samping foto akunnya, bukan di belakangnya.
-    const face = login.querySelector('.photo-frame')!.getBoundingClientRect();
-    const to = sunny ? { x: Math.min(x, width * 0.93), y: Math.max(y, height * 0.115) } : { x: face.left * 0.42, y: face.top + face.height * 0.4 };
-    shader.set('moon', moon.x, moon.y, moon.glow);
+    const [x, y] = [box.left + box.width * MOON.x, box.top - lift + box.height * MOON.y];
+    // Tidak terpotong tepi layar.
+    const to = { x: Math.min(x, width * 0.93), y: Math.max(y, height * 0.115) };
+    shader.set('moon', MOON.x, MOON.y, MOON.glow);
     shader.set('moved', (to.x - x) / box.width, (to.y - y) / box.height);
   }
 
@@ -567,14 +580,6 @@ export function setupLake(login: HTMLElement, welcome: HTMLElement, desktop: HTM
     }
   });
 
-  // Kartu grafisnya terputus: kembali ke foto malamnya.
-  canvas.addEventListener('webglcontextlost', () => {
-    stop();
-    shader = null;
-    canvas.remove();
-    document.body.classList.remove('has-lake');
-  });
-
   let [lastX, lastY] = [0, 0];
   login.addEventListener('pointermove', ({ clientX: x, clientY: y }) => {
     // Cahayanya menyusul penunjuknya, tidak melompat.
@@ -604,14 +609,34 @@ export function setupLake(login: HTMLElement, welcome: HTMLElement, desktop: HTM
     /** Tepi danaunya, dalam piksel dari atas layar. Belum ada kalau danaunya belum siap. */
     horizon: () => (shader && canvas.isConnected ? shoreNow() : undefined),
 
-    /** Pagi harinya siap digambar. Kalau tidak, selamat datangnya hanya sebentar di bawah auroranya. */
-    sunny: () => Boolean(shader && morning),
+    /** Menerbitkan mataharinya. Selesai saat mulai terbit, digambar di danaunya atau, kalau tidak bisa, dari fotonya. */
+    async dawn(): Promise<void> {
+      allow();
+      // Ditekan sebelum danaunya siap: tulisannya tampil di atas foto malamnya, lalu danaunya menyusul.
+      const reveal = async () => {
+        await prepare();
+        if (stage !== 'welcome' || !shader) return;
+        const shown = canvas.parentElement === welcome && frame ? 0 : performance.now();
+        if (shown) {
+          canvas.classList.add('is-late');
+          start();
+        }
+        await prepareDay();
+        const left = shown + GLIMPSE_MS - performance.now();
+        if (shown && left > 0) await new Promise((done) => setTimeout(done, left));
+      };
+      await Promise.race([reveal(), new Promise((done) => setTimeout(done, PATIENCE_MS))]);
+      if (stage !== 'welcome') return;
+      if (!shader || !morning) return welcome.classList.add('is-plain');
+      enteredAt = performance.now();
+    },
 
     /** `wait`: jeda sebelum auroranya menyala, dalam milidetik, selagi kameranya masih turun ke danau. */
     show(next: Stage, wait = 0): void {
       const before = stage;
       stage = next;
       window.clearTimeout(soon);
+      if (next !== 'welcome') welcome.classList.remove('is-plain');
       // Disiapkan setelah ruangannya selesai, jauh sebelum komputernya dinyalakan.
       if (next === 'power') soon = window.setTimeout(() => void prepare(), SOON_MS);
       if (next === 'boot') void prepare();
@@ -622,7 +647,9 @@ export function setupLake(login: HTMLElement, welcome: HTMLElement, desktop: HTM
           litAt = performance.now() + wait;
           coveredUntil = performance.now() + wait;
         }
-        soon = window.setTimeout(() => void prepare().then(prepareDay), DAY_MS + wait);
+        calm = new Promise((done) => (allow = done));
+        soon = window.setTimeout(allow, DAY_MS + wait);
+        void prepare().then(prepareDay);
         if (shader) start();
         else {
           // Belum siap: foto malamnya tampil dulu, lalu danau dan auroranya muncul perlahan di atasnya.
@@ -634,11 +661,12 @@ export function setupLake(login: HTMLElement, welcome: HTMLElement, desktop: HTM
           });
         }
       } else if (next === 'welcome' && shader) {
-        enteredAt = performance.now();
+        // Mataharinya menunggu `dawn`. Tanpa animasi langsung pagi.
+        enteredAt = still() ? performance.now() : undefined;
         canvas.classList.remove('is-late');
         welcome.prepend(canvas);
         layout();
-        if (still()) draw(enteredAt);
+        if (still()) draw(performance.now());
         else if (!frame) start();
       } else if (next !== 'boot') {
         stop();

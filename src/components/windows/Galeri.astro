@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import type { Site } from '../../data';
 import { UI } from '../../i18n';
 import { byCategory } from '../../lib/gallery';
@@ -15,6 +15,8 @@ const { site, lang } = Astro.props;
 const ui = UI[lang];
 const groups = byCategory(site.gallery);
 const photos = groups.flatMap(({ items }) => items);
+/** HP: gambarnya sendiri, dikaburkan, menjadi latarnya. Cukup yang kecil. */
+const haze = await Promise.all(photos.map(async ({ src }) => (await getImage({ src, width: 120 })).src));
 ---
 
 {/* Satu gambar tampil besar, seperti penampil foto komputer lama. Digerakkan scripts/photos.ts. */}
@@ -22,7 +24,7 @@ const photos = groups.flatMap(({ items }) => items);
   <div class="photo-stage">
     {
       photos.map(({ src, alt }, i) => (
-        <div class="photo" data-photo hidden={i > 0}>
+        <div class="photo" data-photo style={`--haze: url("${haze[i]}")`} hidden={i > 0}>
           <a href={src.src} target="_blank" title={ui['gallery.open']}>
             <ContentImage src={src} alt={t(alt, lang)} />
           </a>

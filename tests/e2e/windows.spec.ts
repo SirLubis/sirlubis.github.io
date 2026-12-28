@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { LOCALES } from '../../src/lib/i18n';
+import { enter, launch, leave } from './enter';
 
 const LAPTOPS = [
   { width: 1366, height: 650 },
@@ -23,8 +24,13 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 async function goToDesktop(page: Page, lang = 'id') {
   await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
   await page.goto(`${lang}/`);
-  await page.locator('[data-event="sign-in"]').click();
-  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop');
+  await enter(page);
+}
+
+/** Karya Unggulan terbuka sendiri di laptop, dan dibuka dari ikonnya di HP. */
+async function openWorks(page: Page, lang = 'id') {
+  await goToDesktop(page, lang);
+  if (!(await page.locator('[data-window="unggulan"]').isVisible())) await launch(page, 'unggulan');
 }
 
 /** Judul karya yang gambarnya berada di tengah panggung. */
@@ -88,7 +94,7 @@ test.describe('Karya Unggulan', () => {
   test('karya pertama di tengah, dan ketiga judulnya terlihat', async ({ page }) => {
     for (const size of [...LAPTOPS, PHONE]) {
       await page.setViewportSize(size);
-      await goToDesktop(page);
+      await openWorks(page);
       await expectCurrent(page, 'Kost For You: Undip Edition');
       const tabs = unggulan(page).getByRole('tab');
       await expect(tabs).toHaveText(['Kost For You: Undip Edition', 'LAero PDF', 'Peta Batimetri']);
@@ -177,8 +183,8 @@ for (const size of [{ width: 768, height: 1024 }, { width: 1366, height: 650 }, 
     await page.setViewportSize(size);
     for (const lang of LOCALES) {
       await goToDesktop(page, lang);
-      await page.locator('[data-window="unggulan"] [data-window-action="close"]').click();
-      await page.locator('.icons [data-open="proyek"]').click();
+      if (await page.locator('[data-window="unggulan"]').isVisible()) await leave(page, 'unggulan');
+      await launch(page, 'proyek');
       const files = page.locator('[data-window="proyek"] [data-files]');
       await expect(files).toBeVisible();
       const hidden = await files.locator('strong').evaluateAll((names) =>
@@ -320,7 +326,7 @@ test.describe('letak dan ukuran jendela', () => {
 
   test('jendela yang dibuka di HP tertata rapi saat layarnya melebar', async ({ page }) => {
     await page.setViewportSize(PHONE);
-    await goToDesktop(page);
+    await openWorks(page);
     await page.setViewportSize({ width: 1366, height: 650 });
     await expect
       .poll(async () => {
@@ -336,7 +342,7 @@ test('tidak ada tulisan yang terpotong, dalam semua bahasa', async ({ page }) =>
   for (const lang of LOCALES) {
     for (const size of [LAPTOPS[0], PHONE]) {
       await page.setViewportSize(size);
-      await goToDesktop(page, lang);
+      await openWorks(page, lang);
       const problems = await page.locator('[data-window="unggulan"]').evaluate((window) => {
         const frame = window.getBoundingClientRect();
         const found: string[] = [];
@@ -394,9 +400,9 @@ test('hanya judul karya yang panjang yang dilipat, judul pendek tetap satu baris
 
 /** Tinggi layar HP yang sebenarnya, setelah dipotong bilah alamat browser. */
 const SHORT_PHONES = [
-  { width: 390, height: 664, cover: 330 },
-  { width: 360, height: 620, cover: 300 },
-  { width: 320, height: 568, cover: 270 },
+  { width: 390, height: 664, cover: 305 },
+  { width: 360, height: 620, cover: 280 },
+  { width: 320, height: 568, cover: 250 },
   { width: 667, height: 331, cover: 140 },
   { width: 568, height: 320, cover: 140 },
 ];
@@ -408,7 +414,7 @@ test.describe('HP', () => {
     test.setTimeout(60_000);
     const problems: string[] = [];
     for (const lang of LOCALES) {
-      await goToDesktop(page, lang);
+      await openWorks(page, lang);
       for (const { cover: least, ...size } of SHORT_PHONES) {
         await page.setViewportSize(size);
         const found = await page.locator('[data-window="unggulan"]').evaluate((window, least) => {
@@ -416,18 +422,17 @@ test.describe('HP', () => {
           const bad: string[] = [];
           const cover = box('[data-cover][data-current]');
           if (cover.width < least) bad.push(`gambar hanya selebar ${Math.round(cover.width)}`);
-          if (cover.top < box('[data-window="unggulan"] .player-tabs').bottom) bad.push('gambar tertutup bilah tab');
+          if (cover.top < box('[data-window="unggulan"] .title-bar').bottom) bad.push('gambar tertutup kepalanya');
           if (cover.bottom > box('.cover-titles').top + 1) bad.push('gambar tertutup judul');
           for (const title of window.querySelectorAll('.cover-titles button')) {
-            if (title.getBoundingClientRect().bottom > box('.taskbar').top + 1) bad.push(`judul terpotong: ${title.textContent!.trim()}`);
+            if (title.getBoundingClientRect().bottom > box('.shelf').top + 1) bad.push(`judul terpotong: ${title.textContent!.trim()}`);
           }
-          if (box('[data-window="unggulan"] .search-box').right > innerWidth - 6) bad.push('kotak cari menempel ke tepi');
 
           // Rinciannya boleh di bawah, asal bisa digulir sampai habis.
           const last = window.querySelector<HTMLElement>('.cover-details [data-current] .cover-links')!;
           if (last.offsetParent) {
             last.scrollIntoView({ block: 'end' });
-            if (last.getBoundingClientRect().bottom > box('.taskbar').top + 1) bad.push('rincian tidak bisa dicapai');
+            if (last.getBoundingClientRect().bottom > box('.shelf').top + 1) bad.push('rincian tidak bisa dicapai');
             window.querySelector('.window-body')!.scrollTop = 0;
           }
           return bad;
@@ -439,7 +444,7 @@ test.describe('HP', () => {
   });
 
   test('karya digeser dengan jari', async ({ page }) => {
-    await goToDesktop(page);
+    await openWorks(page);
     const stage = (await unggulan(page).locator('.covers').boundingBox())!;
     const y = stage.y + stage.height * 0.4;
     const client = await page.context().newCDPSession(page);
@@ -456,11 +461,13 @@ test.describe('HP', () => {
     await expectCurrent(page, 'Kost For You: Undip Edition');
   });
 
-  test('panel kiri tidak ada, tetapi panah dan pencarian tetap ada', async ({ page }) => {
-    await goToDesktop(page);
+  test('karyanya juga berganti lewat titiknya, dan pencariannya ada di Proyek', async ({ page }) => {
+    await openWorks(page);
     await expect(page.locator('[data-window="unggulan"] .nav-pane')).toBeHidden();
-    await expect(unggulan(page).getByRole('button', { name: 'Bagian berikutnya' })).toBeVisible();
-    await search(page, 'Karya Unggulan').fill('peta');
+    await unggulan(page).getByRole('tab', { name: 'LAero PDF' }).click();
+    await expectCurrent(page, 'LAero PDF');
+    await page.locator('.shelf [data-open="proyek"]').dispatchEvent('click');
+    await search(page, 'Proyek').fill('peta');
     await page.keyboard.press('Enter');
     await expect(shown(page).first()).toHaveText('Kost For You: Undip Edition');
   });

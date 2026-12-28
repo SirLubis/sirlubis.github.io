@@ -1,0 +1,59 @@
+---
+import type { Site } from '../data';
+import { UI } from '../i18n';
+import { hasText } from '../lib/content';
+import { t, type Locale } from '../lib/i18n';
+
+interface Props {
+  profile: Site['profile'];
+  lang: Locale;
+}
+
+const { profile, lang } = Astro.props;
+const ui = UI[lang];
+/** Catatan kedua: yang dicari dan yang sedang dipelajari. */
+const plans = [
+  { name: ui['about.seeking'], text: profile.seeking },
+  { name: ui['gadget.learning'], text: profile.learning },
+].filter(({ text }) => hasText(text));
+const notes = [
+  ...(hasText(profile.about) ? (['salam'] as const) : []),
+  ...(plans.length > 0 ? (['rencana'] as const) : []),
+];
+---
+
+{/* Catatan tempel tentang pemiliknya. Isinya dari profil.yaml, geraknya di scripts/notes.ts. */}
+<ul class="notes" aria-label={ui['note.title']} data-notes>
+  {
+    notes.map((id) => (
+      <li class="note" data-note={id}>
+        <div class="note-bar">
+          <button type="button" class="note-grip" data-note-grip data-sound="none" aria-label={ui['note.move']} />
+          <button type="button" class="note-close" data-note-close data-sound="paper" aria-label={ui['note.close']}>
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M2 2l8 8M10 2l-8 8" />
+            </svg>
+          </button>
+        </div>
+        {id === 'salam' ? (
+          <>
+            <p class="note-hello">{ui['note.hello']}</p>
+            <p>{t(profile.about!, lang)}</p>
+            <button type="button" class="note-more" data-open="tentang">
+              {ui['section.tentang']}
+            </button>
+          </>
+        ) : (
+          <dl>
+            {plans.map(({ name, text }) => (
+              <div>
+                <dt>{name}</dt>
+                <dd>{t(text!, lang)}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </li>
+    ))
+  }
+</ul>

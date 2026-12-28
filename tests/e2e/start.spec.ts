@@ -52,7 +52,7 @@ test.describe('menu Start', () => {
     await openStart(page);
     const side = menu(page).locator('.start-side');
     await expect(side).toContainText('Membuat website dan game, dengan sentuhan geografi.');
-    await expect(side.getByRole('button')).toHaveText([/Galeri/, /Keahlian/, /Sertifikat/, /Ganti Latar/, /Matikan/]);
+    await expect(side.getByRole('button')).toHaveText([/Galeri/, /Keahlian/, /Sertifikat/, /Ganti Latar/, /Catatan tempel/, /Tidur/, /Mulai Ulang/, /Matikan/]);
     await expect(side.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', /github\.com/);
     await expect(side.getByRole('link', { name: 'Versi ringkas' })).toHaveAttribute('href', /\/id\/ringkas\/$/);
     await expect(side.locator('.languages a')).toHaveCount(7);
@@ -162,7 +162,7 @@ test.describe('menu Start', () => {
             bad.push(`terpotong: ${text.textContent!.trim()}`);
           }
         }
-        const blocks = [...menu.querySelectorAll('.start-side > *')].map(box);
+        const blocks = [...menu.querySelectorAll('.start-side > *')].map(box).filter(({ height }) => height > 0);
         blocks.slice(1).forEach((next, i) => {
           if (next.top < blocks[i].bottom - 1) bad.push(`tumpang tindih di urutan ${i + 1}`);
         });
@@ -237,7 +237,7 @@ test.describe('taskbar', () => {
   });
 
   test('banyak jendela terbuka tidak mendorong isi taskbar keluar', async ({ page }) => {
-    for (const width of [1366, 1024, 768, 390]) {
+    for (const width of [1366, 1024, 768]) {
       await page.setViewportSize({ width, height: 844 });
       await goToDesktop(page);
       for (const icon of await page.locator('.icons [data-open]').all()) {
@@ -298,38 +298,5 @@ test.describe('pratinjau jendela', () => {
     await task(page, 'Karya Unggulan').click();
     await expect(preview(page)).toBeHidden();
     await expect(win(page, 'Karya Unggulan')).toBeVisible();
-  });
-
-  test('tidak ada di HP', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await goToDesktop(page);
-    await task(page, 'Karya Unggulan').hover();
-    await page.waitForTimeout(800);
-    await expect(preview(page)).toBeHidden();
-  });
-});
-
-test.describe('HP', () => {
-  test.use({ viewport: { width: 390, height: 844 } });
-
-  test('menu Start selebar layar, pencarian di atas daftar', async ({ page }) => {
-    await openStart(page);
-    const box = (await menu(page).boundingBox())!;
-    expect(box.width).toBeGreaterThan(370);
-    expect(box.y).toBeGreaterThanOrEqual(0);
-    const search = (await menu(page).getByRole('searchbox').boundingBox())!;
-    const first = (await menu(page).locator('.programs li').first().boundingBox())!;
-    expect(search.y).toBeLessThan(first.y);
-    await menu(page).getByRole('searchbox').fill('pdf');
-    await expect(results(page).first()).toBeInViewport({ ratio: 1 });
-  });
-
-  test('pintasan taskbar disembunyikan, tombol bahasa tetap ada', async ({ page }) => {
-    await goToDesktop(page);
-    await expect(taskbar(page).getByRole('link')).toHaveCount(0);
-    await languages(page).click();
-    const list = (await page.locator('#language-menu').boundingBox())!;
-    expect(list.x).toBeGreaterThanOrEqual(0);
-    expect(list.x + list.width).toBeLessThanOrEqual(390);
   });
 });

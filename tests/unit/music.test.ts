@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { bands, clock, evenly, fall, TRACKS } from '../../src/lib/music';
 
 test('dua puluh empat rekaman, masing-masing dengan pembuat, lama, dan berkasnya', () => {
-  expect(TRACKS).toHaveLength(24);
+  expect(TRACKS).toHaveLength(29);
   for (const { file, title, composer, seconds } of TRACKS) {
     expect([title, composer].every(Boolean)).toBe(true);
     expect(seconds).toBeGreaterThan(60);

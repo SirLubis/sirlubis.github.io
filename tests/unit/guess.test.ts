@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { CITIES, CLOSE_KM, clue, distanceKm, draw, FAR_RULE, fromSpot, FULL, MAP, medal, NATURE, PLACES, points, quick, reveal, ROUNDS, secondsLeft, streak, toSpot, WORLD } from '../../src/lib/guess';
+import { CLOSE_KM, clue, distanceKm, draw, FAR_RULE, fromSpot, FULL, MAP, medal, points, quick, reveal, ROUNDS, secondsLeft, streak, toSpot, WORLD } from '../../src/lib/guess';
+import { CITIES, NATURE, PLACES } from '../../src/lib/places';
 
 const find = (name: string) => PLACES.find((place) => place.name.id === name)!;
 

@@ -1,3 +1,4 @@
+import { BLANK, isSolved, push, toward, type Board } from '../../src/lib/slide';
 import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { LOCALES } from '../../src/lib/i18n';
@@ -7,7 +8,6 @@ const LAPTOPS = [
   { width: 1440, height: 810 },
   { width: 1920, height: 950 },
 ];
-const PHONE = { width: 390, height: 844 };
 
 const win = (page: Page, name: string) => page.getByRole('dialog', { name, exact: true });
 const icons = (page: Page) => page.locator('.icons');
@@ -257,7 +257,7 @@ test.describe('tanpa gerakan', () => {
   test('isi bilah tidak pernah terpotong atau melewati taskbar', async ({ page }) => {
     test.setTimeout(60_000);
     await answerWeather(page);
-    const sizes = [...LAPTOPS, { width: 1024, height: 768 }, { width: 1100, height: 700 }, { width: 1280, height: 480 }, { width: 1280, height: 360 }];
+    const sizes = [...LAPTOPS, { width: 1024, height: 768 }, { width: 1100, height: 700 }, { width: 1440, height: 721 }, { width: 1440, height: 785 }, { width: 1600, height: 790 }, { width: 1280, height: 480 }, { width: 1280, height: 360 }];
     for (const lang of LOCALES) {
       await goToDesktop(page, lang);
       await expect(page.locator('[data-weather]')).toHaveAttribute('data-known', '');
@@ -283,75 +283,107 @@ test.describe('tanpa gerakan', () => {
           const reachable = [...document.querySelectorAll<HTMLElement>('.sidebar :is(a, button, [tabindex])')].filter(
             (part) => part.getClientRects().length > 0 && !part.closest('[inert]') && part.getBoundingClientRect().left >= bar.right,
           );
-          return { problems, hidden: reachable.length, shown: shown.map((gadget) => gadget.classList[1] ?? 'clock') };
+          return { problems, hidden: reachable.map((part) => `${part.getAttribute('aria-label') ?? part.textContent!.trim()} ${part.getBoundingClientRect().left}, bilah ${bar.left}-${bar.right}`), shown: shown.map((gadget) => gadget.classList[1] ?? 'clock') };
         });
         const where = `${lang} ${size.width}x${size.height}`;
         expect(result.problems, where).toEqual([]);
-        expect(result.hidden, `${where}: bisa difokus tetapi tidak terlihat`).toBe(0);
+        expect(result.hidden, `${where}: bisa difokus tetapi tidak terlihat`).toEqual([]);
         expect(result.shown, where).toContain('gadget-works');
         if (size.height >= 650) expect(result.shown, where).toEqual(['clock', 'gadget-weather', 'gadget-works', 'gadget-map']);
       }
     }
   });
 
-  test('di HP desktopnya satu halaman yang digulir: cuaca, ikon, karya, lalu bola dunia', async ({ page }) => {
-    await page.setViewportSize(PHONE);
+  test('halaman kedua berisi Bulan dan puzzle, jamnya diam, dan halamannya diingat', async ({ page }) => {
+    await page.setViewportSize(LAPTOPS[1]);
     await goToDesktop(page);
-    await page.keyboard.press('Escape');
-    const tops = async () =>
-      Promise.all(['.gadget-weather', '.icons', '.gadget-works', '.gadget-map'].map(async (part) => (await page.locator(part).boundingBox())!.y));
-    const order = await tops();
-    expect(order).toEqual([...order].sort((a, b) => a - b));
-    await expect(page.locator('.gadget-works')).toBeInViewport({ ratio: 0.9 });
-    // Pintasan karya tidak diulang: karyanya sudah tampil dengan gambarnya.
-    await expect(icons(page).locator('[data-project]').first()).toBeHidden();
-    await sidebar(page).getByRole('button', { name: /Depok/ }).click();
-    await expect(win(page, 'Tentang Saya')).toBeVisible();
+    const clock = async () => (await page.locator('.clock').boundingBox())!;
+    const before = await clock();
+    await sidebar(page).getByRole('button', { name: 'Gadget berikutnya' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.gadget-moon')).toBeVisible();
+    await expect(page.locator('.gadget-puzzle')).toBeVisible();
+    await expect(page.locator('.gadget-weather')).toBeHidden();
+    await expect(sidebar(page).getByRole('button', { name: 'Gadget sebelumnya' })).toBeFocused();
+    expect(await clock()).toEqual(before);
+    await goToDesktop(page);
+    await expect(page.locator('.gadget-moon')).toBeVisible();
   });
 
-  test('di HP tidak ada yang terpotong atau bertabrakan, dalam semua bahasa', async ({ page }) => {
+  test('isi halaman kedua tidak terpotong, dalam semua bahasa', async ({ page }) => {
     test.setTimeout(60_000);
-    await answerWeather(page, -12);
-    // Jam dan tanggal yang tulisannya panjang di beberapa bahasa.
-    await page.clock.setFixedTime(new Date(2026, 8, 30, 20, 48));
+    const sizes = [...LAPTOPS, { width: 1024, height: 768 }, { width: 1100, height: 700 }, { width: 1280, height: 600 }, { width: 1280, height: 360 }];
     for (const lang of LOCALES) {
-      await page.setViewportSize(PHONE);
+      await page.setViewportSize(sizes[0]!);
       await goToDesktop(page, lang);
-      await expect(page.locator('[data-weather]')).toHaveAttribute('data-known', '');
-      for (const [width, height] of [[390, 664], [360, 620], [320, 568], [667, 375], [636, 674]]) {
-        await page.setViewportSize({ width, height });
-        const problems = await page.evaluate(() => {
-          const shown = (selector: string) =>
-            [...document.querySelectorAll<HTMLElement>(selector)].filter((part) => part.getClientRects().length > 0 && !part.closest('[inert]'));
-          const text = (part: Element) => {
-            const range = document.createRange();
-            range.selectNodeContents(part);
-            return range.getBoundingClientRect();
-          };
-          const touch = (a: DOMRect, b: DOMRect) =>
-            a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-          const surface = document.querySelector('.surface')!;
-          const outside = shown('.gadget').flatMap((gadget) => {
+      await page.locator('[data-gadget-page="2"]').dispatchEvent('click');
+      await expect(page.locator('[data-moon-phase]')).not.toBeEmpty();
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        const result = await page.evaluate(() => {
+          const limit = document.querySelector('.taskbar')!.getBoundingClientRect().top;
+          const shown = [...document.querySelectorAll<HTMLElement>('.sidebar > *')].filter((gadget) => gadget.offsetWidth);
+          const cut = shown.flatMap((gadget) => {
             const edge = gadget.getBoundingClientRect();
-            return [...gadget.querySelectorAll('strong, span:not(.pin), a, button, p, .globe')]
-              .map((part) => ({ part, box: part.getBoundingClientRect() }))
-              .filter(({ part, box }) => !part.closest('[inert]') && box.width > 0 && (box.bottom > edge.bottom + 1 || box.right > edge.right + 1))
-              .map(({ part }) => `keluar kotak: ${part.textContent?.trim() || part.className}`);
+            return [gadget, ...gadget.querySelectorAll<HTMLElement>('.moon-face, .moon-text > *, input, .puzzle-bar *, .puzzle-board, .puzzle-credit')]
+              .filter((part) => part.getClientRects().length > 0)
+              .filter((part) => {
+                const box = part.getBoundingClientRect();
+                return box.bottom > Math.min(limit, edge.bottom + 1) || box.top < edge.top - 1 || box.right > edge.right + 1;
+              })
+              .map((part) => part.className || part.tagName);
           });
-          const clock = [...shown('.clock svg').map((part) => part.getBoundingClientRect()), ...shown('.clock p > *').map(text)];
-          const weather = shown('[data-degree], .weather-line [data-kind], [data-city]').map(text);
-          const gadgets = shown('.gadget').map((part) => part.getBoundingClientRect());
-          return [
-            ...outside,
-            ...(surface.scrollWidth > surface.clientWidth ? ['melebar ke samping'] : []),
-            ...(clock.some((a) => weather.some((b) => touch(a, b))) ? ['cuaca menabrak jam'] : []),
-            ...(shown('.icons li').some((icon) => gadgets.some((gadget) => touch(icon.getBoundingClientRect(), gadget))) ? ['ikon tertutup'] : []),
-            ...shown('.icons .label').filter((label) => label.scrollHeight > label.clientHeight + 2).map((label) => `terpotong: ${label.textContent}`),
-          ];
+          const face = document.querySelector('.moon-face')!.getBoundingClientRect();
+          const text = document.querySelector('.moon-text')!.getBoundingClientRect();
+          const touching = face.width > 0 && face.bottom > text.top + 1 && face.right > text.left + 1;
+          return { cut, touching, shown: shown.map((gadget) => gadget.classList[1] ?? 'clock') };
         });
-        expect(problems, `${lang} ${width}x${height}`).toEqual([]);
+        const where = `${lang} ${size.width}x${size.height}`;
+        expect(result.cut, where).toEqual([]);
+        expect(result.touching, `${where}: tulisan menutupi Bulan`).toBe(false);
+        expect(result.shown, where).toEqual(size.height < 500 ? expect.arrayContaining(['gadget-works']) : ['clock', 'gadget-moon', 'gadget-puzzle']);
       }
     }
+  });
+
+  test('Bulan mengikuti tanggalnya, dan tanggalnya bisa digeser', async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 24, 12));
+    await page.setViewportSize(LAPTOPS[1]);
+    await goToDesktop(page);
+    await page.locator('[data-gadget-page="2"]').click();
+    const moon = page.locator('.gadget-moon');
+    await expect(moon.locator('[data-moon-day]')).toHaveText('Kamis, 24 Desember');
+    await expect(moon.locator('[data-moon-phase]')).toHaveText('Purnama');
+    await moon.getByRole('slider').focus();
+    for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+    await expect(moon.locator('[data-moon-day]')).toHaveText('Senin, 28 Desember');
+    await expect(moon.locator('[data-moon-phase]')).toHaveText('Cembung akhir');
+  });
+
+  test('puzzle bisa diselesaikan, lalu menyebut nama tempatnya', async ({ page }) => {
+    // Acakan yang tetap, lalu dikembalikan dengan mencari jalan terpendeknya.
+    await page.setViewportSize(LAPTOPS[1]);
+    await goToDesktop(page);
+    await page.locator('[data-gadget-page="2"]').click();
+    const puzzle = page.locator('.gadget-puzzle');
+    await expect(puzzle.locator('[data-puzzle-count]')).toHaveText('Langkah: 0');
+    await expect(puzzle.locator('[data-puzzle-title]')).toHaveText('Puzzle geser');
+    const board = await puzzle.locator('[data-tile]').evaluateAll((tiles) => {
+      const cells: number[] = [];
+      tiles.forEach((tile, i) => {
+        const { style } = tile as HTMLElement;
+        cells[Number(style.getPropertyValue('--y')) * 3 + Number(style.getPropertyValue('--x'))] = i;
+      });
+      return cells;
+    });
+    const path = solve(board);
+    expect(path.length).toBeGreaterThan(0);
+    await puzzle.locator('[data-tile="0"]').focus();
+    for (const key of path) await page.keyboard.press(key);
+    await expect(puzzle.locator('[data-puzzle-title]')).toHaveText('Bora Bora');
+    await expect(puzzle.locator('[data-puzzle-count]')).toHaveText(`Langkah: ${path.length}`);
+    await puzzle.getByRole('button', { name: 'Gambar lain' }).click();
+    await expect(puzzle.locator('[data-puzzle-title]')).toHaveText('Puzzle geser');
   });
 
   test('di HP miring bilahnya tidak menutupi ikon walau semua bagian terisi', async ({ page }) => {
@@ -435,17 +467,11 @@ test.describe('Tempat Sampah', () => {
     expect(await picture.evaluate((img) => (img as HTMLImageElement).src)).toContain(full!);
   });
 
-  test('tidak ikut daftar bagian dan panah jendela', async ({ page }) => {
+  test('tidak ikut daftar bagian', async ({ page }) => {
     await goToDesktop(page);
     await open(page);
-    await expect(trash(page).getByRole('button', { name: 'Bagian sebelumnya' })).toBeDisabled();
-    await expect(trash(page).getByRole('button', { name: 'Bagian berikutnya' })).toBeDisabled();
     await expect(trash(page).locator('[data-switch="sampah"]')).toHaveCount(0);
     await expect(page.locator('.taskbar').getByRole('button', { name: 'Tempat Sampah' })).toBeVisible();
-
-    // Dari bagian terakhir, panah berikutnya tidak sampai ke Tempat Sampah.
-    await trash(page).locator('.nav-pane [data-switch="kontak"]').click();
-    await expect(win(page, 'Kontak').getByRole('button', { name: 'Bagian berikutnya' })).toBeDisabled();
   });
 });
 
@@ -511,3 +537,24 @@ test('gelembung meletus saat diklik dan tidak menerima fokus', async ({ page }) 
   await expect(popped).toHaveAttribute('data-popped', '');
   await expect(popped).toHaveCSS('background-image', 'none');
 });
+
+/** Tombol panah terpendek sampai gambarnya utuh. */
+function solve(start: Board): string[] {
+  const keys = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] } as const;
+  const seen = new Set([start.join()]);
+  let edge: { board: Board; path: string[] }[] = [{ board: start, path: [] }];
+  while (edge.length) {
+    const done = edge.find(({ board }) => isSolved(board));
+    if (done) return done.path;
+    edge = edge.flatMap(({ board, path }) =>
+      Object.entries(keys).flatMap(([key, [x, y]]) => {
+        const cell = toward(board, x, y);
+        const next = cell === null ? null : push(board, cell);
+        if (!next || seen.has(next.join())) return [];
+        seen.add(next.join());
+        return [{ board: next, path: [...path, key] }];
+      }),
+    );
+  }
+  throw new Error(`tidak bisa diselesaikan: ${start} (kosong di ${start.indexOf(BLANK)})`);
+}

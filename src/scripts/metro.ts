@@ -10,7 +10,8 @@ const ALONG = 56;
 const MOST_BITS = 90;
 
 export interface Metro {
-  resize(width: number, height: number): void;
+  /** `poster`: panggung HP yang tegak, piringannya besar di tengah dan judulnya di atasnya. */
+  resize(width: number, height: number, poster?: boolean): void;
   /** `level`: kerasnya tiap pita nada. `turned`: detik lagunya, untuk putaran piringannya. */
   draw(now: number, level: Float32Array, turned: number, playing: boolean): void;
   /** Lagu lain: warna dan sampulnya ikut berganti. */
@@ -125,7 +126,7 @@ export function createMetro(canvas: HTMLCanvasElement): Metro | null {
     });
   }
 
-  function resize(width: number, height: number): void {
+  function resize(width: number, height: number, poster = false): void {
     ratio = Math.min(window.devicePixelRatio || 1, 1.75);
     [W, H] = [width, height];
     [canvas.width, canvas.height] = [Math.round(W * ratio), Math.round(H * ratio)];
@@ -133,6 +134,10 @@ export function createMetro(canvas: HTMLCanvasElement): Metro | null {
     R = Math.min(W * (flat ? 0.2 : 0.25), H * 0.25);
     cx = W * (flat ? 0.6 : 0.62);
     cy = H * 0.45;
+    if (poster && W / H < 1.35) {
+      R = Math.min(W * 0.31, H * 0.27);
+      [cx, cy] = [W * 0.5, H * 0.56];
+    }
     near = towers(Math.max(26, W / 26), 0.075, 3);
     far = towers(Math.max(34, W / 17), 0.17, 40);
   }
@@ -152,19 +157,20 @@ export function createMetro(canvas: HTMLCanvasElement): Metro | null {
     pen!.fillStyle = sky;
     pen!.fillRect(0, 0, W, H);
     // Sinar lebar dari piringannya.
-    const long = W + H;
-    pen!.beginPath();
-    for (let i = 0; i < 16; i++) {
-      const a = time * 0.05 + (i * Math.PI) / 8;
-      pen!.moveTo(cx, cy);
-      pen!.lineTo(cx + long * Math.cos(a), cy + long * Math.sin(a));
-      pen!.lineTo(cx + long * Math.cos(a + 0.2), cy + long * Math.sin(a + 0.2));
-    }
     const glow = pen!.createRadialGradient(cx, cy, R * 0.8, cx, cy, Math.max(W, H) * 0.75);
     glow.addColorStop(0, `${cover.paper[1]}d0`);
     glow.addColorStop(1, `${cover.paper[1]}00`);
     pen!.fillStyle = glow;
-    pen!.fill();
+    // Satu per satu, mulai dari balik piringannya: enam belas segitiga yang bertemu di satu titik
+    // membuat proses gambar browser mogok di beberapa ukuran layar, dan semua WebGL ikut hilang.
+    const long = W + H;
+    const hidden = R * 0.8;
+    for (let i = 0; i < 16; i++) {
+      const a = time * 0.05 + (i * Math.PI) / 8;
+      pen!.beginPath();
+      for (const [far, angle] of [[hidden, a], [long, a], [long, a + 0.2], [hidden, a + 0.2]] as const) pen!.lineTo(cx + far * Math.cos(angle), cy + far * Math.sin(angle));
+      pen!.fill();
+    }
     // Titik raster dari pojok kanan atas, membesar bersama basnya.
     const gap = Math.max(9, Math.min(W, H) / 46);
     const reach = Math.min(W, H) * (0.62 + 0.1 * kick);

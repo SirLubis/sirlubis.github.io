@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { enter, launch, leave } from './enter';
 
 const ROLES = [
   ['2026', 'Staf Ahli, Biro Morena'],
@@ -9,10 +10,9 @@ const ROLES = [
 async function openAbout(page: Page, lang: string) {
   await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
   await page.goto(`${lang}/`);
-  await page.locator('[data-event="sign-in"]').click();
-  await page.locator('[data-window="unggulan"] [data-window-action="close"]').click();
-  await page.locator('.icons [data-open="tentang"]').click();
-  await expect(page.locator('[data-window="tentang"]')).toBeVisible();
+  await enter(page);
+  if (await page.locator('[data-window="unggulan"]').isVisible()) await leave(page, 'unggulan');
+  await launch(page, 'tentang');
 }
 
 test('pengalaman tampil di Tentang Saya, dari yang terbaru, tanpa ikon sendiri', async ({ page }) => {

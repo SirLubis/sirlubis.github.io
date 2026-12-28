@@ -6,6 +6,7 @@ import { BEATS, FASTEST, ROWS, SLOWEST } from '../lib/beat';
 import { clock, TRACKS } from '../lib/music';
 import Cover from './Cover.astro';
 import PlayerVolume from './PlayerVolume.astro';
+import SearchBox from './SearchBox.astro';
 
 interface Props {
   lang: Locale;
@@ -30,7 +31,11 @@ const urls = TRACKS.map(({ file }) => files[`../music/${file}.m4a`]);
     </p>
     <p class="player-hint" data-player-hint>{ui['music.hint']}</p>
   </div>
-  <ol class="player-list" aria-label={ui['music.list']}>
+  <div class="player-songs">
+    <SearchBox lang={lang} finds="songs" />
+    <p class="visually-hidden" role="status" data-music-found data-found={ui['music.found']}></p>
+    <p class="player-none" data-music-none hidden>{ui['music.none']}</p>
+    <ol class="player-list" aria-label={ui['music.list']}>
     {
       TRACKS.map((track, i) => (
         <li>
@@ -45,7 +50,8 @@ const urls = TRACKS.map(({ file }) => files[`../music/${file}.m4a`]);
         </li>
       ))
     }
-  </ol>
+    </ol>
+  </div>
   {/* Papan beat. Kotaknya dibuat scripts/beat.ts saat pertama dibuka. */}
   <section class="player-beat" aria-label={ui['beat.title']} data-beat data-rows={JSON.stringify(rows)} hidden>
     <div class="beat-tools">

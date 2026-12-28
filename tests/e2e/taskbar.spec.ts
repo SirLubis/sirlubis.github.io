@@ -214,14 +214,6 @@ test('kartu yang diklik di tumpukan 3D menjadi jendela di desktop', async ({ pag
   await expect(win(page, 'Tentang Saya')).toHaveAttribute('data-active', '');
 });
 
-test('di HP tidak ada jam, pintasan, dan pemutar kecil, tetapi volume tetap ada', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await goToDesktop(page);
-  for (const part of ['.tasks [data-task="lukis"]', '#clock-button', '[data-mini]']) await expect(page.locator(part)).toBeHidden();
-  await page.locator('#volume-button').click();
-  await expect(page.locator('#volume-panel')).toBeInViewport({ ratio: 1 });
-});
-
 test.describe('tombol taskbar', () => {
   const button = (page: Page, id: string) => page.locator(`.tasks [data-task="${id}"]`);
   const visible = (page: Page) => page.locator('[data-window]:visible').evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.window));

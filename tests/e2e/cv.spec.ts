@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { enter, launch, leave } from './enter';
 
 // Pengunjung berbahasa Indonesia mendapat CV Indonesia, yang lain CV Inggris.
 const FILES = {
@@ -10,13 +11,8 @@ const FILES = {
 async function openDesktop(page: Page, lang: string) {
   await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
   await page.goto(`${lang}/`);
-  await page.locator('[data-event="sign-in"]').click();
-  await page.locator('[data-window="unggulan"] [data-window-action="close"]').click();
-}
-
-async function openWindow(page: Page, id: string) {
-  await page.locator(`.icons [data-open="${id}"]`).click();
-  await expect(page.locator(`[data-window="${id}"]`)).toBeVisible();
+  await enter(page);
+  if (await page.locator('[data-window="unggulan"]').isVisible()) await leave(page, 'unggulan');
 }
 
 for (const [lang, file] of Object.entries(FILES)) {
@@ -38,7 +34,7 @@ for (const [lang, file] of Object.entries(FILES)) {
 test('CV ada di Kontak dan bisa diunduh, tanpa ikon sendiri di desktop', async ({ page }) => {
   await openDesktop(page, 'id');
   await expect(page.locator('.icons [data-open="cv"]')).toHaveCount(0);
-  await openWindow(page, 'kontak');
+  await launch(page, 'kontak');
   const card = page.locator('[data-window="kontak"]');
   await expect(card.getByRole('link', { name: 'Lihat CV' })).toBeVisible();
   const [download] = await Promise.all([page.waitForEvent('download'), card.getByRole('link', { name: 'Unduh CV' }).click()]);
@@ -67,8 +63,8 @@ for (const [width, height] of [
     for (const lang of ['id', 'es', 'hi']) {
       await openDesktop(page, lang);
       for (const id of ['tentang', 'kontak']) {
-        await openWindow(page, id);
-        const links = page.locator(`[data-window="${id}"] a[href$=".pdf"]`);
+        await launch(page, id);
+        const links = page.locator(`[data-window="${id}"] a[href$=".pdf"]:visible`);
         await expect(links.first()).toBeVisible();
         for (const link of await links.all()) {
           await link.scrollIntoViewIfNeeded();
@@ -83,7 +79,7 @@ for (const [width, height] of [
           });
           expect(bad, `${lang} ${id}`).toEqual([]);
         }
-        await page.locator(`[data-window="${id}"] [data-window-action="close"]`).click();
+        await leave(page, id);
       }
     }
   });

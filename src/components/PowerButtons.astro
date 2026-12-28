@@ -1,0 +1,36 @@
+---
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  lang: Locale;
+  /** Di menu Mulai: `Matikan` ditulis dengan huruf, bukan hanya lambangnya, dan di HP ada tombol kuncinya. */
+  named?: boolean;
+}
+
+const { lang, named = false } = Astro.props;
+const ui = UI[lang];
+const BUTTONS = [
+  ...(named ? [{ event: 'lock', name: ui['lock.action'], path: 'M5.5 11h13v9.5h-13zM8 11V8a4 4 0 0 1 8 0v3' }] : []),
+  { event: 'sleep', name: ui['sleep.action'], path: 'M19.5 14.6A8.3 8.3 0 0 1 9.4 4.5a8.3 8.3 0 1 0 10.1 10.1Z' },
+  { event: 'restart', name: ui['restart.action'], path: 'M19.6 12a7.6 7.6 0 1 1-2.5-5.6M19.8 2.8v4.6h-4.6' },
+  { event: 'shut-down', name: ui['shutdown.action'], path: 'M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0' },
+];
+---
+
+{/* Tidur, mulai ulang, dan matikan. Yang hanya berlambang menyebut namanya saat ditunjuk. */}
+<div class="power-buttons">
+  {
+    BUTTONS.map(({ event, name, path }) => {
+      const written = named && event === 'shut-down';
+      return (
+        <button type="button" class:list={[event, 'blue-button']} data-event={event} title={written ? undefined : name}>
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <path d={path} fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class:list={{ 'visually-hidden': !written }}>{name}</span>
+        </button>
+      );
+    })
+  }
+</div>

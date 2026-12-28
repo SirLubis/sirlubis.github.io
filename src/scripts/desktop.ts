@@ -1,5 +1,5 @@
 import type { WindowId } from '../lib/content';
-import { BOOTED_KEY, DESKTOP_KEY, initialStage, nextStage, TIMED, type Stage, type StageEvent } from '../lib/stage';
+import { BOOTED_KEY, DESKTOP_KEY, initialStage, nextStage, TIMED, WELCOME_MS, type Rest, type Stage, type StageEvent } from '../lib/stage';
 import { setupBalloon } from './balloon';
 import { setupBubbles } from './bubbles';
 import { setupCalendar } from './calendar';
@@ -15,8 +15,17 @@ import { setupGuess } from './guess';
 import { setupIcons } from './icons';
 import { setupInfotips } from './infotip';
 import { setupLake } from './lake';
+import { setupNap, wakes } from './nap';
 import { setupOrbit } from './orbit';
 import { TUNES } from '../lib/tunes';
+import { setupGadgets } from './gadgets';
+import { setupMoon } from './moon';
+import { setupNotes } from './notes';
+import { setupPuzzle } from './puzzle';
+import { onPhone } from './on-phone';
+import { setupPhone } from './phone';
+import { setupPhoneLock } from './phone-lock';
+import { setupPhoneWeather } from './phone-weather';
 import { setupPhotos } from './photos';
 import { setupPopup } from './popup';
 import { setupPower } from './power';
@@ -24,6 +33,7 @@ import { createProjectFolder } from './folder';
 import { rehearse } from './rehearse';
 import { setupRoom } from './room';
 import { setupSelectAll } from './select-all';
+import { setupSkills } from './skills';
 import { setupSlides } from './slides';
 import { createSound, type SoundName } from './sound';
 import { setupStartSearch } from './start-search';
@@ -46,6 +56,9 @@ const EVENT_SOUNDS: Partial<Record<StageEvent, SoundName[]>> = {
   'press-power': ['power', 'boot'],
   'sign-in': ['login'],
   'shut-down': ['shutdown'],
+  restart: ['shutdown'],
+  sleep: ['sleep'],
+  wake: ['wake'],
 };
 
 function element(selector: string): HTMLElement {
@@ -62,11 +75,13 @@ const screens = document.querySelectorAll<HTMLElement>('[data-screen]');
 const projectWindow = document.querySelector<HTMLElement>('[data-window="proyek"]');
 const still = () => reducedMotion.matches;
 const icons = setupIcons(element('.desktop'), { store: openStorage('localStorage'), still, play: (name) => playSoon(name) });
+const notes = setupNotes(element('.desktop'), { store: openStorage('localStorage'), still });
 const windowManager = createWindowManager(
   element('.desktop'),
   () => pause(300),
   projectWindow ? createProjectFolder(projectWindow) : undefined,
   icons.right,
+  notes.left,
 );
 /** Setelah login tampil, sampai desktopnya dilukis di baliknya. Foto paginya sudah dikirim lebih dulu. */
 const REHEARSE_MS = 1700;
@@ -101,6 +116,13 @@ element('[data-task-do]').addEventListener('click', () => {
   else windowManager.open(id);
 });
 
+/** Menu bola bumi dan panel jam di HP. Di dalam aplikasi bola buminya berarti pulang. */
+const phonePanels = [
+  { panel: element('#start-menu'), ...setupPopup(element('#phone-orb'), element('#start-menu'), () => !phone.goHome()) },
+  { panel: element('#clock-panel'), ...setupPopup(element('#phone-clock'), element('#clock-panel')) },
+];
+const phone = setupPhone(element('.desktop'), windowManager, { panels: phonePanels, still, play: (name) => playSoon(name) });
+
 /** Yang ditutup Escape sebelum jendela, berurutan. */
 const menus = [
   setupFlip3d(element('.desktop'), windowManager, still),
@@ -112,6 +134,7 @@ const menus = [
   setupPopup(element('#language-button'), element('#language-menu')),
   setupPopup(element('#volume-button'), element('#volume-panel')),
   setupPopup(element('#clock-button'), element('#clock-panel')),
+  setupPopup(element('#lock-language'), element('#lock-languages')),
   ...[...document.querySelectorAll<HTMLElement>('[data-crumb]')].map((crumb) => setupPopup(crumb, crumb.nextElementSibling as HTMLElement)),
 ];
 const orbit = setupOrbit(element('.boot'), element('.login'), still);
@@ -136,6 +159,9 @@ function playSoon(...names: SoundName[]): void {
   else window.setTimeout(play, 30);
 }
 const lake = setupLake(element('.login'), element('[data-screen="welcome"]'), element('.desktop'), still, () => playSoon('aurora'));
+/** Di HP langit malamnya milik layar kunci, jadi danaunya diam. */
+const showLake = (next: Stage, wait = 0) => lake.show(onPhone.matches ? 'desktop' : next, wait);
+const lock = setupPhoneLock({ still, onRise: () => playSoon('login'), onOpen: () => dispatch('unlock') });
 const room = setupRoom(still, playSoon, sound);
 const greet = setupGreeting(element('.boot .tube-name'), element('[data-screen="welcome"] .message'));
 const weather = setupWeather(element('.power'), outside, room.setWeather);
@@ -145,9 +171,14 @@ setupVolume(sound);
 const note = document.querySelector<HTMLElement>('[data-balloon]');
 const balloon = note && setupBalloon(note, session);
 
+const nap = setupNap(windowManager);
+
 let stage = initialStage(session);
 saveItem(session, DESKTOP_KEY, null);
 let timer: number | undefined;
+/** Sejak saat ini layar selamat datangnya boleh dilewati. Klik ganda di Masuk belum. */
+let skippable = 0;
+const SEEN_MS = 700;
 /** Desktopnya dilukis sekali di balik login, supaya munculnya nanti tidak tersendat. */
 let rehearsal: number | undefined;
 let rehearsed = false;
@@ -156,14 +187,25 @@ let stopRehearsal: (() => void) | undefined;
 function rehearseSoon(next: Stage, wait: number): void {
   window.clearTimeout(rehearsal);
   stopRehearsal?.();
-  if (next !== 'login' || rehearsed || still()) return;
+  if (next !== 'login' || rehearsed || still() || onPhone.matches) return;
   rehearsal = window.setTimeout(() => {
     rehearsed = true;
     stopRehearsal = rehearse(element('.desktop'));
   }, REHEARSE_MS + wait);
 }
 
+/** Mataharinya terbit sampai persis menjadi foto siang di desktop. */
+function greetMorning(): void {
+  document.body.classList.toggle('is-elsewhere', !wallpaper.isDay());
+  document.body.classList.add('is-dawning');
+  skippable = performance.now() + SEEN_MS;
+  timer = window.setTimeout(() => dispatch('welcome-done'), WELCOME_MS);
+}
+
 function show(next: Stage): void {
+  const { classList } = document.body;
+  // Komputernya menyala lagi tanpa keluar dari layarnya.
+  classList.toggle('is-restarting', next === 'restart' || (next === 'boot' && stage === 'restart'));
   stage = next;
   document.body.dataset.stage = next;
   for (const screen of screens) screen.inert = screen.dataset.screen !== next;
@@ -171,23 +213,34 @@ function show(next: Stage): void {
   room.show(next);
   if (next === 'boot') greet(room.visitor);
   const flying = orbit.show(next);
-  lake.show(next, flying ? 420 : 0);
+  showLake(next, flying ? 420 : 0);
+  lock.show(next);
   rehearseSoon(next, flying ? 420 : 0);
-  if (flying) orbit.land(lake.horizon() ?? window.innerHeight * 0.6);
+  if (flying) orbit.land(onPhone.matches ? lock.horizon() : (lake.horizon() ?? window.innerHeight * 0.6));
   if (next === 'desktop') balloon?.announce();
   else balloon?.hide();
-  if (next === 'power' || next === 'desktop') outside.start();
+  if (next === 'power' || next === 'desktop' || next === 'sleep' || (next === 'login' && onPhone.matches)) outside.start();
   else outside.stop();
 
   window.clearTimeout(timer);
-  // Mataharinya terbit sampai persis menjadi latar desktop. Tanpa itu, selamat datangnya cukup sebentar.
-  const sunny = lake.sunny() && wallpaper.isDay() && !still();
-  if (next === 'welcome') document.body.classList.toggle('is-dawning', sunny);
-  else if (next !== 'desktop') document.body.classList.remove('is-dawning');
+  if (next !== 'desktop') classList.remove('is-elsewhere');
+  if (next === 'welcome' && !still()) {
+    // Klik ganda di Masuk tidak ikut melewatinya, tetapi yang tidak mau menunggu mataharinya siap boleh.
+    skippable = performance.now() + SEEN_MS;
+    void lake.dawn().then(() => stage === 'welcome' && greetMorning());
+    return;
+  }
+  // Gambar di monitornya sudah latar desktopnya, jadi yang masuk tinggal isinya.
+  if (next === 'waking') classList.toggle('is-dawning', nap.left === 'desktop' && !still());
+  else if (next !== 'desktop') classList.remove('is-dawning');
   const timed = TIMED[next];
   // Namanya diberi waktu untuk dibaca.
-  const wait = next === 'welcome' && !sunny ? (room.visitor ? 1700 : 1000) : (timed?.ms ?? 0) + (next === 'boot' && room.visitor ? GREETING_MS : 0);
-  if (timed) timer = window.setTimeout(() => dispatch(timed.event), pause(wait));
+  const wait = (timed?.ms ?? 0) + (next === 'boot' && room.visitor ? GREETING_MS : 0);
+  if (timed) timer = window.setTimeout(() => {
+    // Menyala lagi sendiri, dengan bunyinya.
+    if (timed.event === 'restart-done') playSoon('boot');
+    dispatch(timed.event);
+  }, pause(wait));
 }
 
 /**
@@ -202,20 +255,27 @@ function takeTarget(): string {
 }
 
 function dispatch(event: StageEvent): void {
-  const next = nextStage(stage, event);
-  if (next === stage) return;
+  const from = stage;
+  const next = nextStage(from, event, nap.left);
+  if (next === from) return;
+  if (next === 'sleep') nap.begin(from as Rest);
 
   if (stage === 'boot') saveItem(session, BOOTED_KEY, '1');
   // Bunyinya mengikuti penerbangannya: dilewati, ikut memudar.
   if (event === 'skip') hush?.(0.5);
-  if (next === 'shutdown') saveItem(session, BOOTED_KEY, null);
+  if (next === 'shutdown' || next === 'restart') saveItem(session, BOOTED_KEY, null);
+  if (event === 'woken') nap.end();
   show(next);
 
   // Layar lama hilang, jadi fokus dipindah ke pesan atau tombol pertama layar baru.
-  element(`[data-screen="${next}"]`).querySelector<HTMLElement>('[data-focus], button')?.focus();
+  const choices = element(`[data-screen="${next}"]`).querySelectorAll<HTMLElement>('[data-focus], button');
+  [...choices].find((choice) => choice.getClientRects().length > 0)?.focus({ preventScroll: true });
   if (next === 'welcome') loadDesktopImages();
-  if (next === 'desktop') windowManager.start(takeTarget());
-  if (next === 'shutdown') windowManager.closeAll();
+  if (event === 'welcome-done' || event === 'unlock') windowManager.start(takeTarget());
+  if (next === 'shutdown' || next === 'restart') {
+    windowManager.closeAll();
+    phone.reset();
+  }
 }
 
 /**
@@ -223,7 +283,7 @@ function dispatch(event: StageEvent): void {
  * Alamatnya dibaca dari CSS, jadi HP tidak ikut mengunduh gambar laptop.
  */
 function loadBackgrounds(): void {
-  for (const element of document.querySelectorAll('.login, .desktop')) {
+  for (const element of document.querySelectorAll('.login, .desktop, .phone-night, .phone-day')) {
     // Di dalam image-set hanya pilihan pertama yang dipakai. Sisanya cadangan untuk browser lama.
     const images = getComputedStyle(element).backgroundImage.replace(/image-set\((url\("[^"]+"\)).*?type\("image\/webp"\)\)/g, '$1');
     for (const [, url] of images.matchAll(/url\("(.+?)"\)/g)) {
@@ -234,9 +294,9 @@ function loadBackgrounds(): void {
   }
 }
 
-/** Ikon desktop dan gambar karya diambil setelah Masuk ditekan, jadi layar awal tetap ringan. */
+/** Ikon desktop dan gambar karya diambil setelah Masuk ditekan, atau layar kuncinya disentuh, jadi layar awal tetap ringan. */
 function loadDesktopImages(): void {
-  const early = '.desktop :is(.icons, .cover-stage, .trash-done, [data-current]) img';
+  const early = onPhone.matches ? ':is(.home-grid, .shelf) img' : '.desktop :is(.icons, .cover-stage, .trash-done, [data-current]) img';
   for (const image of document.querySelectorAll<HTMLImageElement>(early)) image.loading = 'eager';
 }
 
@@ -277,18 +337,30 @@ document.addEventListener('click', ({ target }) => {
 
   // Tombol di layar mana pun cukup diberi atribut data-event.
   const event = control.dataset.event as StageEvent | undefined;
+  if (event === 'wake' && nap.fresh()) return;
   playSoon(...((event && EVENT_SOUNDS[event]) ?? [(control.dataset.sound ?? 'click') as SoundName]));
   if (event) dispatch(event);
 });
 
 // Yang sudah pernah melihatnya tidak perlu menunggu mataharinya.
-element('[data-screen="welcome"]').addEventListener('pointerdown', () => dispatch('welcome-done'));
+const skipWelcome = () => {
+  if (performance.now() >= skippable) dispatch('welcome-done');
+};
+element('[data-screen="welcome"]').addEventListener('pointerdown', skipWelcome);
 
 document.addEventListener('keydown', (event) => {
-  if (stage === 'welcome' && !event.repeat) dispatch('welcome-done');
+  if (stage === 'welcome' && !event.repeat) skipWelcome();
+  if (stage === 'sleep' && !event.repeat && wakes(event)) {
+    event.preventDefault();
+    if (nap.fresh()) return;
+    playSoon('wake');
+    dispatch('wake');
+    return;
+  }
   // `isComposing`: papan ketik Jepang atau Mandarin memakai Escape untuk membatalkan kata.
   if (event.key !== 'Escape' || event.isComposing) return;
   if (stage === 'power') weather.dismiss();
+  if (stage === 'login') menus.some((menu) => menu.dismiss());
   if (stage !== 'desktop') return;
   const { target } = event;
   if (target instanceof HTMLInputElement && target.value) {
@@ -296,20 +368,26 @@ document.addEventListener('keydown', (event) => {
     event.preventDefault();
     target.value = '';
     target.dispatchEvent(new Event('input', { bubbles: true }));
-  } else if (!menus.some((menu) => menu.dismiss())) {
+  } else if (!menus.some((menu) => menu.dismiss()) && !phone.back()) {
     windowManager.closeActive();
   }
 });
 
-document.querySelectorAll<HTMLElement>('[data-photos]').forEach(setupPhotos);
+document.querySelectorAll<HTMLElement>('[data-photos]').forEach((viewer) => setupPhotos(viewer, still));
+document.querySelectorAll<HTMLElement>('[data-skills]').forEach(setupSkills);
 document.querySelectorAll<HTMLElement>('[data-window="unggulan"]').forEach(setupCoverFlow);
 document.querySelectorAll<HTMLElement>('[data-frame="panel"]').forEach((frame) => setupContents(frame, still));
 document.querySelectorAll<HTMLElement>('[data-clock]').forEach(startClock);
+document.querySelectorAll<HTMLElement>('[data-gadgets]').forEach((bar) => setupGadgets(bar, { store: openStorage('localStorage'), still }));
+document.querySelectorAll<HTMLElement>('[data-moon]').forEach(setupMoon);
+document.querySelectorAll<HTMLElement>('[data-puzzle]').forEach((gadget) => setupPuzzle(gadget, (name) => playSoon(name)));
 document.querySelectorAll<HTMLElement>('[data-globe]').forEach(setupGlobeGadget);
 document.querySelectorAll<HTMLElement>('[data-water]').forEach(setupWater);
 document.querySelectorAll<HTMLElement>('[data-contact-card]').forEach(setupCopy);
 setupBubbles(element('.bubbles'));
 document.querySelectorAll<HTMLElement>('[data-weather]').forEach((gadget) => setupWeatherGadget(gadget, outside, still));
+document.querySelectorAll<HTMLElement>('[data-face-weather]').forEach((line) => setupPhoneWeather(line, outside));
+element('[data-phone-lock]').addEventListener('pointerdown', loadDesktopImages, { once: true });
 document.querySelectorAll<HTMLElement>('[data-slides]').forEach((gadget) => setupSlides(gadget, still));
 setupPower(element('.power'), still, room.posterLight, sound);
 setupTrash(element('.desktop'), icons);
@@ -327,7 +405,12 @@ setupCalendar(element('#clock-panel'));
 loadBackgrounds();
 reducedMotion.addEventListener('change', () => {
   room.show(stage);
-  lake.show(stage);
+  showLake(stage);
+});
+onPhone.addEventListener('change', () => {
+  loadBackgrounds();
+  showLake(stage);
+  lock.show(stage);
 });
 show(stage);
 if (stage === 'desktop') windowManager.start(takeTarget());

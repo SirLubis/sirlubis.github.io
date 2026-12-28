@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { enter, launch, leave } from './enter';
 
 const stage = (page: Page) => page.locator('body');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -149,16 +150,19 @@ test.describe('HP', () => {
     contextOptions: { reducedMotion: 'reduce' },
   });
 
-  test('jendela selebar layar dan tidak bisa digeser', async ({ page }) => {
-    await goToDesktop(page);
+  test('jendela memenuhi layar dan tidak bisa digeser', async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
+    await page.goto('id/');
+    await enter(page);
+    await launch(page, 'unggulan');
     const unggulan = win(page, 'Karya Unggulan');
-    const full = { x: 0, y: 0, width: 375, height: 667 - 48 };
+    const full = { x: 0, y: 0, width: 375, height: 667 };
     expect(await unggulan.boundingBox()).toEqual(full);
     await expect(unggulan.getByRole('button', { name: 'Perbesar' })).toBeHidden();
 
-    await page.mouse.move(60, 15);
+    await page.mouse.move(200, 20);
     await page.mouse.down();
-    await page.mouse.move(140, 200, { steps: 5 });
+    await page.mouse.move(280, 200, { steps: 5 });
     await page.mouse.up();
     expect(await unggulan.boundingBox()).toEqual(full);
 
@@ -178,29 +182,16 @@ test.describe('HP', () => {
     await button(page, 'Nyalakan').click();
     await expect(stage(page)).toHaveAttribute('data-stage', 'login');
     expect(await overflow()).toBe(0);
-    await signIn(page).click();
-    await expect(stage(page)).toHaveAttribute('data-stage', 'desktop');
-    await page.keyboard.press('Escape');
+    await enter(page);
+    expect(await overflow()).toBe(0);
 
-    for (const name of await page.locator('.icons [data-open]:visible').allInnerTexts()) {
-      await icon(page, name.trim()).click();
-      const content = win(page, name.trim()).locator('.window-content');
+    for (const name of await page.locator(':is(.home-grid, .shelf) [data-open]').evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.open!))) {
+      await launch(page, name);
+      const content = page.locator(`[data-window="${name}"] .window-content`);
       await expect(content).toBeVisible();
       expect(await content.evaluate((el) => el.scrollWidth - el.clientWidth), name).toBe(0);
       expect(await overflow(), name).toBe(0);
-      await win(page, name.trim()).getByRole('button', { name: 'Tutup' }).click();
+      await leave(page, name);
     }
-  });
-
-  test('ikon tersusun kotak-kotak dan tidak tertutup jam', async ({ page }) => {
-    await goToDesktop(page);
-    await page.keyboard.press('Escape');
-    const clock = await page.locator('.clock').boundingBox();
-    const first = await page.locator('.icons button').nth(0).boundingBox();
-    const second = await page.locator('.icons button').nth(1).boundingBox();
-    if (!clock || !first || !second) throw new Error('Desktop tidak terlihat');
-    expect(second.y).toBe(first.y);
-    expect(second.x).toBeGreaterThan(first.x);
-    expect(first.y).toBeGreaterThanOrEqual(clock.y + clock.height);
   });
 });

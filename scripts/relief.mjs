@@ -3,12 +3,12 @@
 //   node scripts/relief.mjs <folder unduhan> [nama tempat ...]
 //
 // Datanya NASADEM (NASA JPL, domain publik), diambil lewat Microsoft Planetary Computer. Website tidak pernah menghubungi layanan itu.
-// Tiap berkas berisi dua petak persegi seluas foto satelit tingkat ketiga dan kedua di src/lib/citra.ts: selisih tinggi (meter) dari titik
-// di sebelah baratnya, dipisah menjadi byte rendah lalu byte tinggi, dan dimampatkan gzip. Pembacanya src/lib/relief.ts.
+// Tiap berkas berisi tiga petak persegi: seluas foto satelit tingkat ketiga di src/lib/citra.ts, seluas MIDDLE derajat, lalu seluas foto
+// tingkat kedua. Isinya selisih tinggi (meter) dari titik di sebelah baratnya, dipisah menjadi byte rendah lalu byte tinggi, dan dimampatkan gzip. Pembacanya src/lib/relief.ts.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { SCENES } from '../src/lib/citra.ts';
-import { PEAKS, SIDES } from '../src/lib/relief.ts';
+import { MIDDLE, PEAKS, SIDES } from '../src/lib/relief.ts';
 
 const [folder, ...only] = process.argv.slice(2);
 if (!folder) throw new Error('Tulis folder unduhannya: node scripts/relief.mjs <folder>');
@@ -68,8 +68,8 @@ async function square(id, level, { lat, lon }, wide, side) {
 
 for (const id of only.length ? only : Object.keys(PEAKS)) {
   const { wide, ...centre } = SCENES[id];
-  const parts = await Promise.all([square(id, 'dekat', centre, wide[2], SIDES[0]), square(id, 'jauh', centre, wide[1], SIDES[1])]);
-  const count = parts[0].length + parts[1].length;
+  const parts = await Promise.all([square(id, 'dekat', centre, wide[2], SIDES[0]), square(id, 'tengah', centre, MIDDLE, SIDES[1]), square(id, 'jauh', centre, wide[1], SIDES[2])]);
+  const count = parts.reduce((sum, part) => sum + part.length, 0);
   const bytes = new Uint8Array(count * 2);
   let i = 0;
   let before = 0;

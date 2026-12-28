@@ -3,11 +3,14 @@ import { createShake } from '../lib/shake';
 import * as windows from '../lib/windows';
 import type { FlipCard } from './flip-3d';
 import type { ProjectFolder } from './folder';
+import { onPhone as phone } from './on-phone';
 
 /** Jarak jendela baru dari tepi ruangnya. */
 const GAP = 12;
 /** Ruang yang lebih sempit dari ini tidak cukup: jendela menutupi bilah gadget, lalu ikon. */
 const MIN_ROOM = 600;
+/** Lebar kolom Tempat Sampah di sebelah bilah gadget. */
+const TRASH_ROOM = 108;
 const ALL = { query: '', kind: null };
 /** Sedekat apa kursornya dari tepi layar sampai jendelanya menempel. */
 const SNAP = 6;
@@ -30,16 +33,19 @@ export function createWindowManager(
   projects?: ProjectFolder,
   /** Tepi kanan ikon desktop, dalam piksel. */
   iconsRight = () => 0,
+  /** Tepi kanan catatan tempel di sebelah ikonnya, atau 0. */
+  notesLeft = () => Infinity,
 ) {
   const elements = byId(root, 'window');
   const taskButtons = byId(root, 'task');
   const icons = byId(root, 'open', '.icons:not(.icon-ghost)');
   const layer = root.querySelector<HTMLElement>('.windows');
-  // Sama dengan batas HP di aero.css: jendela selalu penuh dan tidak bisa digeser.
-  const phone = window.matchMedia('(max-width: 767px)');
   const snap = root.querySelector<HTMLElement>('[data-snap]');
   const pending = new Set<number>();
   let ws: windows.Win[] = [];
+  const resting: HTMLElement[] = [];
+  /** Diberi tahu setiap kali jendela terdepannya berganti. */
+  let watcher: ((active: WindowId | null) => void) | undefined;
 
   const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
   /** Ruang jendela: seluruh layar di atas bilah tugas. */
@@ -52,12 +58,12 @@ export function createWindowManager(
     if (element.hidden === hidden) return;
 
     // Mengecil ke tombolnya di taskbar dan muncul lagi dari sana. Selain itu di tempatnya.
-    const button = win && old?.minimized === !win.minimized && taskButtons.get(id);
+    const button = !phone.matches && win && old?.minimized === !win.minimized && taskButtons.get(id);
     element.toggleAttribute('data-to-task', Boolean(button));
     element.style.transformOrigin = '';
     if (button) {
       const { left, top, width, height } = button.getBoundingClientRect();
-      const corner = win.maximized || phone.matches ? { x: 0, y: 0 } : win;
+      const corner = win.maximized ? { x: 0, y: 0 } : win;
       element.style.transformOrigin = `${left + width / 2 - corner.x}px ${top + height / 2 - corner.y}px`;
     }
     element.hidden = hidden;
@@ -99,14 +105,13 @@ export function createWindowManager(
       button.toggleAttribute('data-running', running);
       button.setAttribute('aria-pressed', String(id === active));
     }
-    // Di HP deretan tombolnya bisa lebih panjang daripada layar.
-    if (active && active !== before) {
-      taskButtons.get(active)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    }
+    if (active === before) return;
+    if (active) taskButtons.get(active)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    watcher?.(active);
   }
 
   /** Ruang di antara ikon, bilah gadget, dan taskbar. Ukuran semua jendela mengikuti ruang ini. */
-  function measure(): { area: windows.Area; size: { width: number; height: number } } {
+  function measure(): { area: windows.Area; whole: windows.Area; size: { width: number; height: number } } {
     const width = window.innerWidth;
     const box = (element: Element | null) => element?.getBoundingClientRect();
     // Letak akhirnya: setelah login, bilah gadget masih meluncur masuk dari luar layar.
@@ -119,6 +124,7 @@ export function createWindowManager(
     };
     if (area.right - area.left < MIN_ROOM) area.right = width - GAP;
     if (area.right - area.left < MIN_ROOM) area.left = GAP;
+    const whole = { ...area };
 
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const [roomX, roomY] = [area.right - area.left, area.bottom - area.top];
@@ -126,9 +132,15 @@ export function createWindowManager(
       width: Math.min(roomX, Math.max(57 * rem, roomX * 0.8)),
       height: Math.min(roomY, Math.max(40 * rem, roomY * 0.86)),
     };
+    // Catatan tempel dan Tempat Sampahnya tetap terlihat, selama jendelanya masih cukup lebar.
+    const beside = { left: area.left, right: Math.min(notesLeft() - GAP, area.right - TRASH_ROOM) };
+    if (beside.right - beside.left >= 57 * rem) {
+      Object.assign(area, beside);
+      size.width = Math.min(size.width, beside.right - beside.left);
+    }
     layer?.style.setProperty('--window-width', `${size.width}px`);
     layer?.style.setProperty('--window-height', `${size.height}px`);
-    return { area, size };
+    return { area, whole, size };
   }
 
   function place(id: WindowId, step: number): void {
@@ -158,13 +170,21 @@ export function createWindowManager(
   /** Membuka jendela dan memindahkan fokus ke isinya, lalu menggulir ke `target` jika ada. */
   function show(id: WindowId, target?: Element | null): void {
     const isNew = !find(id);
-    update(windows.open(ws, id));
+    if (phone.matches) face(id);
+    else update(windows.open(ws, id));
     if (isNew) {
       place(id, ws.length - 1);
-      arrive(id, []);
     }
     focusContent(id);
     if (target instanceof HTMLElement) scrollTo(id, target);
+  }
+
+  /** HP: `id` memenuhi layar, atau layar utama kalau `null`. Aplikasi lain tetap berjalan di belakangnya. */
+  function face(id: WindowId | null): void {
+    const from = windows.activeId(ws);
+    update(windows.only(ws, id));
+    // Dari aplikasi ke aplikasi isinya langsung berganti. Gerakan membesar hanya dari layar utama.
+    if (from && id && from !== id) settle(from, id);
   }
 
   function close(id: WindowId): void {
@@ -182,50 +202,18 @@ export function createWindowManager(
   /** Isi jendela berganti di tempatnya, tanpa gerakan membuka dan menutup. */
   function replace(id: WindowId, next: WindowId): void {
     update(windows.replace(ws, id, next));
-    for (const name of [id, next]) {
-      for (const motion of elements.get(name)?.getAnimations() ?? []) motion.finish();
-    }
+    settle(id, next);
   }
 
-  /** Bagian yang dilewati sebelum sampai di jendela ini. Panah kembali menelusurinya, seperti di folder. */
-  const trails = new Map<WindowId, WindowId[]>();
-  const trailOf = (id: WindowId) => trails.get(id) ?? [];
-  function arrive(id: WindowId, trail: WindowId[]): void {
-    trails.set(id, trail);
-    const back = elements.get(id)?.querySelector<HTMLButtonElement>('[data-window-action="previous"]');
-    if (!back) return;
-    back.dataset.usual ??= back.getAttribute('aria-label')!;
-    back.dataset.first ??= String(back.disabled);
-    const from = trail.at(-1);
-    const name = from && elements.get(from)?.querySelector('h2')?.textContent?.trim();
-    back.dataset.label = name ? back.dataset.backTo!.replace('{name}', name) : back.dataset.usual;
-    if (id !== 'proyek' || !projects?.opened) back.setAttribute('aria-label', back.dataset.label);
-    back.title = name ? back.dataset.label : '';
-    back.disabled = !from && back.dataset.first === 'true';
+  function settle(...ids: WindowId[]): void {
+    for (const id of ids) for (const motion of elements.get(id)?.getAnimations() ?? []) motion.finish();
   }
-
-  /** Pindah ke bagian sebelah di jendela yang sama, atau kembali ke asalnya. Fokus tetap di panahnya jika masih bisa. */
-  function step(id: WindowId, by: -1 | 1): void {
-    const order: WindowId[] = [...elements.keys()].filter((name) => !(EXTRAS as readonly WindowId[]).includes(name));
-    const trail = trailOf(id);
-    const next = (by === -1 && trail.at(-1)) || order[order.indexOf(id) + by];
-    if (!next) return;
-    replace(id, next);
-    arrive(next, by === -1 ? trail.slice(0, -1) : onward(id, next));
-    const element = elements.get(next);
-    const arrow = element?.querySelector<HTMLElement>(
-      `[data-window-action="${by === 1 ? 'next' : 'previous'}"]:enabled`,
-    );
-    (arrow ?? element?.querySelector<HTMLElement>('[data-window-content]'))?.focus();
-  }
-
-  /** Yang pernah dilewati tidak ditulis dua kali. */
-  const onward = (id: WindowId, next: WindowId) => [...trailOf(id), id].filter((name) => name !== next);
 
   /** Mengganti isi jendela di tempat dan ukuran yang sama. */
   function swap(id: WindowId, next: WindowId): void {
+    // Di HP yang ditinggalkan tetap terbuka, supaya tombol Kembali bisa pulang ke sana.
+    if (phone.matches) return show(next);
     replace(id, next);
-    arrive(next, onward(id, next));
     focusContent(next);
   }
 
@@ -247,10 +235,10 @@ export function createWindowManager(
 
   /** Susunan dari klik kanan di bilah tugas. Jendelanya meluncur ke tempat barunya. */
   function arrange(order: string): void {
-    const { area, size } = measure();
+    const { area, whole, size } = measure();
     layer?.classList.add('is-arranging');
     window.setTimeout(() => layer?.classList.remove('is-arranging'), 350);
-    update(order === 'tile' ? windows.tile(ws, area) : windows.cascade(ws, area, size));
+    update(order === 'tile' ? windows.tile(ws, whole) : windows.cascade(ws, area, size));
   }
 
   const windowOf = (element: Element) =>
@@ -261,7 +249,11 @@ export function createWindowManager(
     const { target } = event;
 
     const opener = target.closest<HTMLElement>('[data-open]');
-    if (opener) open(opener.dataset.open as WindowId);
+    if (opener) {
+      // Ikonnya di HP selalu membuka daftarnya, bukan karya yang terakhir dibaca.
+      if (phone.matches && opener.dataset.open === 'proyek') projects?.set(ALL);
+      open(opener.dataset.open as WindowId);
+    }
 
     const task = target.closest<HTMLElement>('[data-task]')?.dataset.task as WindowId | undefined;
     if (task && windows.activeId(ws) === task) minimize(task);
@@ -272,10 +264,6 @@ export function createWindowManager(
     if (id && action === 'close') close(id);
     if (id && action === 'minimize') minimize(id);
     if (id && action === 'maximize') update(windows.toggleMaximize(ws, id));
-    // Di dalam folder Proyek, panahnya kembali ke daftar karyanya dulu.
-    if (id === 'proyek' && action === 'previous' && projects?.opened) projects.open(null);
-    else if (id && action === 'previous') step(id, -1);
-    if (id && action === 'next') step(id, 1);
 
     const section = target.closest<HTMLElement>('[data-switch]')?.dataset.switch;
     if (id && section) swap(id, section as WindowId);
@@ -432,16 +420,24 @@ export function createWindowManager(
   }
 
   return {
-    /** Jendela pertama: yang dituju `#...` di alamat, atau Karya Unggulan. */
+    /** Jendela pertama: yang dituju `#...` di alamat, atau Karya Unggulan. HP mulai dari layar utamanya. */
     start(hash: string): void {
       const target = hash ? document.getElementById(hash.slice(1)) : null;
       const id = target ? windowOf(target) : undefined;
       if (id === 'proyek' && target?.dataset.work) projects?.open(target.dataset.work);
       if (id) show(id, target);
-      else if (elements.has('unggulan')) show('unggulan');
+      else if (!phone.matches && elements.has('unggulan')) show('unggulan');
     },
 
     isOpen: (id: WindowId) => Boolean(find(id)),
+    active: () => windows.activeId(ws),
+    face(id: WindowId | null): void {
+      face(id);
+      if (id) focusContent(id);
+    },
+    watch(next: (active: WindowId | null) => void): void {
+      watcher = next;
+    },
     open,
     close,
     peek,
@@ -475,6 +471,23 @@ export function createWindowManager(
       focusContent(id);
       const win = find(id);
       return win && !win.maximized ? { x: win.x, y: win.y } : null;
+    },
+
+    /** Komputernya tidur: jendela yang terbuka berhenti bekerja, dan `resume` menampilkannya lagi persis di tempatnya. */
+    rest(): void {
+      for (const [id, element] of elements) {
+        if (element.hidden || !find(id)) continue;
+        resting.push(element);
+        element.hidden = true;
+        element.dispatchEvent(new Event('window-hide'));
+      }
+    },
+
+    resume(): void {
+      for (const element of resting.splice(0)) {
+        element.hidden = false;
+        element.dispatchEvent(new Event('window-show'));
+      }
     },
 
     closeAll(): void {

@@ -2,16 +2,14 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { SCENES } from '../../src/lib/citra';
-import { course, crossed, forward, groundOf, RINGS, runway, steer, type Ring } from '../../src/lib/plane';
-import { halfOf, PEAKS, readHeights, SIDES, type PeakId } from '../../src/lib/relief';
+import { cloudsOver, course, crossed, forward, groundOf, medalOf, onPlane, RINGS, runway, steer, type Ring } from '../../src/lib/plane';
+import { areasOf, PEAKS, readHeights, SIDES, type PeakId } from '../../src/lib/relief';
 
 const ids = Object.keys(PEAKS) as PeakId[];
 const landOf = (id: PeakId) => {
-  const [near, far] = readHeights(new Uint8Array(gunzipSync(readFileSync(`src/images/relief/${id}.bin`))));
-  const [inner, outer] = [halfOf(SCENES[id], 2), halfOf(SCENES[id], 1)];
-  const [close, wide] = [groundOf(near, SIDES[0], inner), groundOf(far, SIDES[1], outer)];
-  const ground = (x: number, z: number) => (Math.abs(x) < inner.x * 0.92 && Math.abs(z) < inner.z * 0.92 ? close(x, z) : wide(x, z));
-  return { near, far, ground, scale: inner.z / 7.24 };
+  const heights = readHeights(new Uint8Array(gunzipSync(readFileSync(`src/images/relief/${id}.bin`))));
+  const areas = areasOf(SCENES[id]);
+  return { heights, near: heights[0], ground: groundOf(heights, SIDES, areas), scale: areas[0].z / 7.24 };
 };
 
 describe('data ketinggian', () => {
@@ -27,14 +25,54 @@ describe('data ketinggian', () => {
 
   test('petaknya utuh dan ringan', () => {
     for (const id of ids) {
-      const { near, far } = landOf(id);
-      expect([near.length, far.length]).toEqual(SIDES.map((side) => side * side));
-      expect(readFileSync(`src/images/relief/${id}.bin`).length, id).toBeLessThan(260_000);
+      const { heights } = landOf(id);
+      expect(heights.map((part) => part.length)).toEqual(SIDES.map((side) => side * side));
+      expect(readFileSync(`src/images/relief/${id}.bin`).length, id).toBeLessThan(380_000);
+    }
+  });
+});
+
+test('ketinggiannya menyambung halus dari petak dekat ke petak di sekelilingnya', () => {
+  for (const id of ids) {
+    const { ground } = landOf(id);
+    for (let x = 0; x < 20; x += 0.02) expect(Math.abs(ground(x + 0.02, 0.4) - ground(x, 0.4)), `${id} ${x}`).toBeLessThan(0.09);
+  }
+});
+
+describe('awan', () => {
+  test.each(ids)('di %s di atas tanah, dan tidak menutupi jalan dari cincin ke cincin', (id) => {
+    const { ground, scale } = landOf(id);
+    const rings = course(ground, scale);
+    const clouds = cloudsOver(rings, ground, scale);
+    expect(clouds.length).toBeGreaterThan(8);
+    for (const cloud of clouds) {
+      expect(cloud.y - cloud.size * 0.4, id).toBeGreaterThan(ground(cloud.x, cloud.z));
+      rings.forEach((ring, i) => {
+        const next = rings[i + 1] ?? ring;
+        for (const share of [0, 0.25, 0.5, 0.75]) {
+          const away = Math.hypot(ring.x + (next.x - ring.x) * share - cloud.x, ring.z + (next.z - ring.z) * share - cloud.z);
+          expect(away, id).toBeGreaterThan(cloud.size);
+        }
+      });
     }
   });
 });
 
 describe('penerbangan', () => {
+  test('ujung sayapnya ikut arah dan kemiringan pesawatnya', () => {
+    const level = { x: 1, y: 2, z: 3, yaw: 0, pitch: 0, bank: 0 };
+    const near = (spot: object, wanted: object) => Object.entries(wanted).forEach(([axis, value]) => expect((spot as Record<string, number>)[axis], axis).toBeCloseTo(value as number));
+    near(onPlane(level, 1, [1, 0, 0]), { x: 2, y: 2, z: 3 });
+    near(onPlane(level, 1, [0, 0, -1]), { x: 1, y: 2, z: 2 });
+    // Berbelok ke kanan: sayap kanannya turun.
+    expect(onPlane({ ...level, bank: 0.5 }, 1, [1, 0, 0]).y).toBeLessThan(2);
+    near(onPlane({ ...level, yaw: Math.PI / 2 }, 1, [0, 0, -1]), { x: 2, y: 2, z: 3 });
+  });
+
+  test('medalinya menurut banyaknya cincin', () => {
+    expect([RINGS, 7, 6, 5, 4, 3, 0].map(medalOf)).toEqual(['emas', 'perak', 'perak', 'perunggu', 'perunggu', null, null]);
+  });
+
   /** Pilot biasa: mengarah ke cincinnya, dengan kemudi yang sama seperti pengunjung. */
   function flyAll(id: PeakId) {
     const { ground, scale } = landOf(id);

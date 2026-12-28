@@ -1,5 +1,5 @@
 /** Bagian desktop yang bukan latar kosong. */
-const BUSY = 'button, a, input, .window, .sidebar, .taskbar, .start-menu, .context-menu, [data-balloon]';
+const BUSY = 'button, a, input, .note, .window, .sidebar, .taskbar, .start-menu, .flyout, .phone-home, .shelf, .context-menu, [data-balloon]';
 
 export const onBlank = (target: EventTarget | null) => target instanceof Element && !target.closest(BUSY);
 

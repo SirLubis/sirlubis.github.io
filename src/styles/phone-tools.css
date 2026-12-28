@@ -1,0 +1,1021 @@
+/*
+ * HP: game dan alat. Semuanya memakai seluruh layar tanpa rak, dan pulangnya lewat tombol Kembali di kepalanya.
+ * Kerangkanya di phone.css, bagian portofolionya di phone-portfolio.css.
+ */
+
+.window .for-phone,
+.commands [data-music-back],
+.commands [data-beat-open] .glyph {
+  display: none;
+}
+
+.wallpapers picture {
+  display: contents;
+}
+
+/* Tanpa ini ia ikut menjadi baris kosong di atas gambarnya. */
+.wallpapers source {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .window .for-phone {
+    display: inline-flex;
+  }
+
+  /* Di dalam aplikasinya, tombol kembalinya sudah menyebut nama aplikasi itu. */
+  .window[data-inside] .title-bar h2 {
+    visibility: hidden;
+  }
+
+  /* ---------- Pemutar Musik: panggungnya setengah layar, tombolnya sebesar jempol ---------- */
+
+  [data-window='musik'] .window-body {
+    grid-template:
+      'metro metro aurora aurora bars bars' auto
+      'content content content content content content' minmax(0, 1fr)
+      'songs songs songs beat beat beat' auto / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    border: 0;
+    background: #060c14;
+  }
+
+  [data-window='musik'] :is(.commands, .commands > div, .command-set) {
+    display: contents;
+  }
+
+  [data-window='musik'] .commands button {
+    justify-content: center;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.375rem;
+    border: 0;
+    border-radius: 0;
+    background: linear-gradient(#566779, #2b3a4a 47%, #0b131c 50%, #14283c);
+    line-height: 1.2;
+  }
+
+  [data-window='musik'] .commands button:focus-visible {
+    outline: 2px solid var(--aqua);
+    outline-offset: -4px;
+  }
+
+  [data-window='musik'] .commands [data-music-look][aria-pressed='true'] {
+    background:
+      radial-gradient(ellipse 70% 85% at 50% 108%, #8fe6ff, rgb(40 160 235 / 0.75) 45%, transparent),
+      linear-gradient(#2d3d4d, #060b12);
+  }
+
+  [data-window='musik'] [data-music-look]:nth-child(1) { grid-area: metro; }
+  [data-window='musik'] [data-music-look]:nth-child(2) { grid-area: aurora; }
+  [data-window='musik'] [data-music-look]:nth-child(3) { grid-area: bars; }
+  [data-window='musik'] [data-music-songs] { grid-area: songs; }
+  [data-window='musik'] [data-beat-open] { grid-area: beat; }
+
+  [data-window='musik'] .commands :is([data-music-songs], [data-beat-open]) {
+    min-height: 3.375rem;
+    border-top: 1px solid #000;
+    box-shadow: inset 0 1px rgb(255 255 255 / 0.28);
+  }
+
+  [data-window='musik'] .commands [data-beat-open] {
+    border-left: 1px solid #000;
+    box-shadow: inset 1px 1px rgb(255 255 255 / 0.28);
+  }
+
+  [data-window='musik'] .commands [data-beat-open] .glyph {
+    display: block;
+  }
+
+  /* Halaman keduanya, daftar lagu atau papan beat, memakai seluruh layar. */
+  [data-window='musik'] .window-body:has(.player:is([data-listing], [data-beating])) .commands button {
+    display: none;
+  }
+
+  .player {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    background: #060c14;
+  }
+
+  .player:not([data-listing], [data-beating]) .player-stage {
+    display: block;
+    grid-area: 1 / 1;
+  }
+
+  .player:not([data-listing]) .player-songs,
+  .player:is([data-listing], [data-beating]) .player-stage {
+    display: none;
+  }
+
+  .player-now {
+    max-width: none;
+    right: 0;
+  }
+
+  .player-now strong {
+    font-size: clamp(1.5rem, 7cqw, 2.25rem);
+  }
+
+  .player-bar {
+    grid-row: 2;
+    grid-column: 1;
+    grid-template: 'seek' auto 'time' auto 'keys' auto 'loud' auto / minmax(0, 1fr);
+    gap: 0;
+    padding: 0.375rem 1.25rem 0.75rem;
+  }
+
+  .player-seek {
+    grid-area: seek;
+  }
+
+  .player-bar :is(.player-time, .player-note) {
+    grid-area: time;
+  }
+
+  .player-bar .player-time {
+    display: flex;
+    justify-content: space-between;
+    /* Garis miringnya hilang: keduanya di ujung bilahnya. */
+    font-size: 0;
+  }
+
+  .player-time span {
+    font-size: 0.875rem;
+  }
+
+  .player-bar .player-keys {
+    grid-area: keys;
+    justify-self: center;
+    margin: 0.25rem 0 0.375rem;
+  }
+
+  .player-bar .player-skip {
+    width: 5rem;
+    height: 3.25rem;
+  }
+
+  .player-bar .player-skip:first-child {
+    margin-right: -0.75rem;
+    padding-right: 0.5rem;
+    border-radius: 1.625rem 0 0 1.625rem;
+  }
+
+  .player-bar .player-skip:last-child {
+    margin-left: -0.75rem;
+    padding-left: 0.5rem;
+    border-radius: 0 1.625rem 1.625rem 0;
+  }
+
+  .player-skip svg {
+    width: 1.625rem;
+  }
+
+  .player-keys .player-play {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .player-play svg {
+    width: 2.5rem;
+  }
+
+  .player-bar .player-volume {
+    grid-area: loud;
+    justify-self: center;
+    width: min(100%, 17rem);
+  }
+
+  .player-bar .player-volume button {
+    width: 2.75rem;
+    height: 2.5rem;
+  }
+
+  .player[data-listing] .player-songs {
+    grid-area: 1 / 1;
+    border: 0;
+    background: linear-gradient(#fff, #eaf4fb);
+  }
+
+  .player-list button {
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+    gap: 0.875rem;
+    padding: 0.4375rem 0.75rem 0.4375rem 0.4375rem;
+    font-size: 0.9375rem;
+  }
+
+  .player-list strong {
+    font-size: 1.0625rem;
+  }
+
+  .player-list li + li {
+    border-top: 1px solid #d3e4f0;
+  }
+
+  .window .player-songs .search-box {
+    height: 2.75rem;
+    margin: 0.75rem 0.75rem 0.25rem;
+    font-size: 1rem;
+  }
+
+  .player[data-listing] .player-volume {
+    display: none;
+  }
+
+  .player[data-listing] .player-keys .player-play {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  .player[data-listing] .player-skip {
+    height: 2.75rem;
+  }
+
+  .player[data-beating] {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  }
+
+  .player-beat {
+    grid-area: 1 / 1;
+    border: 0;
+  }
+
+  /* Papannya selalu utuh: menggeser jari di sana mengisi kotaknya, bukan menggulirnya. */
+  .beat-board {
+    min-height: 0;
+  }
+
+  /* ---------- Jelajah Bumi: langitnya sampai ke tepi, alatnya di bilah kaca gelap di bawah ---------- */
+
+  [data-window='bumi'] .window-body {
+    grid-template:
+      'content' minmax(0, 1fr)
+      'commands' auto / minmax(0, 1fr);
+    border: 0;
+    background: #030b1d;
+  }
+
+  [data-window='bumi'] .commands {
+    border: 0;
+    border-top: 1px solid #000;
+    background: linear-gradient(#4d6f98, #1b3b63 47%, #061530 50%, #0f3a68);
+    box-shadow: inset 0 1px rgb(255 255 255 / 0.4);
+  }
+
+  /* Tiap kolom paling sempit selebar kata terpanjangnya, jadi tidak ada kata yang terpenggal. */
+  [data-window='bumi'] .commands > div {
+    grid-auto-columns: minmax(min-content, 1fr);
+    padding-inline: 0.125rem;
+  }
+
+  [data-window='bumi'] .commands button:not(.go-back) {
+    hyphens: manual;
+    overflow-wrap: normal;
+    min-height: 3.5rem;
+    padding-top: 0.375rem;
+    color: #fff;
+    text-shadow: 0 1px 0.1875rem #001430;
+  }
+
+  [data-window='bumi'] .commands button:not(.go-back):is(:hover, :focus-visible):enabled {
+    border-color: rgb(160 220 255 / 0.6);
+    background: linear-gradient(rgb(255 255 255 / 0.24), rgb(127 227 255 / 0.12));
+    box-shadow: none;
+  }
+
+  [data-window='bumi'] .commands button:not(.go-back):focus-visible {
+    outline-color: #fff;
+  }
+
+  [data-window='bumi'] .commands button:not(.go-back)[aria-pressed='true'] {
+    border-color: transparent;
+    background: radial-gradient(ellipse 75% 70% at 50% 108%, #8fe6ff, rgb(40 160 235 / 0.7) 45%, transparent);
+    box-shadow: none;
+  }
+
+  [data-window='bumi'] .go-back:not([hidden]) + [data-earth-fly]:not([hidden]) {
+    display: inline-flex;
+  }
+
+  [data-window='bumi'] .window-body:has(.earth[data-listing], .relief:not([hidden])) .commands {
+    display: none;
+  }
+
+  .earth,
+  .earth:has(.relief:not([hidden])) {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    position: relative;
+  }
+
+  .earth .earth-sky {
+    grid-area: 1 / 1;
+  }
+
+  .earth-zoom button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .earth-time {
+    padding-bottom: 0.75rem;
+  }
+
+  .earth-time button {
+    min-height: 2.5rem;
+  }
+
+  .earth .earth-list {
+    align-items: center;
+    gap: 0.375rem;
+    position: absolute;
+    right: 0.75rem;
+    bottom: 4.75rem;
+    min-height: 2.75rem;
+    padding: 0 1rem 0 0.75rem;
+    border: 1px solid #06264a;
+    border-radius: 1.375rem;
+    background: linear-gradient(#a6dcfb, #2a74b8 28%, #1f68ab 48%, #0d559c 50%, #2272b8 78%, #38a4e6);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.5),
+      0 0.25rem 0.875rem rgb(0 6 20 / 0.7);
+    color: #fff;
+    font-weight: 600;
+    text-shadow: 0 1px 0.1875rem #00305c;
+  }
+
+  .earth[data-quakes] .earth-list {
+    display: none;
+  }
+
+  .earth-scale {
+    bottom: 5rem;
+  }
+
+  .earth-panel:not([hidden]) ~ .earth-hint {
+    bottom: 8.25rem;
+  }
+
+  /* Yang dipilih: kartunya mengambang di atas langit, sisanya di halaman daftarnya. */
+  .earth-places,
+  .earth-places :is(ul, li) {
+    display: contents;
+  }
+
+  .earth-places :is(h3, .earth-credit, li > button) {
+    display: none;
+  }
+
+  .earth-places .earth-card:not([hidden]) {
+    display: grid;
+    position: absolute;
+    bottom: 8.5rem;
+    left: 0.75rem;
+    z-index: 1;
+    justify-items: stretch;
+    gap: 0.4375rem;
+    width: 11rem;
+    padding: 0.4375rem;
+    border: 1px solid rgb(4 26 54 / 0.85);
+    border-radius: 0.5rem;
+    background: linear-gradient(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.18) 2rem, rgb(120 200 250 / 0.3)), rgb(16 66 118 / 0.8);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.5),
+      0 0.375rem 1.25rem rgb(0 6 20 / 0.7);
+    white-space: normal;
+  }
+
+  .earth-card img {
+    display: block;
+    height: auto;
+  }
+
+  .earth-card .blue-button {
+    min-height: 2.5rem;
+    text-align: center;
+  }
+
+  .earth:has(.relief:not([hidden])) .earth-places,
+  .earth[data-quakes] .earth-card {
+    display: none;
+  }
+
+  .earth[data-listing] .earth-places {
+    display: block;
+    grid-area: 1 / 1;
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    overflow: auto;
+    padding: 1rem 0.875rem 1.25rem;
+    border: 0;
+    background: linear-gradient(#fff, #e3f0f9);
+  }
+
+  .earth[data-listing] .earth-places :is(h3, .earth-credit, ul:not(.earth-wonders), li, li > button) {
+    display: block;
+  }
+
+  .earth[data-listing] .earth-places h3 {
+    background: linear-gradient(#5fa9d8, #206ca8 24%, #1c649f 48%, #0d5a99 50%, #1a6dab);
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  .earth[data-listing] .earth-places ul + h3 {
+    margin-top: 1.25rem;
+  }
+
+  .earth[data-listing] .earth-places ul:not(.earth-wonders) li + li {
+    border-top: 1px solid #cfe0ec;
+  }
+
+  .earth[data-listing] .earth-places li > button {
+    width: 100%;
+    min-height: 3.25rem;
+  }
+
+  .earth[data-listing] .earth-places .earth-wonders {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: 0.75rem 0.625rem;
+    margin: 0;
+  }
+
+  .earth[data-listing] .earth-places .earth-wonders span {
+    font-size: 0.875rem;
+  }
+
+  .earth[data-listing] .earth-places .earth-card {
+    display: none;
+  }
+
+  .earth[data-listing] .earth-places .earth-credit {
+    margin: 1.25rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid #cfe0ec;
+    font-size: 0.8125rem;
+  }
+
+  /* ---------- Akuarium: airnya setinggi layar, raknya kaca di atas air ---------- */
+
+  [data-window='akuarium'] .window-body {
+    border: 0;
+  }
+
+  .tank .tank-glass {
+    grid-area: 1 / 1 / -1 / -1;
+  }
+
+  .tank .tank-bar {
+    display: grid;
+    grid-area: 2 / 1;
+    gap: 0.75rem;
+    z-index: 1;
+    padding: 0 0.625rem 0.625rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+
+  .tank-bar > * {
+    pointer-events: auto;
+  }
+
+  .tank .tank-tools {
+    flex-direction: column;
+    order: 0;
+    justify-self: end;
+    gap: 0.625rem;
+  }
+
+  .tank .tank-shelf {
+    order: 1;
+    height: 5rem;
+    border-color: rgb(2 62 104 / 0.75);
+    border-radius: 0.75rem;
+    background: linear-gradient(rgb(255 255 255 / 0.94), rgb(222 246 253 / 0.86) 48%, rgb(160 222 242 / 0.84) 50%, rgb(220 247 253 / 0.92));
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.8),
+      0 0.25rem 1rem rgb(0 30 66 / 0.5);
+  }
+
+  .tank-row span {
+    font-weight: 600;
+  }
+
+  .tank .tank-hint {
+    bottom: 6.5rem;
+    left: 0.75rem;
+    max-width: calc(100% - 5.5rem);
+    box-sizing: border-box;
+    background: linear-gradient(rgb(40 110 166 / 0.88), rgb(14 74 130 / 0.88) 49%, rgb(4 52 102 / 0.9) 50%, rgb(14 80 138 / 0.88));
+    width: auto;
+    text-align: left;
+    transform: none;
+  }
+
+  /* ---------- Lukis: kertasnya sampai ke tepi, alatnya di nampan di bawah ---------- */
+
+  [data-window='lukis'] .window-body {
+    border: 0;
+  }
+
+  [data-window='lukis'] .commands > div {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    padding: 0.125rem 0.25rem;
+  }
+
+  [data-window='lukis'] .commands button {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.1875rem;
+    min-width: 0;
+    min-height: 3.25rem;
+    padding: 0.375rem 0.125rem 0.1875rem;
+    font-size: 0.8125rem;
+    line-height: 1.15;
+    text-align: center;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .paint {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+
+  .paint-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-row: 2;
+    align-items: center;
+    gap: 0.5rem 0.625rem;
+    padding: 0.375rem 0.625rem 0.625rem;
+    border-top: 1px solid #7fa9c6;
+    border-bottom: 0;
+    box-shadow:
+      inset 0 1px #fff,
+      0 -0.125rem 0.625rem rgb(4 34 66 / 0.35);
+  }
+
+  .paint .paint-group {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .paint-group p {
+    display: none;
+  }
+
+  .paint-group.is-tools,
+  .paint-wells {
+    grid-column: 1 / -1;
+  }
+
+  /* Warna yang dipakai sebaris dengan ukuran kuasnya, dan paletnya selebar layar. */
+  .paint .paint-group.is-colours,
+  .paint-colours {
+    display: contents;
+  }
+
+  .paint-group.is-tools {
+    order: -2;
+  }
+
+  .paint-now {
+    order: -1;
+  }
+
+  .paint-tools {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .paint-tools button {
+    width: 100%;
+    height: 2.75rem;
+  }
+
+  .paint-tools img {
+    width: min(2.25rem, 100%);
+    height: auto;
+  }
+
+  .paint-size {
+    grid-template: auto / 2.25rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.375rem;
+    width: auto;
+  }
+
+  .paint-options {
+    grid-template-columns: repeat(4, 2.5rem);
+    gap: 0;
+  }
+
+  .paint-now {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0.25rem;
+  }
+
+  .paint-dot {
+    height: 2.5rem;
+  }
+
+  .paint-wells {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(2, auto);
+    order: 1;
+    justify-self: center;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 30rem;
+  }
+
+  .paint-wells button {
+    max-width: 2.125rem;
+  }
+
+  .paint-desk {
+    padding: 0;
+  }
+
+  .paint-desk::after {
+    inset: 0;
+  }
+
+  .paint-desk canvas {
+    box-shadow: none;
+  }
+
+  /* ---------- Tebak Letak: petanya sampai ke tepi, permainan baru di kepalanya ---------- */
+
+  [data-window='tebak'] .window-body {
+    border: 0;
+  }
+
+  [data-window='tebak'] .commands {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.625rem;
+    z-index: 2;
+  }
+
+  [data-window='tebak'] .commands > div {
+    overflow: visible;
+    padding: 0;
+  }
+
+  [data-window='tebak'] .commands [data-guess-new] {
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.5rem;
+    padding: 0;
+    border-radius: 1.25rem;
+    font-size: 0;
+  }
+
+  [data-window='tebak'] .commands .glyph {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+
+  /* Di menunya belum ada permainan yang bisa diulang. */
+  [data-window='tebak'] .commands [data-guess-new]:disabled {
+    display: none;
+  }
+
+  /* Sumber petanya terbaca utuh. */
+  .guess-bar span:last-child {
+    font-size: 0.75rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  /* ---------- Ganti Latar: tiap pilihan sebuah layar HP kecil ---------- */
+
+  .wallpapers {
+    padding: 1rem 1rem 1.5rem;
+  }
+
+  .wallpapers p {
+    margin: 0 0 0.875rem;
+    color: #3d5d76;
+  }
+
+  .wallpapers ul {
+    grid-template-columns: repeat(2, minmax(0, 11rem));
+    justify-content: center;
+    gap: 1rem;
+  }
+
+  .wallpapers button {
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    font-size: 1rem;
+  }
+
+  .wallpapers button:is(:hover, :focus-visible),
+  .wallpapers button[aria-pressed='true'] {
+    background: none;
+  }
+
+  .wallpapers picture {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #0b355c;
+    border-radius: 0.625rem;
+    box-shadow:
+      0 0 0 0.1875rem #fff,
+      0 0 0 calc(0.1875rem + 1px) #9cc0d9,
+      0 0.375rem 1rem rgb(4 38 74 / 0.4);
+  }
+
+  .wallpapers [aria-pressed='true'] picture {
+    box-shadow:
+      0 0 0 0.1875rem #ffc14d,
+      0 0 0 calc(0.1875rem + 1px) #a8650a,
+      0 0 1.125rem #ffb340;
+  }
+
+  .wallpapers img {
+    border: 0;
+    box-shadow: none;
+  }
+
+  /* Rak kaca dan bola buminya, sekecil layarnya. */
+  .wallpapers picture::after {
+    content: '';
+    position: absolute;
+    inset: auto -12% -4%;
+    height: 17%;
+    border-top: 1px solid rgb(255 255 255 / 0.9);
+    border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+    background:
+      radial-gradient(circle 0.8125rem at 50% 42%, #dff6ff, #3fa0e4 40%, #0b4c96 96%, transparent),
+      linear-gradient(rgb(255 255 255 / 0.62), rgb(170 214 242 / 0.4) 45%, rgb(30 96 160 / 0.6) 48%, rgb(10 60 118 / 0.75));
+  }
+
+  /* ---------- Tempat Sampah: tombol kosongkannya selebar layar, dekat jempol ---------- */
+
+  [data-window='sampah'] .window-body {
+    grid-template:
+      'content' minmax(0, 1fr)
+      'commands' auto / minmax(0, 1fr);
+    border: 0;
+  }
+
+  [data-window='sampah'] .commands {
+    border: 0;
+    border-top: 1px solid #a9c8de;
+    background: linear-gradient(#f7fcff, #d9ecf8 49%, #c4e0f2 50%, #dcf0fb);
+    box-shadow: inset 0 1px #fff;
+  }
+
+  [data-window='sampah'] .commands > div {
+    padding: 0.625rem 1rem 0.75rem;
+  }
+
+  [data-window='sampah'] .commands button {
+    flex: 1;
+    justify-content: center;
+    min-height: 2.875rem;
+    border: 1px solid #0a3a6b;
+    border-radius: 1.4375rem;
+    background: linear-gradient(#6db8ea, #2a74b8 28%, #1f68ab 48%, #0d559c 50%, #2272b8 78%, #2f95dc);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.4),
+      0 1px 0.25rem rgb(2 26 54 / 0.45);
+    font-weight: 600;
+  }
+
+  [data-window='sampah'] .commands button:disabled {
+    display: none;
+  }
+
+  [data-window='sampah'] .commands:has(button:disabled) {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .beat-board button {
+    min-height: 0;
+  }
+}
+
+/* Papan beat di layar tegak: ketukannya turun dari atas, delapan bunyi bersebelahan, jadi kotaknya cukup untuk jari. */
+@media (max-width: 767px) and (orientation: portrait) {
+  .beat-board {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.625rem 0.75rem 0.75rem;
+  }
+
+  .beat-board > div {
+    grid-template: repeat(16, minmax(0, 1fr)) / minmax(0, 1fr);
+  }
+
+  .beat-board > div > div {
+    padding: 0.09375rem 0;
+  }
+
+  .beat-board > div > div:nth-child(4n + 2):not(:nth-child(2)) {
+    border-top: 1px solid #8fb2cc;
+    border-left: 0;
+  }
+}
+
+@media (max-width: 767px) and (max-height: 640px) {
+  .player-keys .player-play {
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+
+  .player-bar .player-skip {
+    height: 2.75rem;
+  }
+
+  .player-bar {
+    padding-bottom: 0.375rem;
+  }
+
+  .player-now {
+    margin-top: 0.75rem;
+  }
+
+  .player-now strong {
+    font-size: 1.375rem;
+  }
+
+  .earth-places .earth-card img {
+    display: none;
+  }
+
+  .paint-tools button {
+    height: 2.5rem;
+  }
+
+  .tank .tank-shelf {
+    height: 4.375rem;
+  }
+
+  .tank .tank-hint {
+    bottom: 5.75rem;
+  }
+}
+
+@media (max-width: 349px) {
+  /* Kata terpanjangnya mengisi hampir seluruh kolomnya. */
+  [data-window='bumi'] .commands > div {
+    gap: 0;
+    padding-inline: 0;
+  }
+
+  [data-window='bumi'] .commands button:not(.go-back) {
+    padding-inline: 0;
+    font-size: 0.65625rem;
+    letter-spacing: -0.01em;
+  }
+
+  /* Keterangan warnanya dua baris di sini. */
+  .earth[data-quakes] .earth-hint {
+    bottom: 6.25rem;
+  }
+
+  /* Tempo mendapat barisnya sendiri, supaya gesernya cukup panjang. */
+  .beat-play {
+    grid-row: 1;
+  }
+
+  .beat-tempo {
+    grid-column: 1 / 3;
+  }
+
+  [data-window='lukis'] .paint-bar {
+    gap: 0.5rem 0.25rem;
+    padding-inline: 0.375rem;
+  }
+
+  .paint-wells {
+    gap: 0.25rem 0.0625rem;
+    padding-inline: 0.375rem;
+  }
+
+  .paint-size {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+  }
+
+  .paint-options {
+    grid-template-columns: repeat(4, 2.125rem);
+  }
+}
+
+/* HP miring: yang dilihat di kiri, tombolnya di kanan. */
+@media (max-width: 767px) and (max-height: 480px) and (orientation: landscape) {
+  [data-window='musik'] .window-body {
+    grid-template:
+      'metro aurora bars songs beat' auto
+      'content content content content content' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  [data-window='musik'] .commands :is([data-music-songs], [data-beat-open]) {
+    min-height: 2.75rem;
+    border-top: 0;
+    border-left: 1px solid #000;
+  }
+
+  .player {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 18rem;
+  }
+
+  .player-bar {
+    grid-area: 1 / 2;
+    align-content: center;
+    border: 0;
+    border-left: 1px solid #000;
+  }
+
+  .paint {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) 18.5rem;
+  }
+
+  .paint-bar {
+    grid-row: 1;
+    grid-column: 2;
+    align-content: center;
+    border-top: 0;
+    border-left: 1px solid #7fa9c6;
+  }
+
+  .paint-tools {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .paint-size {
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+  }
+
+  .paint-wells {
+    gap: 0.25rem 0;
+    padding-inline: 0.25rem;
+  }
+
+  .paint-options {
+    grid-template-columns: repeat(4, 2rem);
+  }
+
+  .paint-options button {
+    width: 2rem;
+  }
+
+  [data-window='lukis'] .commands button {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    min-height: 2.25rem;
+  }
+
+  [data-window='bumi'] .commands button:not(.go-back) {
+    min-height: 2.75rem;
+    padding-top: 0.1875rem;
+  }
+
+  .earth .earth-list {
+    right: 4.25rem;
+    top: 0.75rem;
+    bottom: auto;
+  }
+
+  .earth-panel {
+    width: min(20.5rem, 100% - 15rem);
+  }
+
+  .earth-places .earth-card:not([hidden]) {
+    bottom: 5rem;
+  }
+
+  .tank .tank-tools {
+    gap: 0.375rem;
+  }
+
+  .tank .tank-tools button {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .tank .tank-bar {
+    gap: 0.375rem;
+  }
+}
+
+/* Layar yang lebar: gambarnya tidak perlu digulir satu per satu. */
+@media (min-width: 560px) and (max-width: 767px) {
+  .wallpapers ul {
+    grid-template-columns: repeat(3, minmax(0, 11rem));
+  }
+}

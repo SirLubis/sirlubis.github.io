@@ -9,6 +9,7 @@ const AHEAD_HIDDEN = 1.3;
 
 export interface Beat {
   readonly playing: boolean;
+  start(): void;
   stop(): void;
 }
 
@@ -266,11 +267,14 @@ export function setupBeat(frame: HTMLElement, store: Storage | null, stage: Stag
   grid.addEventListener('keydown', (event) => {
     const i = cellOf(event.target);
     const [row, at] = [Math.floor(i / STEPS), i % STEPS];
+    // Di HP yang tegak ketukannya berjalan ke bawah, jadi panahnya bertukar arah.
+    const turned = cells[1]!.getBoundingClientRect().left === cells[0]!.getBoundingClientRect().left;
+    const [back, on, above, below] = turned ? ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'] : ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
     const next = {
-      ArrowLeft: [row, Math.max(0, at - 1)],
-      ArrowRight: [row, Math.min(STEPS - 1, at + 1)],
-      ArrowUp: [Math.max(0, row - 1), at],
-      ArrowDown: [Math.min(ROWS.length - 1, row + 1), at],
+      [back!]: [row, Math.max(0, at - 1)],
+      [on!]: [row, Math.min(STEPS - 1, at + 1)],
+      [above!]: [Math.max(0, row - 1), at],
+      [below!]: [Math.min(ROWS.length - 1, row + 1), at],
       Home: [row, 0],
       End: [row, STEPS - 1],
     }[event.key];
@@ -286,6 +290,7 @@ export function setupBeat(frame: HTMLElement, store: Storage | null, stage: Stag
     get playing() {
       return timer > 0;
     },
+    start,
     stop,
   };
 }

@@ -212,21 +212,6 @@ test('simpanan yang rusak tidak merusak desktop', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test.describe('di HP', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-
-  test('susunannya tetap empat kolom dan tidak bisa diseret', async ({ page }) => {
-    await goToDesktop(page);
-    const boxes = () => page.locator('.icons > li:visible').evaluateAll((all) => all.map((one) => one.getBoundingClientRect().toJSON()));
-    const before = await boxes();
-    expect(new Set(before.map(({ left }) => Math.round(left))).size).toBe(4);
-    await dragTo(page, 'proyek', 60, 600);
-    await expect(page.locator('.icon-ghost')).toHaveCount(0);
-    expect(await boxes()).toEqual(before);
-    expect(await page.evaluate(() => localStorage.getItem('ikon'))).toBeNull();
-  });
-});
-
 test.describe('jam yang bisa diputar', () => {
   test.use({ timezoneId: 'Asia/Jakarta', contextOptions: { reducedMotion: 'no-preference' } });
   const wheel = (page: Page) => page.getByRole('slider', { name: 'Putar waktu desktop' });

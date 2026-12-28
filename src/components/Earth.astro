@@ -11,6 +11,7 @@ import still from '../images/foto/start.webp';
 import { SCENES, WONDERS } from '../lib/citra';
 import { located, pictureFor } from '../lib/content';
 import { localePath, t, type Locale } from '../lib/i18n';
+import Glyph from './Glyph.astro';
 import Relief from './Relief.astro';
 
 interface Props {
@@ -112,6 +113,7 @@ const words = {
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.500a5.500 5.500 0 1 0 0 11a5.500 5.500 0 1 0 0-11M2.500 8h11M8 2.500c-3.300 3.300-3.300 7.700 0 11c3.300-3.300 3.300-7.700 0-11"></path></svg>
       </button>
     </div>
+    <button type="button" class="earth-list for-phone" data-earth-list><Glyph name="tempat" />{ui['earth.places']}</button>
     <span class="earth-scale" aria-hidden="true" data-earth-tools data-earth-scale hidden></span>
     <div class="earth-time" data-earth-tools hidden>
       <label>

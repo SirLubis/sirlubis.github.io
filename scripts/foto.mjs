@@ -43,17 +43,22 @@ for (const mood of ['senja', 'malam']) {
   // Yang malam juga latar login, jadi harus ringan. Langitnya gelap dan halus: bedanya tidak terlihat.
   const quality = mood === 'malam' ? 55 : 62;
   await save(sharp(view).resize(2200), mood, quality);
-  await save(sharp(view).extract({ left: 1475, top: 0, width: 880, height: 1500 }), `${mood}-hp`, quality);
+  // Di HP bulannya digambar CSS di pojok layar, supaya tidak pernah di belakang angka jamnya.
+  const tall = mood === 'malam' ? await landscape(photo, { mood, withMoon: false }) : view;
+  await save(sharp(tall).extract({ left: 1475, top: 0, width: 880, height: 1500 }), `${mood}-hp`, quality);
 }
 // `malam.webp` yang dipakai sekarang dikompres sekali lagi (kualitas 62), supaya gambar sampai login tetap di bawah 400 KB.
 // Siluet kota, pohon, dan rumputnya, dan langit di belakangnya: di antaranya aurora login bergerak dan mataharinya terbit.
 if (want('siluet')) {
   const sky = await landscape(photo, { part: 'sky' });
   await save(sharp(sky).resize(1100), 'langit', 58);
-  await save(sharp(sky).extract({ left: 1475, top: 0, width: 880, height: 1500 }).resize(528), 'langit-hp', 58);
   const front = await landscape(photo, { part: 'front' });
   await save(sharp(front).resize(1100), 'siluet', 60);
-  await save(sharp(front).extract({ left: 1475, top: 0, width: 880, height: 1500 }).resize(528), 'siluet-hp', 60);
+  // Di layar kunci HP mataharinya terbit di balik kotanya: topengnya hanya melewatkan langit.
+  const { data, info } = await sharp(front).extract({ left: 1475, top: 0, width: 880, height: 1500 }).resize(528).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
+  const open = Buffer.alloc(info.width * info.height * 4);
+  for (let i = 0; i < info.width * info.height; i++) open[i * 4 + 3] = 255 - data[i];
+  await save(sharp(open, { raw: { width: info.width, height: info.height, channels: 4 } }), 'topeng-hp', 60);
 }
 
 // Kepala versi ringkas dan halaman proyek: pemandangan yang sama, dengan langit kosong di belakang
@@ -228,5 +233,5 @@ if (want('start')) {
 
 // Langit pemandangan 3D: separuh atas panorama. Separuh bawahnya tertutup tanah, jadi tidak dipakai.
 if (want('langit-terbang')) {
-  await save(sharp(`${source}/langit-terbang.jpg`, { limitInputPixels: false }).resize(3072, 1536).extract({ left: 0, top: 0, width: 3072, height: 768 }), 'langit-terbang', 62);
+  await save(sharp(`${source}/langit-terbang.jpg`, { limitInputPixels: false }).resize(6144, 3072).extract({ left: 0, top: 0, width: 6144, height: 1536 }), 'langit-terbang', 66);
 }

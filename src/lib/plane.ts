@@ -25,11 +25,43 @@ export const LIFT = 1.25;
 export const RINGS = 8;
 /** Jari-jari lubang cincinnya, dan kecepatannya tiap detik, untuk tempat selebar 14,4 km. */
 export const [RING, SPEED] = [0.34, 0.46];
+/** Setengah panjang pesawatnya. */
+export const SIZE = 0.08;
 
 export const forward = ({ yaw, pitch }: Pick<Plane, 'yaw' | 'pitch'>): Spot3 => ({ x: Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch), z: -Math.cos(yaw) * Math.cos(pitch) });
 
-/** Membaca petak ketinggian (meter), baris pertama di utara. `half`: setengah lebar dan setengah tinggi petaknya. */
-export function groundOf(heights: Float32Array, side: number, half: { x: number; z: number }): Ground {
+/** Titik di pesawatnya: ke sayap kanan, ke atas, lalu ke ekor, dalam satuan setengah panjangnya. */
+export function onPlane({ x, y, z, yaw, pitch, bank }: Plane, size: number, [right, up, back]: readonly [number, number, number]): Spot3 {
+  const nose = forward({ yaw, pitch });
+  const [ex, ez] = [Math.cos(yaw), Math.sin(yaw)];
+  const lid = { x: -ez * nose.y, y: ez * nose.x - ex * nose.z, z: ex * nose.y };
+  const [c, s] = [Math.cos(bank), Math.sin(bank)];
+  const [a, b] = [right * c + up * s, up * c - right * s];
+  return { x: x + (ex * a + lid.x * b - nose.x * back) * size, y: y + (lid.y * b - nose.y * back) * size, z: z + (ez * a + lid.z * b - nose.z * back) * size };
+}
+
+/** Sejauh mana titiknya masih di petak itu, 1 di tengah sampai 0 di tepinya. Sama dengan `edge` di relief-view.ts. */
+function inside(x: number, z: number, half: { x: number; z: number }): number {
+  const share = Math.min(1, Math.max(0, (0.985 - Math.max(Math.abs(x / half.x), Math.abs(z / half.z))) / 0.125));
+  return share * share * (3 - 2 * share);
+}
+
+/** Ketinggian dari petak yang bertumpuk, dari yang terdekat ke yang terjauh. Di tepinya bercampur, jadi tidak ada undakan. */
+export function groundOf(heights: readonly Float32Array[], sides: readonly number[], halves: readonly { x: number; z: number }[]): Ground {
+  const grounds = heights.map((part, i) => patch(part, sides[i]!, halves[i]!));
+  return (x, z) => {
+    let [high, left] = [0, 1];
+    for (let i = 0; i < grounds.length && left > 0; i++) {
+      const share = i === grounds.length - 1 ? left : left * inside(x, z, halves[i]!);
+      if (share > 0) high += grounds[i]!(x, z) * share;
+      left -= share;
+    }
+    return high;
+  };
+}
+
+/** Membaca satu petak ketinggian (meter), baris pertama di utara. `half`: setengah lebar dan setengah tinggi petaknya. */
+function patch(heights: Float32Array, side: number, half: { x: number; z: number }): Ground {
   const share = (value: number, most: number) => Math.min(side - 1.001, Math.max(0, ((value / most + 1) / 2) * side - 0.5));
   return (x, z) => {
     const [across, down] = [share(x, half.x), share(z, half.z)];
@@ -95,3 +127,34 @@ export function crossed(from: Spot3, to: Spot3, ring: Ring, scale: number): 'in'
   const away = Math.hypot(from.x + (to.x - from.x) * share - ring.x, from.y + (to.y - from.y) * share - ring.y, from.z + (to.z - from.z) * share - ring.z);
   return away < RING * scale ? 'in' : 'out';
 }
+
+export interface Cloud extends Spot3 {
+  /** Setengah lebarnya. Tingginya sekitar setengah dari itu. */
+  size: number;
+  flip: boolean;
+}
+
+/** Awan di sekeliling jalur cincinnya: dekat dilewati, tetapi tidak menutupi cincinnya. */
+export function cloudsOver(rings: Ring[], ground: Ground, scale: number): Cloud[] {
+  // Acak yang selalu sama untuk tempat yang sama, dan berbeda di tiap tempat.
+  let seed = 11 + Math.round(Math.abs(rings[0]!.y) * 1000);
+  const pick = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const middle = rings.reduce((sum, ring) => sum + ring.y, 0) / rings.length;
+  const path = rings.flatMap((ring, i) => {
+    const next = rings[i + 1] ?? ring;
+    return [0, 0.25, 0.5, 0.75].map((share) => ({ x: ring.x + (next.x - ring.x) * share, z: ring.z + (next.z - ring.z) * share }));
+  });
+  const clouds: Cloud[] = [];
+  for (let i = 0; i < 90 && clouds.length < 20; i++) {
+    const [turn, far, size] = [pick() * Math.PI * 2, scale * (1.2 + 13 * pick() ** 0.8), scale * (0.5 + 0.9 * pick())];
+    const [x, z, flip] = [Math.sin(turn) * far, Math.cos(turn) * far, pick() > 0.5];
+    const y = Math.max(middle + scale * (0.1 + 1.1 * pick()), ground(x, z) + size * 0.75);
+    if (path.some((spot) => Math.hypot(spot.x - x, spot.z - z) < size * 1.15)) continue;
+    if (clouds.some((other) => Math.hypot(other.x - x, other.z - z) < size + other.size)) continue;
+    clouds.push({ x, y, z, size, flip });
+  }
+  return clouds;
+}
+
+/** Medali untuk banyaknya cincin yang dilewati. */
+export const medalOf = (rings: number): 'emas' | 'perak' | 'perunggu' | null => (rings >= RINGS ? 'emas' : rings >= 6 ? 'perak' : rings >= 4 ? 'perunggu' : null);

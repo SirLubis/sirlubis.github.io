@@ -335,7 +335,7 @@ test.describe('Pemutar Musik', () => {
   test('memutar, menjeda, dan pindah lagu, juga dari bilah tugas', async ({ page }) => {
     await openApp(page, 'musik');
     const app = frame(page, 'musik');
-    const mini = page.locator('[data-mini]');
+    const mini = page.locator('.taskbar [data-mini]');
     await expect(mini).toBeHidden();
     await app.getByRole('button', { name: 'Putar', exact: true }).click();
     await expect(app.locator('[data-music-passed]')).toHaveText(/0:0[1-9]/);
@@ -379,8 +379,62 @@ test.describe('Pemutar Musik', () => {
     await openApp(page, 'musik');
     const app = frame(page, 'musik');
     await app.getByRole('button', { name: 'Putar', exact: true }).click();
-    await expect(app.getByRole('status')).toContainText('Lagunya tidak bisa dimuat');
+    await expect(app.locator('[data-music-note]')).toContainText('Lagunya tidak bisa dimuat');
     await expect(app.getByRole('button', { name: 'Putar', exact: true })).toBeVisible();
+  });
+});
+
+test.describe('Mencari lagu', () => {
+  test('menurut judul atau musisi, dan Enter memutar yang pertama', async ({ page }) => {
+    await openApp(page, 'musik');
+    const app = frame(page, 'musik');
+    const box = app.getByRole('searchbox', { name: 'Cari judul atau musisi' });
+    const songs = app.locator('[data-music-track]').filter({ visible: true });
+    await expect(songs).toHaveCount(29);
+    await box.fill('mintodog');
+    await expect(songs.locator('strong')).toHaveText(['Ocean Trance', 'Sky Trance', 'Cozy Puzzle', 'Trance City']);
+    await expect(app.locator('[data-music-found]')).toHaveText('4 lagu ditemukan');
+    await box.fill('trance city');
+    await box.press('Enter');
+    await expect(app.locator('[data-music-title]')).toHaveText('Trance City');
+    // Urutan lagunya tetap seluruh daftarnya.
+    await app.locator('[data-music="next"]').click();
+    await expect(app.locator('[data-music-title]')).toHaveText('Roller Fever');
+  });
+
+  test('panah turun ke hasilnya, Escape mengosongkan, dan yang tidak ada diberi tahu', async ({ page }) => {
+    await openApp(page, 'musik');
+    const app = frame(page, 'musik');
+    const box = app.getByRole('searchbox');
+    const songs = app.locator('[data-music-track]').filter({ visible: true });
+    await box.fill('funky');
+    await box.press('ArrowDown');
+    await expect(songs.first()).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(box).toBeFocused();
+    await box.fill('zzz');
+    await expect(songs).toHaveCount(0);
+    await expect(app.locator('[data-music-none]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(box).toHaveValue('');
+    await expect(songs).toHaveCount(29);
+    await expect(app).toBeVisible();
+  });
+
+  test('di HP hasilnya di bagian atas selagi mencari, lalu panggungnya kembali', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openApp(page, 'musik');
+    const app = frame(page, 'musik');
+    await app.locator('[data-music-songs]').click();
+    await app.getByRole('searchbox').fill('underwater');
+    const song = app.locator('[data-music-track]').filter({ visible: true });
+    await expect(app.locator('.player-stage')).toBeHidden();
+    // Papan ketik HP menutupi separuh bawah layarnya.
+    const box = (await song.boundingBox())!;
+    expect(box.y + box.height).toBeLessThan(422);
+    await song.click();
+    await expect(app.locator('.player-stage')).toBeVisible();
+    await expect(app.locator('[data-music-title]')).toHaveText('Underwater');
   });
 });
 

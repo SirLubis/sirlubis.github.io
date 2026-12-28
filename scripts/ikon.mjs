@@ -538,6 +538,21 @@ const icons = {
       thing(cone(0.16, 0.015, 0.12), hex('#e81c0e'), { at: along(-0.56), turn: brush, glow: 0.5 }),
     ];
   },
+  /** Catatan tempel: setumpuk kertas kuning bergaris yang ujungnya terangkat, dan paku payung merah. */
+  async catatan() {
+    const shape = puff(box2(0.92, 0.92, 0.03), 0.014, 0.024);
+    const rows = [104, 146, 188, 230, 272, 314].map((y) => `<path d="M0 ${y}h360" stroke="#d9b64a" stroke-width="3"/>`).join('');
+    const words = [[92, 150], [134, 250], [176, 218], [218, 262], [260, 130]]
+      .map(([y, w]) => `<path d="M44 ${y}q${w / 8} -14 ${w / 4} 0t${w / 4} 0t${w / 4} 0t${w / 4} 0" fill="none" stroke="#2c4f9e" stroke-width="8" stroke-linecap="round"/>`).join('');
+    const written = await skin(`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360"><rect width="360" height="360" fill="#ffe969"/><rect width="360" height="50" fill="#f7d53c"/>${rows}${words}</svg>`, 0.92, 0.92);
+    const sheet = (colour, place) => thing(shape, colour, { gloss: 0.5, glow: 0.12, bend: 0.13, ...place });
+    return [
+      sheet(hex('#f2cf3a'), { at: [0.05, -0.16, -0.16], turn: [-12, 16, -7] }),
+      sheet(hex('#ffe05a'), { at: [0.02, -0.13, -0.08], turn: [-12, 16, -2] }),
+      sheet(written, { at: [0, -0.1, 0], turn: [-12, 16, 4] }),
+      ...pin(0.66, [0.02, 0.72, 0.36]),
+    ];
+  },
   sampah: () => bin(true),
   'sampah-kosong': () => bin(false),
   async keahlian() {
@@ -861,7 +876,29 @@ const medal = (metal, star) => () => {
     thing(puff(points, 0.03, 0.06), hex(star), { at: [0.04, -0.35, 0.23], turn, metal: 0.25, glow: 0.8 }),
   ];
 };
+/** Paku payung merah mengilap yang miring, sebesar `s`, ujungnya di sekitar `at`. */
+function pin(s, [x, y, z]) {
+  const [c, k] = [Math.cos((62 * Math.PI) / 180), Math.sin((62 * Math.PI) / 180)];
+  const part = (from, to, r1, r2, colour, more = {}) => {
+    const middle = ((from + to) / 2) * s;
+    const round = Math.min(0.05, r1 * 0.6, r2 * 0.6) * s;
+    return thing((p) => cone(((to - from) / 2) * s - round, r1 * s - round, r2 * s - round)(p) - round, colour, {
+      at: [x + c * middle, y + k * middle, z],
+      turn: [0, 0, 62],
+      ...more,
+    });
+  };
+  return [
+    part(-0.62, 0.05, 0.02, 0.045, STEEL, { metal: 1, glow: 0 }),
+    part(0, 0.2, 0.46, 0.4, RED, { glow: 0.8 }),
+    part(0.12, 0.72, 0.2, 0.26, RED, { glow: 0.8 }),
+    part(0.62, 0.86, 0.38, 0.42, RED, { glow: 0.8 }),
+  ];
+}
+
 const game = {
+  /** Paku payung di catatan tempel. */
+  paku: () => pin(1.5, [-0.45, -0.55, 0]),
   'medali-emas': medal('#ffb612', '#ffe27a'),
   'medali-perak': medal('#b9c8d6', '#f4faff'),
   'medali-perunggu': medal('#c4682a', '#f3b078'),
@@ -882,8 +919,8 @@ const game = {
 const all = { ...icons, ...works, ...game, ...Object.fromEntries(Object.entries(tools).map(([name, make]) => [`alat-${name}`, make])) };
 for (const name of only.length ? only : Object.keys(all)) {
   const image = render(await all[name]());
-  // Pesawatnya diputar ke segala arah, jadi tanpa bayangan di lantai.
-  if (name === 'pesawat') for (let i = 0; i < image.length; i += 4) if (image[i + 3] < 230 && image[i] + image[i + 1] + image[i + 2] < 150) image[i + 3] = 0;
+  // Pesawatnya diputar ke segala arah dan pakunya menancap di kertas, jadi keduanya tanpa bayangan di lantai.
+  if (['pesawat', 'paku'].includes(name)) for (let i = 0; i < image.length; i += 4) if (image[i + 3] < 230 && image[i] + image[i + 1] + image[i + 2] < 150) image[i + 3] = 0;
   const tool = name.startsWith('alat-');
   const folder = tool ? 'src/images/alat' : name in game ? 'src/images/game' : name in works ? 'src/images/karya' : 'src/images/icons';
   mkdirSync(folder, { recursive: true });

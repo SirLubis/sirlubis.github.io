@@ -1,8 +1,9 @@
 ---
 import type { Site } from '../../data';
 import { UI } from '../../i18n';
-import { hasText } from '../../lib/content';
+import { hasText, pictureFor } from '../../lib/content';
 import { localePath, t, type Locale } from '../../lib/i18n';
+import ContentImage from '../ContentImage.astro';
 import ProjectFacts from '../ProjectFacts.astro';
 import ProjectFeatures from '../ProjectFeatures.astro';
 import ProjectFigures from '../ProjectFigures.astro';
@@ -18,6 +19,8 @@ interface Props {
 const { site, lang } = Astro.props;
 const ui = UI[lang];
 const base = import.meta.env.BASE_URL;
+/** Gambar lain yang tidak menempel di satu langkah kerjanya. Di HP digeser ke samping. */
+const others = (project: Site['projects'][number]) => project.images.filter((image) => !image.step && image !== pictureFor(project));
 ---
 
 {
@@ -29,7 +32,12 @@ const base = import.meta.env.BASE_URL;
       hidden
     >
       <header class="work-stage">
-        <ProjectPicture project={project} lang={lang} />
+        <div class:list={['reel', { 'is-long': others(project).length > 0 }]}>
+          <ProjectPicture project={project} lang={lang} />
+          {others(project).map(({ src, alt }) => (
+            <div class="cover-face reel-more"><ContentImage src={src} alt={t(alt, lang)} /></div>
+          ))}
+        </div>
         <div>
           {project.icon && <img src={project.icon.src} alt="" width="56" height="56" loading="lazy" />}
           <h3>

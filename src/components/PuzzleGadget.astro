@@ -1,0 +1,57 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { UI } from '../i18n';
+import { SNAPS } from '../lib/citra';
+import { t, type Locale } from '../lib/i18n';
+import { BLANK, SIDE } from '../lib/slide';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const ui = UI[lang];
+const snaps = import.meta.glob<{ default: ImageMetadata }>('../images/satelit/*.webp', { eager: true });
+/** Yang tidak punya dua keping mirip, misalnya dua laut kosong yang tertukar tanpa terlihat. */
+const pictures = await Promise.all(
+  ['borabora', 'sydney', 'rinjani', 'sanfrancisco', 'grandcanyon', 'vesuvius'].map(async (id) => ({
+    name: t(SNAPS[id]!.name, lang),
+    src: (await getImage({ src: snaps[`../images/satelit/${id}.webp`]!.default, width: 560, height: 560, fit: 'cover', quality: 74 })).src,
+  })),
+);
+---
+
+{/* Puzzle geser. Aturannya di lib/slide.ts, digerakkan scripts/puzzle.ts. */}
+<section class="gadget gadget-puzzle" data-on="2" data-puzzle data-pictures={JSON.stringify(pictures)} aria-label={ui['puzzle.title']}>
+  <div class="puzzle-board" role="group" aria-label={ui['puzzle.title']} data-puzzle-board>
+    {
+      Array.from({ length: SIDE * SIDE }, (_, i) => (
+        <button
+          type="button"
+          class:list={{ 'is-blank': i === BLANK }}
+          style={`--x:${i % SIDE};--y:${Math.floor(i / SIDE)};--u:${i % SIDE};--v:${Math.floor(i / SIDE)}`}
+          aria-label={ui['puzzle.tile'].replace('{n}', String(i + 1))}
+          data-tile={i}
+          data-sound="none"
+        />
+      ))
+    }
+  </div>
+  <div class="puzzle-bar">
+    <p aria-live="polite">
+      <strong data-puzzle-title>{ui['puzzle.title']}</strong>
+      <span data-puzzle-count data-template={ui['puzzle.moves']}></span>
+    </p>
+    <button type="button" data-puzzle-peek aria-pressed="false" aria-label={ui['puzzle.peek']} title={ui['puzzle.peek']}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8S4 3.500 8 3.500 14.500 8 14.500 8 12 12.500 8 12.500 1.500 8 1.500 8z"></path><circle cx="8" cy="8" r="2"></circle></svg>
+    </button>
+    <button type="button" data-puzzle-shuffle aria-label={ui['puzzle.shuffle']} title={ui['puzzle.shuffle']}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.500h2.500l6 7H14M2 11.500h2.500l1.700-2M8.800 6.500l1.700-2H14M12 2.500l2 2-2 2M12 9.500l2 2-2 2"></path></svg>
+    </button>
+    <button type="button" data-puzzle-other aria-label={ui['puzzle.other']} title={ui['puzzle.other']}>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.500h12v9H2zM2.500 11l3.500-3.500 2.500 2.500 2-1.700 3 2.700"></path></svg>
+    </button>
+  </div>
+  <p class="puzzle-credit"><a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless 2016</a>, EOX</p>
+</section>

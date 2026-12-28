@@ -101,6 +101,11 @@ export function alone(ws: Win[], id: WindowId): Win[] {
   });
 }
 
+/** HP: satu aplikasi yang terlihat, atau layar utama kalau `null`. Yang lain mengecil, tidak ditutup. */
+export function only(ws: Win[], id: WindowId | null): Win[] {
+  return (id ? open(ws, id) : ws).map((win) => (win.id === id ? win : { ...win, minimized: true }));
+}
+
 /** Jendela paling depan yang terlihat. */
 export function activeId(ws: Win[]): WindowId | null {
   const visible = ws.filter((win) => !win.minimized).sort((a, b) => b.z - a.z);

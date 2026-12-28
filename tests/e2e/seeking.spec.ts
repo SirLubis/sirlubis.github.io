@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { enter } from './enter';
 import sharp from 'sharp';
 
 const FIELDS = /pengembangan web, analisis data, serta desain UI dan grafis/i;
@@ -7,12 +8,16 @@ const balloon = (page: Page) => page.locator('[data-balloon]');
 async function signIn(page: Page, lang = 'id') {
   await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
   await page.goto(`${lang}/`);
+  if (page.viewportSize()!.width <= 767) return enter(page);
   await page.locator('[data-event="sign-in"]').click();
 }
 
+/** Mataharinya terbit dulu. */
+const atDesktop = (page: Page) => expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop', { timeout: 12_000 });
+
 test('balon pemberitahuan muncul sekali, dan mengantar ke Kontak', async ({ page }) => {
   await signIn(page);
-  await expect(balloon(page)).toBeVisible();
+  await expect(balloon(page)).toBeVisible({ timeout: 12_000 });
   await expect(balloon(page)).toContainText('Mencari magang');
   await expect(balloon(page)).toContainText(FIELDS);
   await balloon(page).getByRole('button', { name: /Mencari magang/ }).click();
@@ -22,7 +27,7 @@ test('balon pemberitahuan muncul sekali, dan mengantar ke Kontak', async ({ page
   await page.reload();
   await page.locator('[data-event="sign-in"]').click();
   await expect(page.locator('.desktop')).toBeVisible();
-  await page.waitForTimeout(3000);
+  await page.waitForTimeout(8000);
   await expect(balloon(page)).toBeHidden();
 });
 
@@ -30,7 +35,7 @@ test('balonnya bisa ditutup, dan hilang sendiri kalau tidak sedang ditunjuk', as
   await page.clock.install();
   await signIn(page);
   await page.clock.runFor(5000);
-  await expect(balloon(page)).toBeVisible();
+  await expect(balloon(page)).toBeVisible({ timeout: 12_000 });
   await balloon(page).hover();
   await page.clock.runFor(30_000);
   await expect(balloon(page)).toBeVisible();
@@ -42,7 +47,7 @@ test('balonnya bisa ditutup, dan hilang sendiri kalau tidak sedang ditunjuk', as
   await page.evaluate(() => sessionStorage.setItem('booted', '1'));
   await signIn(page);
   await page.clock.runFor(5000);
-  await balloon(page).getByRole('button', { name: 'Tutup' }).click();
+  await balloon(page).getByRole('button', { name: 'Tutup' }).click({ timeout: 12_000 });
   await expect(balloon(page)).toBeHidden();
 });
 
@@ -53,16 +58,18 @@ for (const [width, height, shown] of [
   [390, 844, false],
 ] as const) {
   test(`balonnya ${shown ? 'utuh di layar' : 'tidak menutupi layar kecil'} di ${width}x${height}`, async ({ page }) => {
+    test.slow();
     await page.setViewportSize({ width, height });
     for (const lang of ['id', 'es', 'hi']) {
       await page.addInitScript(() => sessionStorage.removeItem('balloon'));
       await signIn(page, lang);
       if (!shown) {
-        await page.waitForTimeout(3500);
+        await atDesktop(page);
+        await page.waitForTimeout(8000);
         await expect(balloon(page)).toBeHidden();
         continue;
       }
-      await expect(balloon(page)).toBeVisible();
+      await expect(balloon(page)).toBeVisible({ timeout: 12_000 });
       await page.waitForTimeout(500);
       const box = (await balloon(page).boundingBox())!;
       const bar = (await page.locator('.taskbar').boundingBox())!;
@@ -111,14 +118,15 @@ for (const [width, height] of [
 
 test('Tentang Saya dan Kontak menyebut magang yang dicari, email, dan LinkedIn', async ({ page }) => {
   await signIn(page);
+  await atDesktop(page);
   await page.locator('[data-window="unggulan"] [data-window-action="close"]').click();
   for (const id of ['tentang', 'kontak']) {
     await page.locator(`.icons [data-open="${id}"]`).click();
     const window = page.locator(`[data-window="${id}"]`);
     await expect(window).toContainText('Mencari magang');
     await expect(window).toContainText(FIELDS);
-    await expect(window.locator('a[href^="mailto:"]')).toBeVisible();
-    await expect(window.locator('a[href*="linkedin.com/in/"]')).toBeVisible();
+    await expect(window.locator('a[href^="mailto:"]').filter({ visible: true })).toHaveCount(1);
+    await expect(window.locator('a[href*="linkedin.com/in/"]').filter({ visible: true })).toHaveCount(1);
     await window.locator('[data-window-action="close"]').click();
   }
 });

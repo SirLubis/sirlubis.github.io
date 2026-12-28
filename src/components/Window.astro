@@ -9,7 +9,7 @@ import SearchBox from './SearchBox.astro';
 interface Props {
   id: WindowId;
   lang: Locale;
-  /** Semua bagian yang ada isinya, untuk panel kiri dan panah. */
+  /** Semua bagian yang ada isinya, untuk panel kiri dan bilah alamat. */
   icons: IconId[];
   kinds: Kind[];
   /**
@@ -28,22 +28,37 @@ const isApp = frame === 'app';
 const isPlayer = frame === 'player';
 /** Jendela yang isinya sudah penuh gambar. */
 const PICTURED: WindowId[] = ['unggulan', 'tentang', 'proyek', 'galeri', 'kontak', ...EXTRAS];
-// Tempat Sampah bukan bagian portofolio, jadi panahnya mati.
-const sections: WindowId[] = icons.includes(id as IconId) ? icons : [id];
-const arrows = [
-  { action: 'previous', label: ui['window.previous'], path: 'M19 12H7M12 6l-6 6 6 6', off: id === sections[0], sound: 'back' },
-  { action: 'next', label: ui['window.next'], path: 'M5 12h12M12 6l6 6-6 6', off: id === sections.at(-1), sound: undefined },
-];
+/**
+ * Panahnya hanya berjalan di dalam jendela ini, tidak pernah pindah ke jendela lain: antarkarya di Karya Unggulan, antarbagian
+ * di `panel`, dan antara daftar dan berkasnya di Proyek. Jendela yang isinya satu halaman tidak punya panah.
+ */
+const labels = {
+  player: [ui['folder.previous'], ui['folder.next']],
+  panel: [ui['window.previous'], ui['window.next']],
+  folder: [ui['window.backTo'], ui['window.forwardTo']],
+}[frame as string];
+const stepped = labels && id !== 'sampah' && (frame !== 'panel' || contents.length > 1);
+const arrows = stepped
+  ? [
+      { action: 'previous', label: labels[0], path: 'M19 12H7M12 6l-6 6 6 6', off: !isPlayer, sound: frame === 'folder' ? 'back' : undefined },
+      { action: 'next', label: labels[1], path: 'M5 12h12M12 6l6 6-6 6', off: frame === 'folder', sound: undefined },
+    ].map((arrow) => ({ ...arrow, pattern: arrow.label, label: arrow.label!.replace('{name}', ui[`section.${id}`]) }))
+  : [];
 ---
 
 {/* Slot `commands` mengisi bilah perintah, slot `details` mengisi panel bawah. */}
 <section class="window" data-window={id} data-frame={frame} role="dialog" aria-labelledby={`judul-${id}`} hidden>
   <header class="title-bar" data-title-bar>
+    {/* HP: satu-satunya jalan keluar, selalu di tempat yang sama. Tujuannya ditulis scripts/phone.ts. */}
+    <button type="button" class="phone-back" data-phone-back data-sound="none" data-label={ui['window.backTo']}>
+      <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 4 7l5 5" /></svg>
+      <span></span>
+    </button>
     {
-      !isApp && !isPlayer && (
+      !isPlayer && arrows.length > 0 && (
         <div class="window-nav">
-          {arrows.map(({ action, label, path, off, sound }) => (
-            <button type="button" data-window-action={action} data-back-to={ui['window.backTo']} data-sound={sound} aria-label={label} disabled={off}>
+          {arrows.map(({ action, label, pattern, path, off, sound }) => (
+            <button type="button" data-window-action={action} data-pattern={frame === 'folder' ? pattern : undefined} data-sound={sound} aria-label={label} title={label} disabled={off}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
             </button>
           ))}
@@ -101,7 +116,7 @@ const arrows = [
         <div class="player-tabs">
           <div class="window-nav">
             {arrows.map(({ action, label, path, off, sound }) => (
-              <button type="button" data-window-action={action} data-back-to={ui['window.backTo']} data-sound={sound} aria-label={label} disabled={off}>
+              <button type="button" data-window-action={action} data-sound={sound} aria-label={label} title={label} disabled={off}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
               </button>
             ))}

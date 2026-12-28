@@ -3,7 +3,7 @@ const NEAR = 72;
 
 /**
  * Daftar isi di sisi kiri jendela. Yang diklik digulirkan di jendela yang sama, dan bagian yang sedang dibaca ditandai,
- * jadi pengunjung tahu ada di mana tanpa pernah pindah jendela.
+ * jadi pengunjung tahu ada di mana tanpa pernah pindah jendela. Panah di atasnya menelusuri daftar yang sama.
  */
 export function setupContents(frame: HTMLElement, still: () => boolean): void {
   const content = frame.querySelector<HTMLElement>('[data-window-content]')!;
@@ -15,9 +15,17 @@ export function setupContents(frame: HTMLElement, still: () => boolean): void {
   /** Pilihan pengunjung bertahan sampai ia menggulir sendiri: bagian terakhir tidak selalu bisa sampai ke tepi atas. */
   let chosen = false;
 
+  let at = 0;
+  const arrows = ([['previous', -1], ['next', 1]] as const).flatMap(([action, step]) => {
+    const arrow = frame.querySelector<HTMLButtonElement>(`[data-window-action="${action}"]`);
+    return arrow ? [{ arrow, step }] : [];
+  });
+
   const top = (target: HTMLElement) => target.getBoundingClientRect().top - content.getBoundingClientRect().top;
 
   function mark(current: HTMLElement): void {
+    at = parts.findIndex(({ button }) => button === current);
+    for (const { arrow, step } of arrows) arrow.disabled = !parts[at + step];
     for (const { button } of parts) {
       if (button === current) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
@@ -46,6 +54,14 @@ export function setupContents(frame: HTMLElement, still: () => boolean): void {
       target.classList.add('is-found');
     });
     target.addEventListener('animationend', () => target.classList.remove('is-found'));
+  }
+
+  for (const { arrow, step } of arrows) {
+    arrow.addEventListener('click', () => {
+      parts[at + step]?.button.click();
+      // Bisa ditekan lagi tanpa mencarinya. Di ujung daftar panahnya mati, jadi fokusnya tinggal di bagiannya.
+      if (!arrow.disabled) arrow.focus({ preventScroll: true });
+    });
   }
 
   for (const event of ['wheel', 'pointerdown', 'touchmove', 'keydown']) {

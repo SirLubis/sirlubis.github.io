@@ -19,7 +19,7 @@ Pengolahnya `scripts/foto.mjs`, dan `scripts/ruang/buat.mjs` untuk layar Power. 
 | `rumput.webp`, `rumput-hp.webp` | latar desktop: awan di atas | https://unsplash.com/photos/a-single-white-cloud-against-a-deep-blue-sky-GdPAjMyuWJ8 | Bill Eccles |
 | `aurora.webp`, `aurora-hp.webp` | pilihan Aurora di Ganti Latar, dan Pemutar Musik; langitnya dibuat lebih biru di `scripts/foto.mjs` | https://unsplash.com/photos/2FrEtvhvqYk | Lucas Marcomini |
 | `akun.webp` | gambar akun di layar login | foto rumput yang sama dengan latar desktop | Ante Samarzija |
-| `langit.webp`, `langit-hp.webp`, `siluet.webp`, `siluet-hp.webp` | langit tanpa matahari, dan batas kota, pohon, dan rumputnya: untuk aurora di login dan matahari terbit di layar selamat datang | bagian dari `rumput.webp`, dibuat `scripts/foto.mjs` | pemotret latar desktop di atas |
+| `langit.webp`, `siluet.webp`, `topeng-hp.webp` | langit tanpa matahari, dan batas kota, pohon, dan rumputnya: untuk aurora di login dan matahari terbit di layar selamat datang. Yang terakhir untuk matahari terbit di layar kunci HP | bagian dari `rumput.webp` dan `rumput-hp.webp`, dibuat `scripts/foto.mjs` | pemotret latar desktop di atas |
 | `ikan.webp` | ikan di Akuarium | sembilan foto di iNaturalist, daftarnya di bawah, dan https://unsplash.com/photos/a-fish-that-is-swimming-in-some-water-r_0Xu69gliQ (harlequin tuskfish) | pemotret di iNaturalist melepas semua haknya (CC0); David Clode |
 | `ikan-badut.webp` | ikan yang keluar dari monitor di layar Power | ikan badut di `ikan.webp`, dibuat `scripts/ikan.mjs` | pemotretnya melepas semua haknya (CC0) |
 | `karang.webp` | terumbu karang di Akuarium | https://www.inaturalist.org/observations/81998143 | pemotretnya melepas semua haknya (CC0) |
@@ -42,7 +42,10 @@ Pengolahnya `scripts/foto.mjs`, dan `scripts/ruang/buat.mjs` untuk layar Power. 
 | `langit-terbang.webp` | langit di pemandangan 3D Jelajah Bumi dan babak bonus Tebak Letak | [Kloofendal 48d Partly Cloudy (Pure Sky)](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), separuh atasnya | Poly Haven, CC0 |
 
 Data lain di Jelajah Bumi, diunduh sekali dan disimpan di website ini:
-- `src/images/relief`: ketinggian tanah [NASADEM](https://lpdaac.usgs.gov/products/nasadem_hgtv001/), NASA JPL, bebas dipakai. Dibuat `scripts/relief.mjs`. Di layar tingginya dilebihkan 1,25 kali, dan itu ditulis di sana.
+- `src/images/relief/*.bin`: ketinggian tanah [NASADEM](https://lpdaac.usgs.gov/products/nasadem_hgtv001/), NASA JPL, bebas dipakai. Dibuat `scripts/relief.mjs`. Di layar tingginya dilebihkan 1,25 kali, dan itu ditulis di sana.
+- `src/images/relief/*-dekat.webp` dan `*-tengah.webp`: foto tanah game terbang, [Sentinel-2 cloudless 2016](https://s2maps.eu) oleh EOX IT Services GmbH, berisi data Copernicus Sentinel 2016 yang diubah, lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Pembuatnya wajib disebut**, jadi tulisan kreditnya di game itu jangan dihapus. Awan kecil di Bromo, Fuji, dan Tambora diganti warna tanah di sekitarnya oleh `scripts/terbang.mjs`.
+- `src/images/relief/batu.webp`: guratan batu dari [Aerial Rocks 04](https://polyhaven.com/a/aerial_rocks_04), Poly Haven, CC0. `tajuk.webp`: tajuk pohon, dihitung `scripts/terbang.mjs`, tanpa foto.
+- `src/images/relief/awan.webp`: awan di game terbang, dipotong dari [foto awan](https://unsplash.com/photos/a-single-white-cloud-against-a-deep-blue-sky-GdPAjMyuWJ8) Bill Eccles yang juga dipakai di latar desktop, lisensi Unsplash.
 - `src/data-bumi/gempa.json`: gempa bermagnitudo 7 ke atas dari [katalog USGS](https://earthquake.usgs.gov/earthquakes/search/), domain publik, 1900 sampai November 2026. Dibuat `scripts/gempa.mjs`.
 - Batas lempeng di berkas yang sama: PB2002 oleh Peter Bird, dikemas [Hugo Ahlenius, Nordpil](https://github.com/fraxen/tectonicplates), lisensi [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). **Pembuatnya wajib disebut**, jadi kreditnya di Jelajah Bumi jangan dihapus.
 
@@ -50,6 +53,13 @@ Foto satelit dekat di `src/images/citra` (Jelajah Bumi dan mode Foto satelit di 
 - Hampir semuanya dari [Sentinel-2 cloudless 2016](https://s2maps.eu) oleh EOX IT Services GmbH, berisi data Copernicus Sentinel 2016 yang diubah, lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). **Pembuatnya wajib disebut**, jadi tulisan kreditnya di Jelajah Bumi jangan dihapus. Hanya tahun 2016 yang boleh dipakai untuk apa saja; tahun lainnya tidak boleh untuk usaha.
 - `depok-3.webp` (19 Juni 2026), `giza-3.webp` (13 Januari 2024), dan `richat-3.webp` (1 Januari 2023): data Copernicus Sentinel-2 yang diubah, [bebas dipakai dengan menyebut sumbernya](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice).
 - `depok-2.webp` (Landsat 8, 6 Juli 2018), `toba-2.webp` dan `toba-3.webp` (Landsat 7, 11 April 2023, dan Landsat 8, 3 Oktober 2021): USGS/NASA Landsat, domain publik.
+
+Foto di `src/images/satelit` untuk ditebak di Tebak Letak, dan enam di antaranya untuk gadget Puzzle geser. Semuanya Sentinel-2 cloudless 2016 oleh EOX dengan lisensi dan kredit yang sama, diunduh 28 Desember 2026 oleh skrip yang sama.
+
+Bendera dan bentuk negara di Tebak Letak dibuat `scripts/negara.mjs`, diunduh 28 Desember 2026, dua-duanya domain publik:
+- Bendera di `src/images/bendera`: [Flagpedia](https://flagpedia.net/download), dari gambar vektor Wikimedia Commons
+- Bentuk negara di `src/data-bumi/negara.json`: [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) 1:50 juta. Batas Tiongkok, India, dan Rusia diperselisihkan, jadi bentuknya tidak digambar
+- `src/images/game/bendera.webp` dan `campuran.webp` disusun dari bendera dan foto di atas
 
 Yang bukan dari EOX diunduh lewat [Microsoft Planetary Computer](https://planetarycomputer.microsoft.com/). Warnanya disesuaikan di `scripts/citra.mjs`, dan laut kosong di foto Wayag diisi warna laut di sebelahnya. Website ini tidak pernah menghubungi kedua layanan itu.
 
@@ -76,8 +86,12 @@ Yang dihitung oleh skrip yang sama:
 - `tombol.webp` dan `tombol-tekan.webp`: lampu tombol Power, dan tombolnya saat ditekan.
 - `kertas.webp`, `kertas-hp.webp`: lengkung, selotip, dan bayangan poster. Yang kedua untuk poster mendatar di HP.
 
+Bahan catatan tempel dan gadget Bulan dibuat `scripts/catatan.mjs`:
+- `catatan.webp`: kusut kertasnya, dari [Paper 003](https://ambientcg.com/view?id=Paper003) di ambientCG, lisensi [CC0](https://docs.ambientcg.com/license/).
+- `bulan.webp`: sisi Bulan yang menghadap Bumi, dari [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720/) NASA (Scientific Visualization Studio, data LRO). Bayangan fasenya dihitung `src/lib/moon.ts`.
+
 Latar desktop disusun oleh `scripts/latar.mjs`. Langit dan mataharinya dibuat di skrip itu.
-Pilihan Senja dan Malam di Ganti Latar (`senja.webp`, `senja-hp.webp`, `malam.webp`, `malam-hp.webp`) memakai foto yang sama dengan warna lain. `malam.webp` dan `malam-hp.webp` juga latar login: auroranya, danaunya, dan pantulannya dihitung `src/scripts/lake.ts`, bukan foto. Bintang, bulan, dan jendela gedung yang menyala dibuat skrip itu.
+Pilihan Senja dan Malam di Ganti Latar (`senja.webp`, `senja-hp.webp`, `malam.webp`, `malam-hp.webp`) memakai foto yang sama dengan warna lain. `malam.webp` juga latar login: auroranya, danaunya, dan pantulannya dihitung `src/scripts/lake.ts`, bukan foto. Bintang, bulan, dan jendela gedung yang menyala dibuat skrip itu. `malam-hp.webp` latar layar kunci HP dan tanpa bulan: di sana bulannya `bulan.webp`, dengan fase malam itu.
 Kepala versi ringkas dan halaman proyek, `ringkas.webp` dan `ringkas-hp.webp`, disusun dari foto yang sama (awan kiri dan awan atas tidak dipakai).
 Versi kecilnya, `lembar.webp` dan `lembar-hp.webp`, tercetak di lembaran di dinding layar Power.
 
@@ -110,7 +124,7 @@ Ukuran dan cerita tiap hewan di kartu kenalannya ditulis ulang dari FishBase (ht
 
 Di ikan badut, dua lengan anemon yang menutupi badannya diganti warna badannya. Ujung sirip panjang *Zanclus cornutus* dipendekkan. Malamnya, cahayanya, dan gerakan renangnya dihitung `src/scripts/reef.ts` dan `src/lib/aquarium.ts`.
 
-Ikon di `src/images/icons`, ikon karya di `src/images/karya`, alat di `src/images/alat`, serta medali dan pesawat di `src/images/game` adalah benda 3D buatan sendiri dari `scripts/ikon.mjs`. Ikan di ikon akuarium berasal dari `ikan.webp`, sedangkan foto di ikon Galeri dan Ganti Latar berasal dari `rumput.webp` dan `aurora.webp`.
+Ikon di `src/images/icons`, ikon karya di `src/images/karya`, alat di `src/images/alat`, serta medali, pesawat, dan paku payung di `src/images/game` adalah benda 3D buatan sendiri dari `scripts/ikon.mjs`. Ikan di ikon akuarium berasal dari `ikan.webp`, sedangkan foto di ikon Galeri dan Ganti Latar berasal dari `rumput.webp` dan `aurora.webp`.
 
 Gambar karya di `src/content/gambar` adalah potret layar websitenya sendiri. Potret tambahan Kost For You serta LAero PDF dibuat `scripts/potret-karya.mjs`. Peta di `kost-for-you.jpg`, `kost-for-you-dekat.jpg`, `kost-for-you-peringkat.jpg`, dan
 `kost-for-you-tanjakan.jpg` berasal dari Esri, HERE, Garmin, dan OpenStreetMap; tulisan sumbernya ikut tampil di gambar.

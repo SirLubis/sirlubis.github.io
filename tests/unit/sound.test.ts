@@ -24,19 +24,19 @@ function fakeAudio(resume = () => Promise.resolve()) {
     destination: {},
     resume: vi.fn(resume),
     createOscillator() {
-      const node = { frequency: param(), connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+      const node = { frequency: param(), connect: vi.fn((next: unknown) => next), start: vi.fn(), stop: vi.fn() };
       oscillators.push(node);
       return node;
     },
     createGain() {
-      const node = { gain: param(), connect: vi.fn(), disconnect: vi.fn() };
+      const node = { gain: param(), connect: vi.fn((next: unknown) => next), disconnect: vi.fn() };
       gains.push(node);
       return node;
     },
     createBuffer: vi.fn((_: number, length: number) => ({ getChannelData: () => new Float32Array(length) })),
     createBufferSource: () => ({ connect: vi.fn(), start: vi.fn(), stop: vi.fn() }),
     createBiquadFilter() {
-      const node = { frequency: param(), Q: param(), connect: vi.fn() };
+      const node = { frequency: param(), Q: param(), connect: vi.fn((next: unknown) => next) };
       hisses.push(node);
       return node;
     },
@@ -80,6 +80,29 @@ describe('play', () => {
     sound.unlock();
     sound.unlock();
     expect(audio.factory).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('nada kartu suara lama', () => {
+  test('nada kedua menggetarkan nada pertamanya, lalu hilang sebelum nadanya habis', () => {
+    const audio = fakeAudio();
+    const sound = createSound(audio.factory, null);
+    sound.unlock();
+    sound.ring([{ at: 0, pitch: 100, length: 1, wave: 'sine', loudness: 0.5, fm: { ratio: 2, depth: 3, fade: 0.4 } }]);
+    const [carrier, shaker] = audio.oscillators as { frequency: { setValueAtTime: unknown }; connect: unknown }[];
+    expect(shaker!.frequency.setValueAtTime).toHaveBeenCalledWith(200, 0);
+    const amount = audio.gains.at(-1)!;
+    expect(amount.gain.setValueAtTime).toHaveBeenCalledWith(600, 0);
+    expect(amount.gain.exponentialRampToValueAtTime).toHaveBeenCalledWith(0.01, 0.4);
+    expect((amount as unknown as { connect: unknown }).connect).toHaveBeenCalledWith(carrier!.frequency);
+  });
+
+  test('nada yang diredam terbuka selagi mengembang', () => {
+    const audio = fakeAudio();
+    const sound = createSound(audio.factory, null);
+    sound.unlock();
+    sound.ring([{ at: 0, pitch: 100, length: 2, rise: 0.5, wave: 'sawtooth', loudness: 0.5, soft: { from: 400, to: 2000 } }]);
+    expect(audio.hisses[0]!.frequency.linearRampToValueAtTime).toHaveBeenCalledWith(2000, 0.5);
   });
 });
 

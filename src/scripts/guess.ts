@@ -1,15 +1,9 @@
-import { clue, distanceKm, draw, fromSpot, FULL, GOOD, MAP, medal, MEDALS, points, quick, QUICK, reveal, ROUNDS, secondsLeft, streak, toSpot, WORLD, type Medal, type Rule, type Spot } from '../lib/guess';
+import { clue, distanceKm, fromSpot, FULL, GOOD, MAP, medal, MEDALS, points, quick, QUICK, reveal, ROUNDS, secondsLeft, streak, toSpot, WORLD, type Medal, type Spot } from '../lib/guess';
+import { questions, type Mode, type Question } from '../lib/questions';
 import { PEAKS, type PeakId } from '../lib/relief';
 import { reliefWorks, setupRelief } from './relief';
 import type { Sound } from './sound';
 import { readItem, saveItem } from './storage';
-
-type Target = [name: string, lat: number, lon: number, scene?: string, photo?: string];
-interface Mode {
-  places: Target[];
-  rule: Rule;
-  world: boolean;
-}
 
 /** Rekor kota sudah ada sebelum permainan lainnya. */
 const bestKey = (mode: string) => (mode === 'kota' ? 'tebak-terbaik' : `tebak-terbaik-${mode}`);
@@ -31,10 +25,15 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
   ).map((name) => find(name)) as [HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement, HTMLElement];
   const photo = find<HTMLImageElement>('photo');
   const line = find<SVGPathElement>('line');
+  const shape = find<SVGPathElement>('shape');
+  const picks = find('picks');
+  const flags = all('option') as HTMLButtonElement[];
   const lamps = all('lamp');
 
   let current = 'kota';
-  let asked: Target[] = [];
+  let asked: Question[] = [];
+  /** Bentuk negaranya baru diambil saat permainan yang memakainya dimulai. */
+  let borders: (typeof import('../lib/borders') & { shapes: Record<string, import('../lib/borders').Shape> }) | null = null;
   let done: { name: string; km?: number; won: number }[] = [];
   /** Rekor sebelum permainan ini, dan apakah babak bonusnya sudah dipakai. */
   let record = 0;
@@ -64,7 +63,7 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
     finish();
   });
 
-  const mode = () => modes[current]!;
+  const mode = () => asked[round]?.mode ?? modes[current]!;
   const bounds = () => (mode().world ? WORLD : MAP);
   const place = (element: HTMLElement, { x, y }: Spot) => {
     element.style.left = `${x * 100}%`;
@@ -88,16 +87,59 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
     hint.hidden = answered;
   }
 
+  /** Negaranya menyala di peta. */
+  function lightUp({ nation }: Question): void {
+    const country = nation && borders?.shapes[nation];
+    shape.setAttribute('d', country ? borders!.outline(country) : '');
+  }
+
+  /** Peta Indonesia atau peta dunia. Di HP petanya digulir: mulai dari tengahnya, atau dari negara yang ditanyakan. */
+  function showMap(): void {
+    const { world } = mode();
+    for (const land of all('land')) land.hidden = (land.dataset.guessLand === 'world') !== world;
+    for (const past of game.querySelectorAll<HTMLElement>('.guess-past')) past.hidden = (past.dataset.world === 'true') !== world;
+    map.setAttribute('aria-label', world ? texts.mapWorld! : texts.map!);
+  }
+
+  function showPicks({ how, options, name }: Question): void {
+    picks.hidden = how !== 'pick';
+    game.classList.toggle('is-pick', how === 'pick');
+    if (how !== 'pick') return;
+    ask.textContent = texts.pick4!.replace('{place}', name);
+    flags.forEach((button, i) => {
+      const { photo } = options![i]!;
+      button.className = '';
+      button.disabled = false;
+      button.setAttribute('aria-label', texts.option!.replace('{count}', String(i + 1)));
+      button.querySelector('img')!.src = photo!;
+      button.querySelector('span')!.textContent = '';
+    });
+  }
+
   function ready(): void {
     stopClock();
+    // Di HP, peta yang sama tetap di tempat gulirannya.
+    const moved = round === 0 || mode().world !== asked[round - 1]!.mode.world;
     [answered, helped, spent, land] = [false, false, 0, null];
     for (const element of [pin, flag, next, over, menu, aim, visit, plane, word, circle]) element.hidden = true;
     line.setAttribute('d', '');
+    shape.setAttribute('d', '');
     game.classList.remove('is-answered', 'is-over', 'is-menu');
-    const [name, , , , picture] = asked[round]!;
-    ask.textContent = picture ? texts.photo! : texts.where!.replace('{place}', name);
-    photo.hidden = !picture;
-    if (picture) photo.src = picture;
+    const question = asked[round]!;
+    const { name, how, lat, lon } = question;
+    ask.textContent = { where: texts.where!.replace('{place}', name), clue: texts.clue!.replace('{clue}', question.clue ?? ''), photo: texts.photo!, flag: texts.flag!, pick: '' }[how];
+    photo.hidden = how !== 'photo' && how !== 'flag';
+    photo.classList.toggle('is-flag', how === 'flag');
+    if (!photo.hidden) photo.src = question.photo!;
+    showMap();
+    showPicks(question);
+    find('credit').textContent = how === 'photo' ? 'NASA, EOX (CC BY 4.0)' : 'NASA Blue Marble';
+    if (how === 'pick') {
+      lightUp(question);
+      const there = toSpot({ lat, lon }, WORLD);
+      place(pin, there);
+      scroll.scrollLeft = there.x * scroll.scrollWidth - scroll.clientWidth / 2;
+    } else if (moved) scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
     find('round').textContent = String(round + 1);
     find('score').textContent = number.format(score);
     lamps.forEach((lamp, i) => lamp.classList.toggle('is-now', i === round));
@@ -119,24 +161,24 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
   }
 
   function start(): void {
-    asked = draw(mode().places, ROUNDS, Math.random);
+    [round, score, good, hints, done] = [0, 0, 0, HINTS, []];
+    asked = questions(modes, current, Math.random);
+    if (!borders && asked.some(({ nation }) => nation))
+      void Promise.all([import('../lib/borders'), import('../data-bumi/negara.json')]).then(([lib, shapes]) => {
+        borders = { ...lib, shapes: shapes.default as unknown as Record<string, import('../lib/borders').Shape> };
+        if (asked[round]?.how === 'pick') lightUp(asked[round]!);
+      });
     relief.close();
     flown = false;
     record = Number(readItem(store, bestKey(current))) || 0;
     if (fresh) fresh.disabled = false;
     if (back) back.hidden = false;
-    find('credit').textContent = current === 'satelit' ? 'NASA, EOX (CC BY 4.0)' : 'NASA Blue Marble';
-    [round, score, good, hints, done] = [0, 0, 0, HINTS, []];
     cross = { x: 0.5, y: 0.5 };
     // Baru diambil sekarang, dan sudah siap sebelum tebakan pertama.
     plane.querySelector('img')!.loading = 'eager';
     for (const past of game.querySelectorAll('.guess-past')) past.remove();
     for (const lamp of lamps) lamp.className = '';
-    for (const land of all('land')) land.hidden = (land.dataset.guessLand === 'world') !== mode().world;
-    map.setAttribute('aria-label', mode().world ? texts.mapWorld! : texts.map!);
     ready();
-    // Di HP petanya digulir: mulai dari tengahnya.
-    scroll.scrollLeft = (scroll.scrollWidth - scroll.clientWidth) / 2;
   }
 
   /** Dari babak bonus ke skornya, dari permainan ke pilihannya. */
@@ -163,7 +205,9 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
       element.querySelector('b')!.textContent = number.format(best);
     }
     game.classList.add('is-menu');
+    game.classList.remove('is-pick');
     over.hidden = true;
+    picks.hidden = true;
     menu.hidden = false;
   }
 
@@ -232,26 +276,19 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
   function answer(spot: Spot): void {
     // Klik lagi selama pesawatnya terbang: langsung sampai.
     if (land) return land();
-    if (answered) return;
-    answered = true;
-    window.clearInterval(clock);
-    const [name, lat, lon, scene] = asked[round]!;
-    const there = toSpot({ lat, lon }, bounds());
-    const km = distanceKm(fromSpot(spot, bounds()), { lat, lon });
-    const base = Math.round(points(km, mode().rule) * (helped ? 0.5 : 1));
-    good = base >= GOOD ? good + 1 : 0;
-    // Cepat tetapi jauh dari tempatnya tidak dapat bonus.
-    const fast = base >= GOOD / 2 ? quick(spent) : 0;
-    const row = good ? streak(good) : 0;
-    const won = base + fast + row;
-    score += won;
-    done.push({ name, km, won });
+    if (answered || asked[round]!.how === 'pick') return;
+    const question = asked[round]!;
+    const { name, lat, lon, nation } = question;
+    const country = nation && borders?.shapes[nation];
+    const at = fromSpot(spot, bounds());
+    const km = country ? borders!.kmToNation(at, country) : distanceKm(at, { lat, lon });
+    // Sudah di dalam negaranya: benderanya ditancapkan di situ juga.
+    const inside = Boolean(country) && !km;
+    const there = inside ? spot : toSpot({ lat, lon }, bounds());
+    const tell = settle(Math.round(points(km, mode().rule) * (helped ? 0.5 : 1)), km);
 
     place(pin, spot);
     aim.hidden = true;
-    game.classList.add('is-answered');
-    find('quick').hidden = true;
-    showHints();
     flag.querySelector('b')!.textContent = name;
     flag.hidden = false;
     // Namanya, jarak ke titiknya, dan sedikit ruang di tepi layar.
@@ -264,14 +301,36 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
 
     fly(spot, there, () => {
       const perfect = km <= mode().rule.close;
-      const text = (perfect ? texts.exact! : texts.result!).replace('{place}', name).replace('{km}', number.format(km)).replace('{points}', number.format(won));
+      const text = (inside ? texts.inside! : perfect ? texts.exact! : texts.result!).replace('{place}', name).replace('{km}', number.format(km));
       place(flag, there);
+      lightUp(question);
+      tell(text, there, perfect ? 'perfect' : undefined);
+    });
+  }
+
+  /** Menghitung nilainya, lalu mengembalikan cara menampilkannya setelah pesawatnya sampai. */
+  function settle(base: number, km?: number): (text: string, there: Spot, praise?: string) => void {
+    answered = true;
+    window.clearInterval(clock);
+    const { name, scene } = asked[round]!;
+    good = base >= GOOD ? good + 1 : 0;
+    // Cepat tetapi jauh dari tempatnya tidak dapat bonus.
+    const fast = base >= GOOD / 2 ? quick(spent) : 0;
+    const row = good ? streak(good) : 0;
+    const won = base + fast + row;
+    score += won;
+    done.push({ name, km, won });
+    game.classList.add('is-answered');
+    find('quick').hidden = true;
+    showHints();
+    return (text, there, praise = base >= GOOD ? 'near' : base >= GOOD / 2 ? 'fair' : 'far') => {
+      const told = text.replace('{points}', number.format(won));
       circle.hidden = true;
-      ask.textContent = text;
-      find('status').textContent = text;
+      ask.textContent = told;
+      find('status').textContent = told;
       find('score').textContent = number.format(score);
       lamps[round]!.className = base >= GOOD ? 'is-good' : base >= GOOD / 2 ? 'is-fair' : 'is-far';
-      word.querySelector('b')!.textContent = texts[perfect ? 'perfect' : base >= GOOD ? 'near' : base >= GOOD / 2 ? 'fair' : 'far']!;
+      word.querySelector('b')!.textContent = texts[praise]!;
       word.querySelector('span')!.textContent = [`+${number.format(base)}`, fast && texts.quick!.replace('{points}', String(fast)), row && texts.streak!.replace('{count}', String(good)).replace('{points}', String(row))].filter(Boolean).join('   ');
       // Tidak menutupi tempat yang baru ditunjukkan.
       word.classList.toggle('is-low', there.y < 0.45);
@@ -282,7 +341,27 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
       next.focus({ preventScroll: true });
       sound.play(base >= GOOD / 2 ? 'right' : 'wrong');
       if (base >= GOOD) burst(there);
+    };
+  }
+
+  /** Memilih satu dari empat bendera. */
+  function pick(chosen: number): void {
+    const { how, options, name, lat, lon } = asked[round]!;
+    if (answered || how !== 'pick') return;
+    const right = options![chosen]!.name === name;
+    sound.unlock();
+    const tell = settle(right ? FULL * (helped ? 0.5 : 1) : 0);
+    // Semua namanya diperlihatkan, jadi yang salah pun diketahui milik siapa.
+    flags.forEach((button, i) => {
+      const { name: whose } = options![i]!;
+      button.disabled = true;
+      button.classList.toggle('is-right', whose === name);
+      button.classList.toggle('is-wrong', i === chosen && !right);
+      button.classList.remove('is-out');
+      button.setAttribute('aria-label', whose);
+      button.querySelector('span')!.textContent = whose;
     });
+    tell((right ? texts.picked! : texts.missed!).replace('{place}', name), toSpot({ lat, lon }, WORLD), right ? 'right' : 'wrong');
   }
 
   function finish(): void {
@@ -303,7 +382,9 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
         return row;
       }),
     );
-    for (const element of [next, visit, word]) element.hidden = true;
+    for (const element of [next, visit, word, picks]) element.hidden = true;
+    game.classList.remove('is-pick');
+    shape.setAttribute('d', '');
     ask.textContent = '';
     over.hidden = false;
     if (won) sound.play('medal');
@@ -316,10 +397,13 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
     const share = (value: number) => Math.min(1, Math.max(0, value));
     return { x: share((event.clientX - left) / width), y: share((event.clientY - top) / height) };
   };
+  const focusRound = () => (asked[round]!.how === 'pick' ? flags[0]! : map).focus({ preventScroll: true });
   const play = () => {
     start();
-    map.focus({ preventScroll: true });
+    focusRound();
   };
+
+  flags.forEach((button, i) => button.addEventListener('click', () => pick(i)));
 
   map.addEventListener('click', (event) => answer(spotOf(event)));
   map.addEventListener('pointermove', (event) => event.pointerType === 'mouse' && showPlace(spotOf(event)));
@@ -340,7 +424,19 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
     if (!hints || helped || answered) return;
     hints -= 1;
     helped = true;
-    const [, lat, lon] = asked[round]!;
+    const { lat, lon, how, options, name } = asked[round]!;
+    if (how === 'pick') {
+      // Dua yang salah disingkirkan.
+      const wrong = flags.filter((_, i) => options![i]!.name !== name);
+      wrong.splice(Math.floor(Math.random() * wrong.length), 1);
+      for (const button of wrong) {
+        button.disabled = true;
+        button.classList.add('is-out');
+      }
+      showHints();
+      flags.find((button) => !button.disabled)?.focus({ preventScroll: true });
+      return;
+    }
     const radius = mode().world ? 0.09 : 0.11;
     const at = clue(toSpot({ lat, lon }, bounds()), radius, Math.random);
     circle.style.width = `${radius * 200}%`;
@@ -352,18 +448,19 @@ export function setupGuess(game: HTMLElement, store: Storage | null, sound: Soun
   visit.addEventListener('click', () => {
     const earth = document.querySelector<HTMLElement>('[data-earth]');
     if (!earth) return;
-    earth.dataset.go = asked[round]![3];
+    earth.dataset.go = asked[round]!.scene;
     earth.dispatchEvent(new Event('earth-go'));
   });
   next.addEventListener('click', () => {
     const past = document.createElement('span');
     past.className = 'guess-past';
-    place(past, toSpot({ lat: asked[round]![1], lon: asked[round]![2] }, bounds()));
+    past.dataset.world = String(mode().world);
+    place(past, toSpot(asked[round]!, bounds()));
     map.append(past);
+    if (round + 1 >= ROUNDS) return finish();
     round += 1;
-    if (round >= ROUNDS) return finish();
     ready();
-    map.focus({ preventScroll: true });
+    focusRound();
   });
   find('again').addEventListener('click', play);
   find('modes').addEventListener('click', openMenu);

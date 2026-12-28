@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { LOCALES } from '../../src/lib/i18n';
+import { enter, launch, leave } from './enter';
 import { roomReady } from './room';
 
 const SCREENS = [
@@ -14,8 +15,7 @@ async function goToDesktop(page: Page) {
     sessionStorage.setItem('balloon', '1');
   });
   await page.goto('id/');
-  await page.getByRole('button', { name: /^Masuk/ }).click();
-  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop');
+  await enter(page);
 }
 
 /**
@@ -46,6 +46,9 @@ async function lowContrast(page: Page, mayBeEmpty = false): Promise<string[]> {
         const clip = el.getBoundingClientRect();
         [clipTop, clipBottom] = [Math.max(clipTop, clip.top), Math.min(clipBottom, clip.bottom)];
       }
+      // Yang lewat di bawah rak HP masih bisa digulir keluar dari bayangannya.
+      const shelf = document.querySelector('.desktop[data-app] > .shelf');
+      if (shelf?.getClientRects().length && !shelf.contains(parent)) clipBottom = Math.min(clipBottom, shelf.getBoundingClientRect().top - 16);
       const range = document.createRange();
       range.selectNodeContents(node);
       for (const { x, y, width, height } of range.getClientRects()) {
@@ -62,7 +65,7 @@ async function lowContrast(page: Page, mayBeEmpty = false): Promise<string[]> {
         found.push({
           text: node.textContent.trim().slice(0, 40),
           color: getComputedStyle(parent).color,
-          outlined: parent.matches('.icons .label, .account-text *, .account-go, .login .languages a'),
+          outlined: parent.matches('.icons .label, .account-text *, .account-go, .login .languages a, .home-icon, .phone-face *, .phone-lock *'),
           printed: parent.matches('.sheet *, .room-name *, .room-glass *'),
           edged: Boolean(parent.closest('.message')),
           box: [Math.ceil(x), Math.ceil(y), Math.floor(right - x), Math.floor(height)],
@@ -188,7 +191,20 @@ for (const { name, ...viewport } of [...SCREENS, { name: 'HP miring', width: 667
       }
     });
 
-    test('login dan layar pesan', async ({ page }) => {
+    if (viewport.width <= 767) {
+      test('layar kunci, saat malam dan selagi mataharinya terbit', async ({ page }) => {
+        await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
+        for (const lang of LOCALES) {
+          await page.goto(`${lang}/`, { waitUntil: 'networkidle' });
+          await expect(page.locator('body')).toHaveAttribute('data-stage', 'login');
+          expect(await lowContrast(page), lang).toEqual([]);
+        }
+        await page.locator('#lock-language').click();
+        expect(await lowContrast(page), 'daftar bahasa').toEqual([]);
+      });
+    }
+
+    if (viewport.width > 767) test('login dan layar pesan', async ({ page }) => {
       await page.goto('id/');
       await page.getByRole('button', { name: 'Nyalakan', exact: true }).click();
       await expect(page.locator('body')).toHaveAttribute('data-stage', 'login');
@@ -261,7 +277,38 @@ for (const { name, ...viewport } of SCREENS) {
   test.describe(`kontras teks di ${name}`, () => {
     test.use({ viewport, contextOptions: { reducedMotion: 'reduce' } });
 
-    test('desktop, jendela, dan menu Start', async ({ page }) => {
+    if (name === 'HP') {
+      test('layar utama, menu bola bumi, dan semua aplikasinya', async ({ page }) => {
+        await goToDesktop(page);
+        expect(await lowContrast(page), 'halaman pertama').toEqual([]);
+        await page.locator('[data-home-dot]').nth(1).click();
+        expect(await lowContrast(page), 'halaman kedua').toEqual([]);
+        await page.locator('[data-home-dot]').first().click();
+        await page.locator('#phone-clock').click();
+        expect(await lowContrast(page), 'kalender').toEqual([]);
+        await page.keyboard.press('Escape');
+        await page.locator('#phone-orb').click();
+        expect(await lowContrast(page), 'menu').toEqual([]);
+        for (const query of ['pdf', 'rendang']) {
+          await page.locator('#start-menu').getByRole('searchbox').fill(query);
+          expect(await lowContrast(page), `menu: ${query}`).toEqual([]);
+        }
+        // Yang pertama mengosongkan pencariannya, yang kedua menutup menunya.
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        for (const id of ['galeri', 'unggulan', 'tentang', 'kontak', 'tebak', 'proyek']) {
+          await launch(page, id);
+          expect(await lowContrast(page), id).toEqual([]);
+          if (id === 'proyek') {
+            await page.locator('[data-window="proyek"]').getByRole('searchbox').fill('rendang');
+            expect(await lowContrast(page), 'hasil kosong').toEqual([]);
+          }
+          await leave(page, id);
+        }
+      });
+    }
+
+    if (name !== 'HP') test('desktop, jendela, dan menu Start', async ({ page }) => {
       await goToDesktop(page);
       await page.keyboard.press('Escape');
       expect(await lowContrast(page)).toEqual([]);
@@ -275,10 +322,8 @@ for (const { name, ...viewport } of SCREENS) {
         if (icon === 'Tempat Sampah') await opener.dispatchEvent('click');
         else await opener.click();
         expect(await lowContrast(page), icon).toEqual([]);
-        if (name === 'HP') await page.keyboard.press('Escape');
       }
-      if (name === 'laptop') await page.locator('.taskbar').getByRole('button', { name: 'Proyek' }).click();
-      else await page.locator('.icons').getByRole('button', { name: 'Proyek' }).click();
+      await page.locator('.taskbar').getByRole('button', { name: 'Proyek' }).click();
       await page.getByRole('dialog', { name: 'Proyek' }).getByRole('searchbox').fill('rendang');
       expect(await lowContrast(page), 'hasil kosong').toEqual([]);
       await page.getByRole('button', { name: 'Mulai', exact: true }).click();
@@ -374,7 +419,7 @@ test('semua gambar di desktop termuat', async ({ page }) => {
     .toBe(true);
   await expect(page.locator('.desktop')).toHaveCSS('background-image', /\/rumput\./);
   await page.setViewportSize({ width: 375, height: 667 });
-  await expect(page.locator('.desktop')).toHaveCSS('background-image', /\/rumput-hp\./);
+  await expect(page.locator('.phone-day')).toHaveCSS('background-image', /\/rumput-hp\./);
   expect(failed).toEqual([]);
 });
 

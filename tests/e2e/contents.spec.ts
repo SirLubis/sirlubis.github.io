@@ -74,7 +74,7 @@ test.describe('isi jendela', () => {
       await openWindow(page, 'Proyek');
       await win(page, 'Proyek').locator('[data-files]').getByRole('link', { name: 'Kost For You' }).click();
       const work = page.locator('#proyek-kost-for-you');
-      const boxes = async () => ({ image: await boxOf(work.locator('.work-stage img[alt^="Halaman"]')), title: await boxOf(work.locator('h3')) });
+      const boxes = async () => ({ image: await boxOf(work.locator('.work-stage img[alt^="Halaman"]').first()), title: await boxOf(work.locator('h3')) });
 
       const laptop = await boxes();
       expect(laptop.title.x).toBeGreaterThanOrEqual(laptop.image.x + laptop.image.width);

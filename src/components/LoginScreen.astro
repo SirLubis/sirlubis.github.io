@@ -2,14 +2,14 @@
 import type { Site } from '../data';
 import { UI } from '../i18n';
 import front from '../images/foto/siluet.webp';
-import frontSmall from '../images/foto/siluet-hp.webp';
 import sky from '../images/foto/langit.webp';
-import skySmall from '../images/foto/langit-hp.webp';
 import { accountNote } from '../lib/content';
 import { localePath, type Locale } from '../lib/i18n';
 import Avatar from './Avatar.astro';
 import Icon from './Icon.astro';
 import LanguageLinks from './LanguageLinks.astro';
+import PhoneLock from './PhoneLock.astro';
+import PowerButtons from './PowerButtons.astro';
 import SoundButton from './SoundButton.astro';
 
 interface Props {
@@ -24,8 +24,8 @@ const ui = UI[lang];
 <section
   class="screen screen-night login"
   data-screen="login"
-  data-front={JSON.stringify([front.src, frontSmall.src])}
-  data-sky={JSON.stringify([sky.src, skySmall.src])}
+  data-front={front.src}
+  data-sky={sky.src}
 >
   <div class="login-main">
     <h1 class="site-title">{ui['site.title']}</h1>
@@ -58,16 +58,7 @@ const ui = UI[lang];
   <div class="login-bar">
     <SoundButton lang={lang} />
     <LanguageLinks lang={lang} />
-    <button type="button" class="shut-down" data-event="shut-down">
-      <span class="visually-hidden">{ui['shutdown.action']}</span>
-      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-        <path
-          d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"></path>
-      </svg>
-    </button>
+    <PowerButtons lang={lang} />
   </div>
+  <PhoneLock profile={profile} lang={lang} />
 </section>

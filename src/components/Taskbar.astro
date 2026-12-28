@@ -4,6 +4,7 @@ import type { WindowId } from '../lib/content';
 import type { Locale } from '../lib/i18n';
 import Icon from './Icon.astro';
 import LanguageLinks from './LanguageLinks.astro';
+import MiniPlayer from './MiniPlayer.astro';
 import Speaker from './Speaker.astro';
 
 interface Props {
@@ -64,19 +65,7 @@ const TINTS: Record<WindowId, string> = {
       ))
     }
   </div>
-  {/* Pemutar kecil, tampil selagi ada musik (scripts/music.ts). */}
-  <div class="mini-player" data-mini hidden>
-    <button type="button" class="mini-title" data-open="musik">
-      <canvas width="54" height="32" aria-hidden="true" data-mini-bars></canvas>
-      <span data-music-title></span>
-    </button>
-    <button type="button" data-music="toggle" data-play={ui['music.play']} data-pause={ui['music.pause']}>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="when-paused" d="M4 2.5v11l9.5-5.5z"></path><path class="when-playing" d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z"></path></svg>
-    </button>
-    <button type="button" data-music="next" aria-label={ui['music.next']}>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5v11L10 8zM10.5 2.5H13v11h-2.5z"></path></svg>
-    </button>
-  </div>
+  <MiniPlayer lang={lang} />
   <div class="tray">
     <button type="button" class="flip-button" data-flip-open aria-label={ui['taskbar.flip']} title={ui['taskbar.flip']}>
       <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">

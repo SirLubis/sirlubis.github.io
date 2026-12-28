@@ -337,6 +337,24 @@ test('Tab menuju tombol Power, poster, lalu benda lain, dengan garis fokus yang 
   }
 });
 
+test('benda yang diklik mouse tidak bergaris saat papan ketik ditekan, dan spasinya tetap untuk nama', async ({ page }) => {
+  await page.goto('id/');
+  const curtain = page.locator('.curtain-pull');
+  await expect(page.locator('.room')).toHaveClass(/has-curtain/);
+  // Di sela atas jendelanya, yang tidak tertutup benda lain.
+  const box = (await curtain.boundingBox())!;
+  for (const item of ['gorden', '.wall-clock', '.lamp-switch', '.speaker']) {
+    if (item === 'gorden') await page.mouse.click(box.x + box.width / 2, Math.max(box.y, 0) + 40);
+    else await page.locator(item).first().click();
+    await page.keyboard.press('Shift');
+    expect(await page.evaluate(() => document.querySelector('.room :focus-visible')?.className ?? ''), item).toBe('');
+  }
+  await expect(curtain).toHaveAccessibleName('Buka gordennya');
+  await page.keyboard.type('Budi S');
+  await expect(page.locator('.room-hint')).toHaveText('> Budi S');
+  await expect(curtain).toHaveAccessibleName('Buka gordennya');
+});
+
 test.describe('lembaran versi ringkas', () => {
   const compact = /\/id\/ringkas\/$/;
   const flying = (page: Page) => page.locator('.power.is-leaving .sheet-flight');
@@ -666,14 +684,9 @@ test.describe('nama yang diketik di meja', () => {
     await expect(page.locator('body')).toHaveAttribute('data-stage', 'boot');
     await expect(page.locator('.boot .tube-name')).toHaveText('Halo, Rafie Nasir');
     await expect(page.locator('body')).toHaveAttribute('data-stage', 'login');
-    await expect(page.locator('.login h1')).toHaveText('Portofolio');
+    await expect(page.locator('.login .site-title')).toHaveText('Portofolio');
     await page.getByRole('button', { name: /^Masuk/ }).click();
     await expect(page.locator('.message')).toHaveText('Selamat datang, Rafie Nasir');
-    // Di HP barisnya patah sebelum namanya, bukan di tengah sapaannya.
-    await page.setViewportSize({ width: 390, height: 844 });
-    const heights = await page.locator('.message span').evaluateAll((parts) => parts.map((part) => part.getBoundingClientRect().height));
-    expect(heights).toHaveLength(2);
-    expect(heights[0]).toBe(heights[1]);
   });
 
   test('tanpa nama, tulisannya seperti biasa', async ({ page }) => {

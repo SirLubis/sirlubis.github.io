@@ -2,6 +2,7 @@
 import BootScreen from '../../components/BootScreen.astro';
 import Desktop from '../../components/Desktop.astro';
 import LoginScreen from '../../components/LoginScreen.astro';
+import PhoneSky from '../../components/PhoneSky.astro';
 import PowerScreen from '../../components/PowerScreen.astro';
 import Tube from '../../components/Tube.astro';
 import { loadSite } from '../../data';
@@ -25,6 +26,7 @@ const { profile } = site;
   description={t(profile.headline, lang)}
   stage="power"
 >
+  <PhoneSky />
   <PowerScreen lang={lang} site={site} />
   <BootScreen lang={lang} site={site} />
   <LoginScreen lang={lang} profile={profile} />
@@ -36,6 +38,19 @@ const { profile } = site;
     <Tube>
       <p class="tube-name" role="status" data-focus tabindex="-1">{ui['shutdown.progress']}</p>
     </Tube>
+  </section>
+
+  {/* Mulai ulang tetap di dalam layar: pesannya di depan pemandangan login, lalu gelap dan menyala lagi. */}
+  <section class="screen screen-night restarting" data-screen="restart">
+    <p role="status" data-focus tabindex="-1">{ui['restart.progress']}</p>
+  </section>
+  {/* Tidur dan bangun: gambar di monitornya layar yang ditinggalkan, diisi src/scripts/nap.ts. */}
+  <section class="screen off doze" data-screen="sleep">
+    <Tube />
+    <button type="button" class="wake" data-event="wake" data-focus>{ui['sleep.wake']}</button>
+  </section>
+  <section class="screen rouse" data-screen="waking">
+    <Tube />
   </section>
 
   <script>

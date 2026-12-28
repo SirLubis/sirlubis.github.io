@@ -58,7 +58,25 @@ function playNote(context: AudioContext, output: AudioNode, note: Note): void {
     const oscillator = context.createOscillator();
     oscillator.type = note.wave;
     slide(oscillator.frequency);
-    oscillator.connect(envelope);
+    if (note.fm) {
+      const { ratio, depth, fade } = note.fm;
+      const shaker = context.createOscillator();
+      shaker.type = 'sine';
+      shaker.frequency.setValueAtTime(note.pitch * ratio, start);
+      const amount = context.createGain();
+      amount.gain.setValueAtTime(note.pitch * ratio * depth, start);
+      amount.gain.exponentialRampToValueAtTime(0.01, start + fade);
+      shaker.connect(amount).connect(oscillator.frequency);
+      shaker.start(start);
+      shaker.stop(end);
+    }
+    if (note.soft) {
+      const filter = context.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(note.soft.from, start);
+      filter.frequency.linearRampToValueAtTime(note.soft.to, start + (note.rise ?? note.length));
+      oscillator.connect(filter).connect(envelope);
+    } else oscillator.connect(envelope);
     source = oscillator;
   }
   source.start(start);

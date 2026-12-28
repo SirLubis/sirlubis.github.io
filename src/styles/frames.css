@@ -1063,6 +1063,18 @@ button.crumb[aria-expanded='true']::after {
   fill: #0b5a80;
 }
 
+/* Di jendela sempit raknya satu kaca utuh dari tepi ke tepi, dan panahnya langsung di atasnya. */
+@container (max-width: 46rem) {
+  .tank-shelf {
+    background: linear-gradient(#a9deee, #d3f1f9 40%, #e4f8fc);
+  }
+
+  .tank-turn,
+  .tank-turn:hover:enabled {
+    background: none;
+  }
+}
+
 .tank-tools button {
   border-color: #0b5f86;
   background:
@@ -1516,86 +1528,6 @@ button.crumb[aria-expanded='true']::after {
 
   .caption h2 {
     font-size: 1.0625rem;
-  }
-
-  /* Tiap karya satu baris: gambarnya di kiri, nama dan ringkasannya di kanan. */
-  .files-head,
-  .file-details,
-  [data-folder-bar] {
-    display: none;
-  }
-
-  [data-window='proyek']:not([data-file-open]) .commands {
-    display: none;
-  }
-
-  .files:not([data-view='none']) ul {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    padding: 0;
-  }
-
-  .files:not([data-view='none']) a {
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    grid-template-rows: 1fr auto auto 1fr;
-    align-content: center;
-    column-gap: 0.875rem;
-    padding: 0.75rem;
-    border-width: 0 0 1px;
-    border-bottom-color: #d6e6f1;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    text-align: left;
-  }
-
-  .files:not([data-view='none']) .file-face {
-    grid-row: 1 / 5;
-    align-self: center;
-    margin: 0;
-  }
-
-  .files:not([data-view='none']) strong {
-    grid-row: 2;
-    font-size: 1.0625rem;
-    text-wrap: wrap;
-  }
-
-  .files:not([data-view='none']) .file-note {
-    grid-row: 3;
-    font-size: 0.9375rem;
-  }
-
-  .player-tabs {
-    padding: 0.375rem 0.5rem;
-  }
-
-  .player-tabs .nav-pane {
-    display: none;
-  }
-
-  .window .player-tabs .search-box {
-    flex: 1;
-    order: 0;
-    height: 2.25rem;
-    margin: 0;
-  }
-
-  .cover-links {
-    width: 100%;
-    margin: 0;
-  }
-
-  /* Tombolnya sebelum angka-angkanya, supaya terlihat tanpa menggulir. */
-  .cover-details .figures {
-    order: 1;
-  }
-
-  .cover-links a {
-    flex: 1;
-    padding-inline: 0.25rem;
-    line-height: 1.2;
-    text-align: center;
   }
 
   .tank-views {

@@ -21,7 +21,7 @@ const tools = toolsOf(projects)
   .sort((a, b) => b.works.length - a.works.length);
 ---
 
-<div class="skillset">
+<div class="skillset" data-skills>
   <header class="skill-banner">
     <Icon name="keahlian" size={64} />
     {hasText(profile.method) && <p>{t(profile.method, lang)}</p>}
@@ -30,9 +30,17 @@ const tools = toolsOf(projects)
     profile.skills.map(({ name, note, tools: used, works, picture }, i) => {
       const shown = worksOf(works, projects);
       return (
-        <section class="skill" id={`keahlian-${i + 1}`}>
-          <h3>{t(name, lang)}</h3>
-          <div class="skill-body">
+        <section class="skill" id={`keahlian-${i + 1}`} data-unfolded={i === 0 ? '' : undefined}>
+          <h3>
+            <span class="skill-name">{t(name, lang)}</span>
+            {/* HP: tiap keahlian satu baris yang bisa dibuka (scripts/skills.ts). */}
+            <button type="button" class="skill-row" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`bukti-${i + 1}`}>
+              <span class="skill-thumb">{picture ? <ContentImage src={picture} alt="" /> : <Icon name="keahlian" size={48} />}</span>
+              <span><b>{t(name, lang)}</b>{used.length > 0 && <span>{used.join(', ')}</span>}</span>
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" /></svg>
+            </button>
+          </h3>
+          <div class="skill-body" id={`bukti-${i + 1}`}>
             {picture && (
               <div class="skill-view">
                 <ContentImage src={picture} alt="" />
@@ -62,8 +70,16 @@ const tools = toolsOf(projects)
   {
     tools.length > 0 && (
       <section class="skill" id="keahlian-alat">
-        <h3>{ui['about.tools']}</h3>
-        <table class="tool-list">
+        <h3>
+            <span class="skill-name">{ui['about.tools']}</span>
+            {/* HP: tiap keahlian satu baris yang bisa dibuka (scripts/skills.ts). */}
+            <button type="button" class="skill-row" aria-expanded="false" aria-controls="bukti-alat">
+              <span class="skill-thumb"><Icon name="keahlian" size={48} /></span>
+              <span><b>{ui['about.tools']}</b><span>{tools.slice(0, 4).map(({ tool }) => tool).join(', ')}</span></span>
+              <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2l5 5-5 5" /></svg>
+            </button>
+          </h3>
+        <table class="tool-list" id="bukti-alat">
           <thead>
             <tr><th scope="col">{ui['folder.name']}</th><th scope="col">{ui['skills.works']}</th></tr>
           </thead>

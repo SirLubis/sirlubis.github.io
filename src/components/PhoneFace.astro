@@ -1,0 +1,33 @@
+---
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import { KINDS } from '../lib/weather';
+
+interface Props {
+  lang: Locale;
+  /** Id panel yang dibuka jamnya. Tanpa ini jamnya hanya dibaca. */
+  opens?: string;
+}
+
+const { lang, opens } = Astro.props;
+const ui = UI[lang];
+/** Tulisan untuk src/scripts/phone-weather.ts. */
+const words = {
+  kinds: Object.fromEntries(KINDS.map((kind) => [kind, ui[`weather.${kind}`]])),
+  here: ui['gadget.here'],
+};
+const Time = opens ? 'button' : 'p';
+const button = opens ? ({ type: 'button', id: 'phone-clock', 'aria-expanded': 'false', 'aria-controls': opens, title: ui['calendar.open'] } as const) : {};
+---
+
+{/* Jam, tanggal, dan cuaca. Letaknya sama di layar kunci dan di layar utama, jadi tidak bergeser saat HP-nya dibuka. */}
+<div class="phone-face" data-phone-face data-clock>
+  <Time class="face-time" {...button}>
+    <time data-clock-time="bare"></time>
+    <span data-clock-date="long"></span>
+  </Time>
+  <p class="face-weather" data-face-weather data-words={JSON.stringify(words)}>
+    <span></span>
+    <a href="https://open-meteo.com/" hidden><span class="visually-hidden">{ui['weather.source']} </span>Open-Meteo.com</a>
+  </p>
+</div>

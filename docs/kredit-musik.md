@@ -1,6 +1,6 @@
 # Kredit musik
 
-Lagu di Pemutar Musik (`src/music`), diunduh pada 26 dan 27 Desember 2026. Karya dan rekamannya domain publik atau CC0: bebas dipakai, juga untuk usaha, tanpa wajib menyebut pemainnya. Namanya tetap ditulis di pemutarnya.
+Lagu di Pemutar Musik (`src/music`), diunduh pada 26 sampai 28 Desember 2026. Karya dan rekamannya domain publik atau CC0: bebas dipakai, juga untuk usaha, tanpa wajib menyebut pemainnya. Namanya tetap ditulis di pemutarnya.
 
 | Berkas | Karya | Pemain | Sumber | Lisensi rekaman |
 |---|---|---|---|---|
@@ -28,6 +28,11 @@ Lagu di Pemutar Musik (`src/music`), diunduh pada 26 dan 27 Desember 2026. Karya
 | `crystal.m4a` | Crystal Beach | iamoneabe | https://opengameart.org/content/crystal-beach | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `insect.m4a` | Insect Factory | Zane Little Music | https://opengameart.org/content/insect-factory-wii-style-music | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | `cozy.m4a` | Cozy Puzzle (judul lengkapnya Cozy Puzzle In-Game 1) | MintoDog | https://opengameart.org/content/cozy-puzzle-in-game-1 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `underwater.m4a` | Underwater | CleytonKauffman | https://opengameart.org/content/underwater-theme | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `socks.m4a` | Two Left Socks | congusbongus | https://opengameart.org/content/two-left-socks | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `mustard.m4a` | Which Brand of Mustard Shall I Buy | congusbongus | https://opengameart.org/content/which-brand-of-mustard-shall-i-buy | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `synesthesia.m4a` | Synesthesia | Zane Little Music | https://opengameart.org/content/synesthesia | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| `snowfield.m4a` | Snowfield of Angelmechs, dari album a_new_day_in_the_workshop (2024) | jomusic | https://opengameart.org/content/anewdayintheworkshop-electronic-idm-album | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 
 Bunyi di papan beat bukan rekaman. Drum, bas, dan nadanya disusun browser di `src/scripts/beat.ts`, dan ketiga contohnya di `src/lib/beat.ts` ditulis sendiri untuk website ini. Sampul lagunya juga gambar sendiri (`src/lib/covers.ts`), bukan sampul album aslinya.
 

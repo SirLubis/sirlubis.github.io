@@ -1,0 +1,29 @@
+---
+import { UI } from '../i18n';
+import type { Locale } from '../lib/i18n';
+import moon from '../images/foto/bulan.webp';
+
+interface Props {
+  lang: Locale;
+}
+
+const ui = UI[Astro.props.lang];
+const words = { phases: ([0, 1, 2, 3, 4, 5, 6, 7] as const).map((i) => ui[`moon.${i}`]), lit: ui['moon.lit'], full: ui['moon.full'] };
+---
+
+{/* Wajah Bulan pada tanggal yang dipilih, dihitung scripts/moon.ts. */}
+<section class="gadget gadget-moon" data-on="2" data-moon data-words={JSON.stringify(words)} aria-label={ui['moon.title']}>
+  <div class="moon-sky">
+    <div class="moon-face">
+      <img src={moon.src} alt="" width="320" height="320" loading="lazy" />
+      <canvas width="200" height="200" aria-hidden="true"></canvas>
+    </div>
+    <div class="moon-text">
+      <p data-moon-day></p>
+      <strong data-moon-phase></strong>
+      <p data-moon-lit></p>
+      <p data-moon-full></p>
+    </div>
+    <input type="range" min="0" max="29" value="0" aria-label={ui['moon.slide']} title={ui['moon.slide']} />
+  </div>
+</section>

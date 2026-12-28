@@ -9,6 +9,12 @@ const signIn = (page: Page) => page.getByRole('button', { name: /^Masuk/ });
 const start = (page: Page) => page.getByRole('button', { name: 'Mulai', exact: true });
 const shutDown = (page: Page) => page.getByRole('button', { name: 'Matikan', exact: true });
 
+/** Di HP tombol dayanya ada di menu bola bumi. */
+async function shutDownPhone(page: Page): Promise<void> {
+  await page.locator('#phone-orb').click();
+  await page.locator('#start-menu [data-event="shut-down"]').click();
+}
+
 /** Membuka halaman dengan waktu yang berhenti: hanya maju lewat `runTo`. */
 async function openFrozen(page: Page): Promise<void> {
   await page.clock.install();
@@ -207,9 +213,9 @@ test('mematikan: kamera keluar dari layar, lalu meja komputernya siap lagi', asy
 
 test('di HP tabungnya padam di monitornya, yang masih terlihat di meja', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
+  await page.addInitScript(() => sessionStorage.setItem('desktop', '1'));
   await openFrozen(page);
-  await shutDown(page).click();
+  await shutDownPhone(page);
   await runTo(page, 0, 1500);
   await expect(page.locator('[data-screen="shutdown"] .tube-main')).toHaveCSS('opacity', '1');
   await runTo(page, 1500, 1700);
@@ -226,9 +232,9 @@ test('di HP tabungnya padam di monitornya, yang masih terlihat di meja', async (
 
 test('di laptop yang diperbesar 400%, tabungnya padam sebelum monitornya keluar dari pandangan', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 256 });
-  await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
+  await page.addInitScript(() => sessionStorage.setItem('desktop', '1'));
   await openFrozen(page);
-  await shutDown(page).click();
+  await shutDownPhone(page);
   await runTo(page, 0, 900);
   await expect(page.locator('[data-screen="shutdown"] .tube-main')).toHaveCSS('opacity', '1');
 

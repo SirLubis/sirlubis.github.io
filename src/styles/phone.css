@@ -1,0 +1,1540 @@
+/*
+ * HP: layar kunci, layar utama dengan rak kacanya, menu bola bumi, dan satu aplikasi yang memenuhi layar.
+ * Batas lebarnya sama dengan `onPhone` di src/scripts/on-phone.ts. Warna dasarnya dari aero.css.
+ */
+
+.phone-sky,
+.phone-lock,
+.phone-home,
+.shelf,
+.phone-back,
+.start-sound,
+.power-buttons .lock,
+.start-side li img {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+    /* Kaca biru kepala aplikasi dan menunya. */
+    --bar:
+      linear-gradient(rgb(255 255 255 / 0.62) 1px, rgb(255 255 255 / 0.26) 1px, rgb(255 255 255 / 0.06) 49%, transparent 50%),
+      linear-gradient(#2a7dc6, #0b4a8c 55%, #0f62ad);
+  }
+
+  /* Geseran di layar kunci menerbitkan matahari, bukan memuat ulang halamannya. */
+  html:has(> body[data-stage]),
+  body[data-stage] {
+    overscroll-behavior: none;
+  }
+
+  /* ---------- Pemandangan ---------- */
+
+  body:is([data-stage='login'], [data-stage='desktop']) .phone-sky {
+    display: block;
+    position: fixed;
+    overflow: hidden;
+    inset: 0;
+    background: #04142c;
+  }
+
+  .phone-scene,
+  .phone-scene > * {
+    position: absolute;
+    inset: 0;
+  }
+
+  .phone-scene {
+    transform-origin: 50% 100%;
+  }
+
+  /* Cakrawala fotonya selalu di 66,5% tinggi layar, juga di HP miring. Sama dengan HORIZON di src/lib/sunrise.ts. */
+  .phone-scene > * {
+    background: center 66.5% / cover;
+  }
+
+  .phone-night { background-image: url('../images/foto/malam-hp.webp'); }
+  .phone-day { background-image: url('../images/foto/rumput-hp.webp'); }
+
+  :is(.phone-dusk, .phone-day, .phone-sun) {
+    opacity: 0;
+  }
+
+  .is-ready .phone-dusk {
+    background-image: url('../images/foto/senja-hp.webp');
+  }
+
+  /* Mataharinya di belakang kota dan rumput: topengnya hanya tembus di langitnya. */
+  .phone-sun {
+    display: none;
+    pointer-events: none;
+  }
+
+  .is-ready .phone-sun {
+    display: block;
+    mask: url('../images/foto/topeng-hp.webp') center 66.5% / cover;
+  }
+
+  .phone-sun i {
+    position: absolute;
+    width: 0;
+    height: 0;
+  }
+
+  .phone-sun i::before {
+    content: '';
+    position: absolute;
+    inset: -17rem;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      #fff 0 5%,
+      rgb(255 246 206 / 0.95) 6.4%,
+      rgb(255 214 120 / 0.55) 11%,
+      rgb(255 190 90 / 0.24) 24%,
+      rgb(255 190 110 / 0.08) 44%,
+      transparent 66%
+    );
+  }
+
+  /* Bulan malam ini, di pojok supaya tidak pernah di belakang jamnya. */
+  .phone-moon {
+    position: absolute;
+    top: 1.125rem;
+    right: 1.25rem;
+    overflow: hidden;
+    width: 2.875rem;
+    height: 2.875rem;
+    border-radius: 50%;
+    box-shadow: 0 0 1.5rem rgb(190 220 255 / 0.28);
+  }
+
+  .phone-moon > * {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ---------- Jam, sama di layar kunci dan layar utama ---------- */
+
+  .phone-face {
+    --rise: 3.4;
+    --shrink: 0.36;
+
+    position: absolute;
+    z-index: 2;
+    top: max(4.5rem, 9.5dvh);
+    right: 0;
+    left: 0;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 0.125rem 0.875rem rgb(0 24 70 / 0.55), 0 0 0.25rem rgb(0 24 70 / 0.3);
+    transform: translateY(calc(-1dvh * (var(--rise) * var(--risen, 0) + 3 * var(--aside, 0)))) scale(calc(1 - var(--shrink) * var(--aside, 0)));
+    transform-origin: 50% 0;
+    pointer-events: none;
+  }
+
+  .phone-face :is(p, .face-time) {
+    margin: 0;
+  }
+
+  .phone-face .face-time,
+  .phone-face .face-time:is(:hover, :active) {
+    display: block;
+    width: max-content;
+    max-width: 100%;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 0 0.5rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    text-shadow: inherit;
+  }
+
+  .phone-face button {
+    pointer-events: auto;
+  }
+
+  .face-time time {
+    display: block;
+    font-size: 6.25rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+
+  .face-time span {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 1.125rem;
+    line-height: 1.45;
+  }
+
+  .face-weather {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 0.5rem;
+    min-height: 1.5rem;
+    padding: 0 1rem;
+    line-height: 1.5;
+  }
+
+  .phone-face .face-weather a {
+    color: inherit;
+    font-size: 0.8125rem;
+    pointer-events: auto;
+    text-underline-offset: 0.15em;
+  }
+
+  .phone-face [hidden] {
+    display: none;
+  }
+
+  /* ---------- Layar kunci ---------- */
+
+  .screen-night {
+    background: #04142c url('../images/foto/malam-hp.webp') center 66.5% / cover;
+  }
+
+  .screen-night.login {
+    position: fixed;
+    inset: 0;
+    min-height: 0;
+    background: none;
+  }
+
+  .login > :is(.login-main, .login-bar) {
+    display: none;
+  }
+
+  .login > .phone-lock {
+    display: block;
+    position: absolute;
+    overflow: hidden;
+    inset: 0;
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .phone-lock:active {
+    cursor: grabbing;
+  }
+
+  .lock-who {
+    position: absolute;
+    right: 1.25rem;
+    bottom: 11.5rem;
+    left: 1.25rem;
+    text-shadow: 0 1px 0.5rem rgb(0 14 40 / 0.9), 0 0 0.1875rem rgb(0 14 40 / 0.7);
+  }
+
+  .screen.login .lock-who h1 {
+    margin: 0;
+    font-size: 1.625rem;
+    font-weight: 300;
+    line-height: 1.25;
+    text-shadow: inherit;
+  }
+
+  .lock-who p {
+    margin: 0.25rem 0 0;
+    line-height: 1.4;
+  }
+
+  .screen .lock-open {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    position: absolute;
+    right: 0;
+    bottom: 5.25rem;
+    left: 0;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    min-height: 2.875rem;
+    margin: auto;
+    padding: 0.5rem 1.5rem 0.5rem 1.25rem;
+    border: 1px solid rgb(255 255 255 / 0.55);
+    border-radius: 2rem;
+    background: linear-gradient(rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.12) 48%, rgb(255 255 255 / 0.03) 50%, rgb(140 220 255 / 0.22));
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.14),
+      0 0.25rem 1rem rgb(0 14 40 / 0.45);
+    backdrop-filter: blur(6px);
+    color: #fff;
+    line-height: 1.3;
+    text-shadow: 0 1px 0.25rem rgb(0 14 40 / 0.95), 0 0 0.125rem rgb(0 14 40 / 0.8);
+  }
+
+  /* Tombol ini langsung mendapat fokus saat layarnya tampil, jadi tandanya cahaya di tepinya, bukan kotak garis. */
+  .screen .lock-open:focus-visible {
+    border-color: #fff;
+    border-radius: 2rem;
+    outline: 2px solid transparent;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.35),
+      0 0 1.125rem rgb(170 232 255 / 0.65);
+  }
+
+  .lock-open svg {
+    flex: none;
+    width: 0.875rem;
+    fill: none;
+    stroke: #ffe39a;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: nudge 2.2s ease-in-out infinite;
+  }
+
+  @keyframes nudge {
+    0%, 55%, 100% { translate: 0 0.125rem; }
+    75% { translate: 0 -0.25rem; }
+  }
+
+  .lock-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.875rem;
+    left: 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+    text-shadow: 0 1px 0.25rem rgb(0 14 40 / 0.95), 0 0 0.125rem rgb(0 14 40 / 0.8);
+    cursor: default;
+  }
+
+  .screen .lock-bar :is(#lock-language, a, .sound-button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: #fff;
+    text-align: left;
+    text-shadow: inherit;
+  }
+
+  .screen .lock-bar > a {
+    grid-area: 1 / 3;
+    justify-self: end;
+    text-align: right;
+    text-decoration: none;
+  }
+
+  .screen .lock-bar .sound-button {
+    grid-area: 1 / 2;
+    padding: 0 0.75rem;
+  }
+
+  .lock-language {
+    position: relative;
+    grid-area: 1 / 1;
+    justify-self: start;
+  }
+
+  #lock-language::after {
+    content: '';
+    margin-left: 0.4375rem;
+    border: 0.25rem solid transparent;
+    border-top-width: 0;
+    border-bottom-color: currentcolor;
+  }
+
+  .lock-language .language-menu {
+    right: auto;
+    left: 0;
+    text-shadow: none;
+  }
+
+  .lock-language .language-menu a {
+    padding-block: 0.4375rem;
+  }
+
+  .screen .lock-language .language-menu ul {
+    padding: 0;
+  }
+
+  /* Kameranya turun dari orbit: jamnya muncul dulu, lalu yang di bawahnya. */
+  .login.is-landing .phone-face {
+    animation: appear 0.7s 0.45s ease-out backwards;
+  }
+
+  .login.is-landing .phone-lock > :not(.phone-face) {
+    animation: appear 0.7s 0.8s ease-out backwards;
+  }
+
+  /* ---------- Layar utama ---------- */
+
+  .desktop {
+    --taskbar: 0rem;
+
+    background: none;
+  }
+
+  .desktop > :is(.surface, .bubbles, .taskbar, .flip-stage) {
+    display: none;
+  }
+
+  /* Latar pilihan pengunjung, dan yang tampil selagi jarum jamnya diputar: letaknya sama dengan pemandangannya. */
+  .desktop,
+  .skies > * {
+    background-position: center 66.5%;
+    background-size: cover;
+  }
+
+  .skies {
+    transform: scale(1.14);
+    transform-origin: 50% 100%;
+  }
+
+  /* Dikunci: layar utamanya memudar sementara malamnya turun. */
+  .is-locking[data-stage='login'] .desktop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.26s;
+    pointer-events: none;
+
+    @starting-style {
+      opacity: 1;
+    }
+  }
+
+  .desktop > .phone-home {
+    display: block;
+    position: absolute;
+    inset: 0 0 8.25rem;
+    /* Bayangan langitnya di belakang ikon, bukan di atasnya. */
+    isolation: isolate;
+    transition: opacity 0.25s, scale 0.4s var(--out), visibility 0s;
+  }
+
+  .desktop[data-app] > .phone-home {
+    visibility: hidden;
+    opacity: 0;
+    scale: 0.92;
+    transition-delay: 0s, 0s, 0.4s;
+  }
+
+  .home-pages {
+    display: flex;
+    overflow: auto hidden;
+    height: 100%;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+  }
+
+  .home-pages > section {
+    display: grid;
+    flex: 0 0 100%;
+    align-content: safe end;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0 1rem 3rem;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .home-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: 1.25rem;
+    justify-self: center;
+    width: 100%;
+    max-width: 32rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .home-grid li {
+    animation: settle 0.5s calc(var(--i) * 28ms) var(--out) backwards;
+  }
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+      translate: 0 1.5rem;
+      scale: 0.8;
+    }
+  }
+
+  .home-icon,
+  .home-icon:is(:hover, :active) {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: #fff;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    /* Terbaca juga di atas awan yang putih, sama seperti nama ikon di laptop. */
+    text-shadow:
+      0 0 2px #000f24,
+      0 0 3px #000f24,
+      0 0 3px #000f24,
+      0 0 4px #000f24,
+      0 0 4px #000f24,
+      0 1px 5px #000f24,
+      0 1px 5px #000f24,
+      0 1px 8px #000f24,
+      0 1px 8px #000f24;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .home-icon img {
+    display: block;
+    width: 4rem;
+    height: 4rem;
+    object-fit: contain;
+    transition: scale 0.18s var(--out), filter 0.18s;
+  }
+
+  .home-icon:active img {
+    filter: brightness(1.18) drop-shadow(0 0 0.5rem #bff1ff);
+    scale: 0.9;
+  }
+
+  :is(.phone-home, .shelf, .phone-lock) :focus-visible {
+    border-radius: 0.375rem;
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+
+  .home-foot {
+    display: grid;
+    justify-items: center;
+    gap: 0.375rem;
+    position: absolute;
+    right: 0;
+    bottom: 1rem;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .home-dots {
+    display: flex;
+    pointer-events: auto;
+  }
+
+  .home-dots button,
+  .home-dots button:is(:hover, :active) {
+    width: 2rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .home-dots button::before {
+    content: '';
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: auto;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.5);
+    box-shadow: 0 1px 0.1875rem rgb(0 30 60 / 0.7);
+  }
+
+  .home-dots [aria-current]::before {
+    background: radial-gradient(circle at 40% 30%, #fff, #8fe2ff 60%, #2aa3e0);
+    box-shadow: 0 0 0.375rem #bdf0ff, 0 1px 0.1875rem rgb(0 30 60 / 0.7);
+  }
+
+  /* Pemutar kecilnya di atas titik halaman. Isinya naik memberi tempat. */
+  .phone-home .mini-player:not([hidden]) {
+    display: flex;
+    width: min(20rem, calc(100% - 2rem));
+    height: 2.75rem;
+    border-radius: 0.5rem;
+    pointer-events: auto;
+  }
+
+  .phone-home .mini-player .mini-title {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    color: #fff;
+    font-size: 0.9375rem;
+  }
+
+  .phone-home .mini-player .mini-title span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .phone-home .mini-player button:not(.mini-title) {
+    width: 3rem;
+  }
+
+  .phone-home:has(.mini-player:not([hidden])) .home-pages > section {
+    padding-bottom: 6.125rem;
+  }
+
+  /* Halaman kedua: catatan perkenalan dan karya pertamanya. */
+  .home-pages > section + section {
+    grid-template-columns: minmax(0, 30rem);
+    justify-content: center;
+    gap: 1.125rem;
+    padding-top: 1.375rem;
+  }
+
+  .home-note {
+    position: relative;
+    margin: 0 0.25rem;
+    padding: 1.25rem 1rem 0.875rem;
+    background: #ffe88c url('../images/foto/catatan.webp') center / cover;
+    background-blend-mode: multiply;
+    box-shadow: 0 0.375rem 0.75rem rgb(0 30 10 / 0.35);
+    color: #2b2a4c;
+    font-family: Tangan, 'Klee One', 'UD Digi Kyokasho N-R', 'YuKyokasho', KaiTi, 'Kaiti SC', STKaiti, cursive;
+    font-size: 1.125rem;
+    line-height: 1.35;
+    rotate: -0.6deg;
+  }
+
+  .home-note::before {
+    content: '';
+    position: absolute;
+    top: -1.125rem;
+    left: calc(50% - 0.75rem);
+    width: 2.25rem;
+    height: 2.25rem;
+    background: url('../images/game/paku.webp') center / contain no-repeat;
+    filter: drop-shadow(0.1875rem 0.1875rem 0.125rem rgb(60 30 0 / 0.4));
+  }
+
+  .home-note p {
+    margin: 0;
+  }
+
+  .home-note p + p {
+    margin-top: 0.375rem;
+  }
+
+  .home-note b {
+    font-weight: 400;
+  }
+
+  .home-note p:first-child:not(:last-child) b {
+    font-size: 1.375rem;
+  }
+
+  .home-star {
+    display: block;
+    overflow: hidden;
+    border: 1px solid #04264b;
+    border-radius: 0.625rem;
+    background: linear-gradient(rgb(16 78 140 / 0.9), rgb(6 52 104 / 0.94));
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.4),
+      0 0.5rem 1.5rem rgb(2 26 54 / 0.45);
+    color: #fff;
+    text-decoration: none;
+  }
+
+  .home-star img {
+    display: block;
+    width: calc(100% - 2px);
+    height: 9.75rem;
+    margin: 1px;
+    border-radius: 0.5rem 0.5rem 0 0;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .home-star > span {
+    display: block;
+    padding: 0.5rem 0.875rem 0.625rem;
+    line-height: 1.3;
+  }
+
+  .home-star strong,
+  .home-star > span > span {
+    display: block;
+  }
+
+  .home-star strong {
+    font-weight: 600;
+  }
+
+  /* ---------- Rak kaca ---------- */
+
+  .desktop > .shelf {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 7.75rem;
+    transition: translate 0.45s var(--out), height 0.35s var(--out);
+  }
+
+  @starting-style {
+    .desktop > .shelf {
+      translate: 0 calc(100% + 2rem);
+    }
+  }
+
+  .shelf::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: -32%;
+    left: -32%;
+    height: 20rem;
+    border-radius: 50% 50% 0 0 / 5.75rem 5.75rem 0 0;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.2) 1.75rem, rgb(255 255 255 / 0.02) 1.8rem, transparent 4rem),
+      linear-gradient(rgb(30 116 190 / 0.72), rgb(6 52 104 / 0.92) 7rem);
+    box-shadow:
+      inset 0 1px #fff,
+      inset 0 2px 0.5rem rgb(190 240 255 / 0.6),
+      0 -0.125rem 1rem rgb(2 26 54 / 0.4);
+    backdrop-filter: blur(12px) saturate(1.4);
+  }
+
+  .shelf ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr 5.25rem 1fr 1fr;
+    position: absolute;
+    inset: 0;
+    margin: 0 auto;
+    padding: 0 0.5rem;
+    max-width: 36rem;
+    list-style: none;
+    transition: opacity 0.2s, visibility 0s;
+  }
+
+  .shelf li {
+    min-width: 0;
+    padding-top: 1.625rem;
+  }
+
+  .shelf li:is(:first-child, :last-child) {
+    padding-top: 2.125rem;
+  }
+
+  .shelf .home-icon img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .shelf .orb,
+  .shelf .orb:is(:hover, :active) {
+    position: absolute;
+    top: -1.125rem;
+    left: calc(50% - 2.375rem);
+    width: 4.75rem;
+    height: 4.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: url('../images/foto/start.webp') center / 100%;
+    box-shadow: 0 0.25rem 1rem rgb(2 26 54 / 0.65);
+    transition: scale 0.35s var(--out), top 0.35s var(--out), box-shadow 0.2s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .shelf .orb:is(:active, [aria-expanded='true']) {
+    box-shadow: 0 0 1.5rem 0.25rem var(--aqua);
+  }
+
+  /* Di dalam aplikasi raknya merendah, dan bola buminya berarti pulang. Game dan alat memakai seluruh layarnya. */
+  .desktop[data-app] > .shelf {
+    height: 4.25rem;
+  }
+
+  .desktop[data-app] .shelf ul {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .desktop[data-app] .shelf .orb {
+    top: -0.625rem;
+    scale: 0.84;
+  }
+
+  .desktop[data-bare] > .shelf {
+    visibility: hidden;
+    translate: 0 calc(100% + 2rem);
+    transition: translate 0.35s, height 0.35s, visibility 0s 0.35s;
+  }
+
+  /* ---------- Menu bola bumi ---------- */
+
+  .start-menu,
+  .flyout.clock-panel {
+    right: 0.5rem;
+    bottom: 9.25rem;
+    left: 0.5rem;
+    z-index: 4;
+    width: auto;
+    max-width: 30rem;
+    max-height: calc(100% - 9.75rem);
+    margin-inline: auto;
+    border-radius: 0.75rem;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.08) 3.5rem, transparent 60%),
+      linear-gradient(rgb(16 78 140 / 0.94), rgb(6 52 104 / 0.97));
+    animation: raise 0.3s var(--out);
+  }
+
+  @keyframes raise {
+    from {
+      opacity: 0;
+      translate: 0 3rem;
+      scale: 0.96;
+    }
+  }
+
+  .start-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    overflow: hidden auto;
+    padding: 0.625rem;
+  }
+
+  .start-menu[hidden] {
+    display: none;
+  }
+
+  /*
+   * Selama mencari menunya setinggi layar, jadi kotak dan hasilnya tetap di atas papan ketik. Bukan sejak kotaknya
+   * difokus: fokusnya pindah saat pilihan lain ditekan, dan menunya bergeser dari bawah penunjuknya.
+   */
+  .start-menu[data-searching] {
+    top: 0.5rem;
+  }
+
+  .start-left {
+    flex: none;
+    border: 0;
+    background: none;
+  }
+
+  [data-searching] .start-left {
+    flex: 1 1 auto;
+  }
+
+  .start-left .search-box {
+    order: 0;
+    height: 2.75rem;
+    margin: 0;
+    border-radius: 0.375rem;
+  }
+
+  .start-panel,
+  .start-menu .programs,
+  .start-side > :is(.photo-frame, .start-name, .start-headline),
+  .start-side .wide-only {
+    display: none;
+  }
+
+  [data-searching] .start-panel {
+    display: grid;
+    overflow: hidden;
+    margin-top: 0.5rem;
+    border-radius: 0.375rem;
+    background: linear-gradient(#fff, #fff 80%, #e8f4fc);
+  }
+
+  [data-searching] .start-side {
+    display: none;
+  }
+
+  .start-results .start-item {
+    padding-block: 0.4375rem;
+  }
+
+  .start-side {
+    gap: 0.625rem;
+    padding: 0.375rem 0 0;
+  }
+
+  .start-side > ul {
+    display: contents;
+  }
+
+  .start-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .start-side > :not(ul) {
+    grid-column: 1 / -1;
+  }
+
+  .start-side > ul li:not(.wide-only) {
+    display: grid;
+  }
+
+  .start-side > ul li :is(a, button) {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 3rem;
+    padding: 0.25rem 0.625rem;
+    border-color: rgb(3 32 66 / 0.55);
+    border-radius: 0.375rem;
+    background: linear-gradient(rgb(255 255 255 / 0.17), rgb(255 255 255 / 0.07) 49%, rgb(255 255 255 / 0) 50%, rgb(127 227 255 / 0.1));
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22);
+    line-height: 1.25;
+  }
+
+  .start-side > ul li img {
+    display: block;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .start-side .languages ul {
+    justify-content: center;
+    padding: 0.375rem 0 0;
+    border-top: 1px solid rgb(255 255 255 / 0.25);
+    box-shadow: inset 0 1px rgb(3 32 66 / 0.35);
+  }
+
+  .start-side .languages a {
+    padding: 0.375rem 0.5625rem;
+    font-size: 0.9375rem;
+  }
+
+  .start-sound {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .start-sound .sound-button,
+  .start-sound .sound-button:is(:hover, :active) {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    color: #fff;
+  }
+
+  .start-side .power-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .start-side .power-buttons .sleep {
+    display: none;
+  }
+
+  .start-side .power-buttons button {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 0.125rem;
+    width: auto;
+    min-height: 3.5rem;
+    padding: 0.375rem 0.25rem;
+    border-radius: 0.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+
+  .start-side .power-buttons svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .start-side .power-buttons span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
+  /* ---------- Jam dan kalender ---------- */
+
+  .clock-panel .flyout-page {
+    max-height: calc(100dvh - 11rem);
+    border-radius: 0.375rem;
+    overscroll-behavior: contain;
+  }
+
+  .calendar-head button {
+    min-height: 2.75rem;
+  }
+
+  /* ---------- Aplikasi ---------- */
+
+  .windows {
+    z-index: 2;
+    inset: 0;
+  }
+
+  .window {
+    --away: scale(0.24);
+
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    background: #fff;
+    backdrop-filter: none;
+    transform-origin: var(--from, 50% 80%);
+    transition:
+      opacity 0.2s,
+      transform 0.36s var(--out),
+      display 0.36s allow-discrete;
+  }
+
+  .window[hidden] {
+    display: none;
+    transition: opacity 0.2s 0.06s, transform 0.26s ease-in, display 0.26s allow-discrete;
+  }
+
+  .windows .window[data-window] .title-bar {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(0, 1fr);
+    align-items: center;
+    gap: 0 0.5rem;
+    z-index: 1;
+    min-height: 3.5rem;
+    padding: 0.375rem 0.625rem;
+    border-bottom: 1px solid #041f3e;
+    background: var(--bar);
+    box-shadow: 0 0.125rem 0.625rem rgb(2 26 54 / 0.45);
+    color: #fff;
+  }
+
+  .title-bar .phone-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    justify-self: start;
+    height: 2.5rem;
+    padding: 0 0.875rem 0 0.625rem;
+    border: 1px solid #0a3a6b;
+    border-radius: 1.25rem;
+    background: linear-gradient(#fff, #d8effc 48%, #a5d6f3 50%, #d3effd);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.7),
+      0 1px 0.25rem rgb(2 26 54 / 0.5);
+    color: #0a3b66;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .title-bar .phone-back:active {
+    background: linear-gradient(#d8effc, #8fcdf0);
+  }
+
+  .title-bar .phone-back:focus-visible {
+    outline-color: #fff;
+  }
+
+  .phone-back svg {
+    width: 0.875rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .title-bar > .window-nav,
+  .title-bar > .window-buttons,
+  .title-bar :is(.caption, .address) > :not(h2),
+  .player-tabs .window-nav,
+  .window .commands .go-back,
+  .window[data-window='tebak'] [data-guess-leave] {
+    display: none;
+  }
+
+  .title-bar :is(.caption, .address) {
+    display: block;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .title-bar h2 {
+    overflow: hidden;
+    margin: 0;
+    color: #fff;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 0.1875rem #00234a;
+    white-space: nowrap;
+  }
+
+  /* Judul karyanya sudah ditulis besar di isinya. */
+  [data-file-open] .title-bar h2 {
+    visibility: hidden;
+  }
+
+  .window .title-bar .search-box {
+    grid-column: 1 / -1;
+    /* Tidak ikut melebarkan kolom judulnya. */
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+    height: 2.5rem;
+    margin: 0.4375rem 0 0.125rem;
+  }
+
+  [data-file-open] .title-bar .search-box {
+    display: none;
+  }
+
+  /* Raknya menutupi tepi bawah bagian portofolio, jadi isinya berhenti di atasnya. */
+  .desktop:not([data-bare]) .window {
+    padding-bottom: 3.25rem;
+  }
+
+  .desktop:not([data-bare]) .window-content {
+    padding-bottom: 3rem;
+  }
+
+  /* Airnya sampai ke bawah raknya. */
+  .desktop:not([data-bare]) .window[data-window='kontak'],
+  .desktop:not([data-bare]) [data-window='kontak'] .window-content {
+    padding-bottom: 0;
+  }
+
+  .pool {
+    padding-bottom: 5.5rem;
+  }
+}
+
+/* HP yang pendek: jamnya lebih kecil, dan semuanya merapat. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .phone-face {
+    --rise: 1.2;
+
+    top: 1.75rem;
+    opacity: calc(1 - var(--aside, 0));
+  }
+
+  .phone-face[data-gone] {
+    visibility: hidden;
+  }
+
+  .face-time time {
+    font-size: 5rem;
+  }
+
+  .phone-moon {
+    top: 0.875rem;
+    right: 0.875rem;
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .lock-who {
+    right: 0.5rem;
+    bottom: 8.75rem;
+    left: 0.5rem;
+  }
+
+  .screen.login .lock-who h1 {
+    font-size: 1.4375rem;
+  }
+
+  .screen .lock-open {
+    bottom: 4.25rem;
+  }
+
+  .home-grid {
+    row-gap: 0.625rem;
+  }
+
+  .home-icon img {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+
+  .home-pages > section {
+    padding-bottom: 2.75rem;
+  }
+
+  .home-star img {
+    height: 6.5rem;
+  }
+}
+
+/* Cukup tinggi: jam besarnya di atas kalender, enak diputar dengan jari. */
+@media (max-width: 767px) and (min-height: 701px) {
+  .clock-panel .flyout-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .clock-big {
+    grid-row: 2;
+    padding: 0 0 0.5rem;
+  }
+
+  .clock-big svg {
+    width: 10rem;
+  }
+
+  .calendar {
+    padding: 0 0.875rem 0.75rem;
+  }
+}
+
+/* Layar pendek: jamnya di atas kalender, sebaris dengan tanggalnya. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .clock-panel .flyout-page {
+    grid-template: 'clock today' auto 'clock time' auto 'days days' auto / 6.5rem minmax(0, 1fr);
+    align-items: end;
+  }
+
+  .clock-panel .clock-today {
+    grid-area: today;
+    padding: 0.75rem 0.75rem 0 0;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .clock-big {
+    display: contents;
+  }
+
+  .clock-big .clock-wheel {
+    grid-area: clock;
+    align-self: center;
+    justify-self: end;
+    margin: 0.75rem 0.75rem 0 0;
+  }
+
+  .clock-big svg {
+    width: 5rem;
+  }
+
+  .clock-big p {
+    grid-area: time;
+    align-self: start;
+    margin: 0.125rem 0 0;
+  }
+
+  .calendar {
+    grid-area: days;
+    padding: 0 0.875rem 0.5rem;
+  }
+
+  .clock-far {
+    grid-column: 1 / -1;
+  }
+
+  .home-note {
+    padding: 1rem 0.875rem 0.75rem;
+    font-size: 1rem;
+  }
+
+  .start-menu,
+  .flyout.clock-panel {
+    bottom: 8.75rem;
+    max-height: calc(100% - 9.125rem);
+  }
+
+  .start-menu {
+    padding: 0.5rem;
+  }
+
+  .start-side {
+    gap: 0.5rem;
+  }
+
+  .start-side > ul li :is(a, button) {
+    min-height: 2.75rem;
+  }
+
+  .start-side .languages a {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .start-side .power-buttons button {
+    min-height: 3rem;
+    padding-block: 0.25rem;
+  }
+}
+
+/* Layar yang lebar: awannya sampai di belakang jam, jadi langit di sana digelapkan. */
+@media (max-width: 767px) and (min-aspect-ratio: 3 / 4) {
+  .phone-home::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(42% 40% at 50% 10%, rgb(0 62 150 / 0.75), rgb(0 62 150 / 0.45) 50%, transparent);
+    animation: appear 0.6s ease-out;
+    z-index: -1;
+    pointer-events: none;
+  }
+}
+
+/* Tiga baris ikon di layar yang paling pendek. */
+@media (max-width: 479px) and (max-height: 600px) {
+  .home-grid:has(li:nth-child(9)) .home-icon img {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+/* Latar Air terang sampai ke atas, jadi langit di belakang jamnya digelapkan. */
+@media (max-width: 767px) {
+  .desktop[data-latar='air'] .phone-home::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(0 40 98 / 0.62), rgb(0 40 98 / 0.5) 26%, transparent 46%);
+    z-index: -1;
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 349px) {
+  .home-icon {
+    font-size: 0.8125rem;
+  }
+
+  .lock-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .screen .lock-bar :is(#lock-language, a) {
+    padding-inline: 0.25rem;
+  }
+
+  .screen .lock-bar .sound-button {
+    justify-self: center;
+    padding-inline: 0.5rem;
+  }
+
+  .title-bar h2 {
+    font-size: 1.0625rem;
+  }
+
+  .home-star img {
+    height: 4.75rem;
+  }
+
+  .start-side > ul li :is(a, button) {
+    gap: 0.5rem;
+    padding-inline: 0.4375rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* HP miring: jam di kiri, ikon di kanan, dan raknya lebih rendah. */
+@media (min-width: 480px) and (max-width: 767px) and (max-height: 480px) {
+  .phone-face {
+    --rise: 0;
+
+    top: max(1.25rem, 9dvh);
+    right: 56%;
+  }
+
+  .phone-home::before {
+    background: radial-gradient(75% 90% at 22% 24%, rgb(0 40 98 / 0.6), rgb(0 40 98 / 0.3) 45%, transparent 75%);
+  }
+
+  .lock-who {
+    top: max(2rem, 14dvh);
+    right: 3.5rem;
+    bottom: auto;
+    left: 50%;
+    isolation: isolate;
+  }
+
+  /* Namanya di depan gedung yang lampunya menyala, jadi di belakangnya diredupkan. */
+  .lock-who::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -3.5rem -3rem;
+    background: radial-gradient(closest-side, rgb(3 12 34 / 0.86), rgb(3 12 34 / 0.72) 50%, transparent);
+    pointer-events: none;
+  }
+
+  .screen.login .lock-who h1 {
+    font-size: 1.25rem;
+  }
+
+  .desktop > .phone-home {
+    bottom: 5rem;
+  }
+
+  .home-pages > section {
+    padding: 0 1rem 2.5rem 50%;
+  }
+
+  .home-icon img {
+    width: 3rem;
+    height: 3rem;
+  }
+
+  .home-pages > section:has(li:nth-child(9)) {
+    padding: 0 0.5rem 2.5rem 44%;
+  }
+
+  .home-grid:has(li:nth-child(9)) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    font-size: 0.8125rem;
+  }
+
+  .home-grid:has(li:nth-child(9)) .home-icon {
+    font-size: inherit;
+  }
+
+  .home-pages > section + section {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem 1.5rem 2rem;
+  }
+
+  .home-star img {
+    height: 5rem;
+  }
+
+  .home-foot {
+    bottom: 0.875rem;
+  }
+
+  .desktop > .shelf {
+    height: 4.875rem;
+  }
+
+  .shelf li,
+  .shelf li:is(:first-child, :last-child) {
+    padding-top: 0.75rem;
+  }
+
+  .shelf li:is(:nth-child(2), :nth-child(4)) {
+    padding-top: 0.5rem;
+  }
+
+  .shelf .home-icon {
+    gap: 0;
+  }
+
+  .shelf .home-icon img {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .shelf .orb,
+  .shelf .orb:is(:hover, :active) {
+    top: -0.875rem;
+    left: calc(50% - 2.125rem);
+    width: 4.25rem;
+    height: 4.25rem;
+  }
+
+  .desktop[data-app] > .shelf {
+    height: 3.5rem;
+  }
+
+  /* Pencariannya muat sebaris dengan judulnya. */
+  .window .title-bar .search-box {
+    grid-column: 3;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .start-menu,
+  .flyout.clock-panel {
+    bottom: 5.875rem;
+    max-width: 40rem;
+    max-height: calc(100% - 6.25rem);
+  }
+
+  .start-side {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .start-side > .start-sound {
+    grid-column: 1 / 3;
+  }
+
+  .start-side > .power-buttons {
+    grid-column: 3 / -1;
+  }
+
+  .clock-panel .flyout-page {
+    grid-template: 'days today' auto 'days clock' minmax(0, 1fr) 'days time' auto / minmax(0, 1fr) 11rem;
+    max-height: calc(100dvh - 7rem);
+  }
+
+  .clock-panel .clock-today {
+    padding: 0.625rem 0.75rem 0.375rem 0;
+    text-align: center;
+  }
+
+  .clock-big .clock-wheel {
+    justify-self: center;
+    margin: 0;
+  }
+
+  .clock-big svg {
+    width: 7rem;
+  }
+
+  .clock-big p {
+    justify-self: center;
+    margin: 0.25rem 0 0.625rem;
+  }
+
+  .calendar-head button {
+    min-height: 2.25rem;
+  }
+
+  .calendar :is(th, td) {
+    height: 1.5rem;
+  }
+}

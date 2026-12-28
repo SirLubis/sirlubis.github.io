@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { enter, launch } from './enter';
 
 /** Tiap jendela punya susunannya sendiri, dan Proyek adalah folder yang isinya bisa dibuka. */
 const PHONE = { width: 390, height: 844 };
@@ -16,8 +17,7 @@ async function openWindow(page: Page, id: string) {
     sessionStorage.setItem('balloon', '1');
   });
   await page.goto('id/');
-  await page.locator('[data-event="sign-in"]').click();
-  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop');
+  await enter(page);
   await page.locator(`.icons [data-open="${id}"]`).dispatchEvent('click');
   await expect(page.locator(`[data-window="${id}"]`)).toBeVisible();
 }
@@ -34,13 +34,19 @@ test('sebuah karya dibuka di dalam folder, dan panah, Backspace, serta "Kembali"
     await expect(work(page, 'laero-pdf')).toBeVisible();
     await expect(folder(page).locator('article').filter({ visible: true })).toHaveCount(1);
     await expect(folder(page).locator('.address')).toContainText('LAero PDF');
-    await expect(previous(page)).toHaveAccessibleName('Kembali');
+    await expect(previous(page)).toHaveAccessibleName('Kembali ke Proyek');
     await goBack();
     await expect(files(page)).toHaveCount(6);
     await expect(work(page, 'laero-pdf')).toBeHidden();
     await expect(file(page, 'laero-pdf')).toBeFocused();
-    await expect(previous(page)).toHaveAccessibleName('Bagian sebelumnya');
+    await expect(previous(page)).toBeDisabled();
+    // Panah maju membuka lagi karya yang tadi.
+    await folder(page).getByRole('button', { name: 'Maju ke LAero PDF' }).click();
+    await expect(work(page, 'laero-pdf')).toBeVisible();
+    await expect(previous(page)).toBeFocused();
+    await previous(page).click();
   }
+  await expect(folder(page)).toBeVisible();
 });
 
 test('"Karya berikutnya" mengikuti saringan yang sedang dipakai, lalu berputar ke awal', async ({ page }) => {
@@ -108,7 +114,10 @@ test('folder yang ditutup kembali ke daftarnya', async ({ page }) => {
 
 test('di HP karyanya satu baris satu, dan bisa dibuka lalu ditinggalkan', async ({ page }) => {
   await page.setViewportSize(PHONE);
-  await openWindow(page, 'proyek');
+  await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
+  await page.goto('id/');
+  await enter(page);
+  await launch(page, 'proyek');
   const boxes = await folder(page).locator('[data-file]').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
   for (const [i, box] of boxes.slice(1).entries()) {
     expect(box.top).toBeGreaterThanOrEqual(boxes[i].bottom - 1);
@@ -116,7 +125,7 @@ test('di HP karyanya satu baris satu, dan bisa dibuka lalu ditinggalkan', async 
   }
   await file(page, 'laero-pdf').click();
   await expect(work(page, 'laero-pdf')).toBeVisible();
-  await folder(page).locator('[data-folder-back]').click();
+  await folder(page).locator('[data-phone-back]').click();
   await expect(files(page)).toHaveCount(6);
 });
 
@@ -125,7 +134,8 @@ test('game dan aplikasi tidak memakai bingkai portofolio', async ({ page }) => {
   for (const id of ['bumi', 'musik', 'akuarium', 'lukis', 'tebak', 'latar']) {
     const app = page.locator(`[data-window="${id}"]`);
     await expect(app, id).toHaveAttribute('data-frame', 'app');
-    await expect(app.locator('.address, .nav-pane, .search-box'), id).toHaveCount(0);
+    // Pencarian lagunya milik pemutarnya sendiri.
+    await expect(app.locator('.address, .nav-pane, .search-box:not(.player-songs .search-box)'), id).toHaveCount(0);
     await expect(app.locator('.caption h2'), id).toHaveCount(1);
   }
 });
@@ -156,7 +166,7 @@ test('panel kiri Tentang Saya menggulir isinya di jendela yang sama, dan menanda
   await expect(here).toHaveText('Perkenalan');
 });
 
-test('nama folder di bilah alamat membuka semua bagian, dan panah kembali pulang ke asalnya', async ({ page }) => {
+test('nama folder di bilah alamat membuka semua bagian, dan pulang ke asalnya', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 810 });
   await openWindow(page, 'tentang');
   const about = page.locator('[data-window="tentang"]');
@@ -172,9 +182,8 @@ test('nama folder di bilah alamat membuka semua bagian, dan panah kembali pulang
   await about.locator('.crumb-menu').getByRole('button', { name: 'Keahlian' }).click();
   await expect(skills).toBeVisible();
   await expect(about).toBeHidden();
-  const back = skills.locator('[data-window-action="previous"]');
-  await expect(back).toHaveAccessibleName('Kembali ke Tentang Saya');
-  await back.click();
+  await skills.getByRole('button', { name: 'Buka bagian lain' }).click();
+  await skills.locator('.crumb-menu').getByRole('button', { name: 'Tentang Saya' }).click();
   await expect(about).toBeVisible();
   await expect(skills).toBeHidden();
 });

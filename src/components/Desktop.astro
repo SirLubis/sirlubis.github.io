@@ -16,7 +16,10 @@ import Glyph from './Glyph.astro';
 import Guess from './Guess.astro';
 import Icon from './Icon.astro';
 import Music from './Music.astro';
+import Notes from './Notes.astro';
 import Paint from './Paint.astro';
+import PhoneHome from './PhoneHome.astro';
+import PhoneShelf from './PhoneShelf.astro';
 import ProjectLinks from './ProjectLinks.astro';
 import ProjectSummary from './ProjectSummary.astro';
 import Sidebar from './Sidebar.astro';
@@ -77,10 +80,9 @@ const skillParts = [
           </li>
         ))
       }
-      {/* Di HP ikonnya sudah penuh, jadi aplikasi lain ada di menu Start. */}
       {
         APPS.map((app) => (
-          <li data-icon={app} data-group="aplikasi" class:list={{ 'wide-only': app !== 'tebak' }}>
+          <li data-icon={app} data-group="aplikasi">
             <button type="button" data-open={app} data-tip={ui[`tip.${app}`]} aria-describedby={`tip-${app}`}>
               <Icon name={app} size={64} />
               <span class="label">{ui[`section.${app}`]}</span>
@@ -88,7 +90,7 @@ const skillParts = [
           </li>
         ))
       }
-      <li data-icon="sampah" class="wide-only">
+      <li data-icon="sampah">
         <button type="button" data-open="sampah" data-tip={ui['tip.sampah']} aria-describedby="tip-sampah">
           <Icon name="sampah" size={64} />
           <span class="label">{ui['section.sampah']}</span>
@@ -107,7 +109,9 @@ const skillParts = [
     <p class="visually-hidden" role="status" data-icon-status data-moved={ui['icon.moved']} data-discarded={ui['icon.discarded']}></p>
 
     <Sidebar site={site} lang={lang} />
+    <Notes profile={profile} lang={lang} />
   </div>
+  <PhoneHome site={site} lang={lang} />
 
   <div class="windows">
     {/* Letak jendelanya nanti, selagi diseret ke tepi layar. */}
@@ -158,6 +162,14 @@ const skillParts = [
                   </button>
                 </div>
               </Fragment>
+              {kindsOf(site.projects).length > 1 && (
+                <div class="sift" role="group" aria-label={ui['folder.kind']}>
+                  <button type="button" data-kind="" aria-pressed="true">{ui['kind.all']}</button>
+                  {kindsOf(site.projects).map((kind) => (
+                    <button type="button" data-kind={kind} aria-pressed="false">{ui[`kind.${kind}`]}</button>
+                  ))}
+                </div>
+              )}
               <FilterStatus site={site} lang={lang} />
               <FolderFiles site={site} lang={lang} />
               <Content site={site} lang={lang} />
@@ -207,12 +219,14 @@ const skillParts = [
     </Window>
     <Window id="musik" {...frame} frame="app">
       <div slot="commands">
+        <button type="button" class="go-back" data-music-back data-sound="back" hidden><Glyph name="kembali" />{ui['relief.back']}</button>
         <span class="command-set" role="group" aria-label={ui['music.look']}>
           <button type="button" data-music-look aria-pressed="true">{ui['music.metro']}</button>
           <button type="button" data-music-look aria-pressed="false">{ui['music.aurora']}</button>
           <button type="button" data-music-look aria-pressed="false">{ui['music.bars']}</button>
         </span>
-        <button type="button" data-beat-open aria-pressed="false">{ui['beat.open']}</button>
+        <button type="button" class="for-phone" data-music-songs><Glyph name="daftar" />{ui['music.list']}</button>
+        <button type="button" data-beat-open aria-pressed="false"><Glyph name="besar" />{ui['beat.open']}</button>
       </div>
       <Music lang={lang} />
     </Window>
@@ -256,6 +270,7 @@ const skillParts = [
     </p>
   </div>
 
+  <PhoneShelf site={site} lang={lang} />
   <StartMenu site={site} lang={lang} />
   <ClockPanel lang={lang} />
   <VolumePanel lang={lang} />

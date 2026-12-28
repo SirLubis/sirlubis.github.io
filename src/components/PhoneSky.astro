@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+import moon from '../images/foto/bulan.webp';
+
+// Pemandangan di belakang layar kunci dan layar utama HP: foto yang sama pada malam, senja, dan siang, dengan matahari
+// yang terbit di balik kotanya. Digerakkan scripts/phone-lock.ts, dan hanya tampil di HP.
+---
+
+<div class="phone-sky" aria-hidden="true" data-phone-sky>
+  <div class="phone-scene">
+    <div class="phone-night"><div class="phone-moon"><Image src={moon} alt="" width={144} height={144} loading="lazy" /><canvas width="200" height="200"></canvas></div></div>
+    <div class="phone-dusk"></div>
+    <div class="phone-day"></div>
+    <div class="phone-sun"><i></i></div>
+  </div>
+</div>

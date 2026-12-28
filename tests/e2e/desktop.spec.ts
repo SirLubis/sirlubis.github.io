@@ -164,18 +164,44 @@ test.describe('tanpa jeda', () => {
     await expect(win(page, 'Proyek')).toBeHidden();
   });
 
-  test('panah di jendela pindah ke bagian sebelahnya di tempat yang sama', async ({ page }) => {
+  test('panah di jendela tidak pernah pindah ke jendela lain', async ({ page }) => {
     await goToDesktop(page);
     const before = await box(page, 'Karya Unggulan');
     const first = win(page, 'Karya Unggulan');
-    await expect(first.getByRole('button', { name: 'Bagian sebelumnya' })).toBeDisabled();
-    await first.getByRole('button', { name: 'Bagian berikutnya' }).click();
-    await expect(win(page, 'Tentang Saya')).toBeVisible();
-    await expect(first).toBeHidden();
+    const current = first.getByRole('tab', { selected: true });
+    const name = await current.textContent();
+    await first.getByRole('button', { name: 'Karya berikutnya' }).click();
+    await expect(current).not.toHaveText(name!);
+    await first.getByRole('button', { name: 'Karya sebelumnya' }).click();
+    await expect(current).toHaveText(name!);
+
+    // Sampai di Tentang Saya lewat daftarnya, di tempat yang sama. Panahnya menelusuri isinya sampai ke ujung.
+    await first.getByRole('button', { name: 'Tentang Saya', exact: true }).click();
+    const about = win(page, 'Tentang Saya');
     const after = await box(page, 'Tentang Saya');
     expect([after.x, after.y]).toEqual([before.x, before.y]);
-    await win(page, 'Tentang Saya').getByRole('button', { name: 'Kembali ke Karya Unggulan' }).click();
-    await expect(first).toBeVisible();
+    const [back, next] = ['Bagian sebelumnya', 'Bagian berikutnya'].map((label) => about.getByRole('button', { name: label }));
+    const parts = about.locator('[data-jump]');
+    const count = await parts.count();
+    await expect(back!).toBeDisabled();
+    for (let i = 1; i < count; i++) {
+      await next!.click();
+      await expect(parts.nth(i)).toHaveAttribute('aria-current', 'true');
+    }
+    await expect(next!).toBeDisabled();
+    await back!.click();
+    await expect(parts.nth(count - 2)).toHaveAttribute('aria-current', 'true');
+    await expect(back!).toBeFocused();
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await expect(about).toBeVisible();
+  });
+
+  test('jendela yang isinya satu halaman tidak punya panah', async ({ page }) => {
+    await goToDesktop(page);
+    for (const id of ['galeri', 'kontak', 'sampah']) {
+      await expect(page.locator(`[data-window="${id}"]`), id).toHaveCount(1);
+      await expect(page.locator(`[data-window="${id}"] .window-nav`), id).toHaveCount(0);
+    }
   });
 
   test('tombol di ujung taskbar menampilkan desktop, lalu memulihkan jendela', async ({ page }) => {
@@ -296,7 +322,7 @@ test.describe('Ctrl+A', () => {
   test('di kotak isian tetap memilih tulisannya', async ({ page }) => {
     await goToDesktop(page);
     await start(page).click();
-    const search = page.locator('#start-menu input');
+    const search = page.locator('#start-menu').getByRole('searchbox');
     await search.fill('peta');
     await search.press('Control+a');
     await search.press('x');

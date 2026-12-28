@@ -105,6 +105,21 @@
   unicode-range: U+20-7E, U+A1-A9, U+AB-B9, U+BB-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122;
 }
 
+/* Tulisan tangan di catatan tempel. Jepang dan Tionghoa memakai huruf tulis yang sudah ada di komputernya. */
+@font-face {
+  font-family: Tangan;
+  src: url('../fonts/tangan-latin.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122;
+}
+
+@font-face {
+  font-family: Tangan;
+  src: url('../fonts/tangan-hindi.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+901-903, U+905-90D, U+90F-911, U+913-928, U+92A-933, U+935-939, U+93C-945, U+947-949, U+94B-94D, U+950, U+958-95E, U+960-970, U+972, U+200C-200D, U+25CC;
+}
+
 /* Semua tulisan selain judul: Segoe UI, huruf antarmuka komputer pada zamannya, dengan cadangan untuk tiap aksara. */
 [lang] {
   font-family: 'Segoe UI', Selawik, var(--script, 'Noto Sans'), system-ui, sans-serif;
@@ -199,7 +214,10 @@ body[data-stage='power'] [data-screen='power'],
 body[data-stage='boot'] [data-screen='boot'],
 body[data-stage='login'] [data-screen='login'],
 body[data-stage='welcome'] [data-screen='welcome'],
-body[data-stage='shutdown'] [data-screen='shutdown'] {
+body[data-stage='shutdown'] [data-screen='shutdown'],
+body[data-stage='restart'] [data-screen='restart'],
+body[data-stage='sleep'] [data-screen='sleep'],
+body[data-stage='waking'] [data-screen='waking'] {
   display: grid;
 }
 
@@ -235,8 +253,8 @@ body[data-stage='shutdown'] [data-screen='shutdown'] {
   outline-color: #fff;
 }
 
-/* Dua layar ini muncul perlahan dari gelap, bukan dari putih. */
-body:is([data-stage='login'], [data-stage='welcome']) {
+/* Layar-layar ini muncul perlahan dari gelap, bukan dari putih. */
+body:is([data-stage='login'], [data-stage='welcome'], [data-stage='restart']) {
   background: #04142c;
 }
 
@@ -1823,33 +1841,36 @@ body:is([data-stage='login'], [data-stage='welcome']) {
  * Menyala dan mematikan: kamera bergerak (src/scripts/camera.ts), jadi foto meja dan layar tabungnya
  * tampil bersamaan. Semua jeda di sini dihitung dari saat tombolnya ditekan.
  */
-body:is([data-stage='boot'], [data-stage='shutdown']) .power {
+body:is([data-stage='boot'], [data-stage='shutdown'], [data-stage='waking']) .power,
+body[data-stage='sleep'] .power {
   display: block;
   pointer-events: none;
 }
 
-body:is([data-stage='boot'], [data-stage='shutdown']) .room {
+body:is([data-stage='boot'], [data-stage='shutdown'], [data-stage='waking']) .room,
+body[data-stage='sleep'] .room {
   will-change: transform;
 }
 
 /* Tulisan di monitor diganti layar tabungnya. */
-body:is([data-stage='boot'], [data-stage='shutdown']) .room-glass {
+body:is([data-stage='boot'], [data-stage='shutdown'], [data-stage='waking']) .room-glass {
   visibility: hidden;
 }
 
 @media (min-aspect-ratio: 27/25) and (min-width: 30.01rem) {
-  body:is([data-stage='boot'], [data-stage='shutdown']) .room-name {
+  body:is([data-stage='boot'], [data-stage='shutdown'], [data-stage='waking']) .room-name,
+  body[data-stage='sleep'] .room-name {
     visibility: hidden;
   }
 }
 
 /* Kredit cuacanya milik jendela ruangannya, yang sebentar lagi tidak terlihat. */
-body[data-stage='boot'] :is(.weather-credit, .weather-tip) {
+body:is([data-stage='boot'], [data-stage='waking']) :is(.weather-credit, .weather-tip) {
   display: none;
 }
 
 /* Lampu komputer yang sedang menyala. */
-body:is([data-stage='boot'], [data-stage='shutdown']) .power-light {
+body:is([data-stage='boot'], [data-stage='shutdown'], [data-stage='waking']) .power-light {
   animation: none;
 }
 
@@ -1863,10 +1884,76 @@ body[data-stage='boot'] .power-press {
   }
 }
 
-body:is([data-stage='boot'], [data-stage='shutdown']) .led-monitor {
+body:is([data-stage='boot'], [data-stage='shutdown'], [data-stage='waking']) .led-monitor {
   background: #7dff5c;
   box-shadow: 0 0 0.375rem 0.125rem rgb(110 255 80 / 0.8);
   animation: none;
+}
+
+/* Dimulai ulang: ruangannya tidak terlihat, dan layarnya memenuhi jendela sejak awal. */
+body.is-restarting[data-stage] .power {
+  display: none;
+}
+
+.is-restarting .boot .tube {
+  --near: 1;
+}
+
+/* Kameranya tidak mendekat dari mejanya, jadi seluruh teksnya harus muat di jendela sejak baris pertama. */
+.is-restarting .tube-text {
+  inset: 0;
+  width: min(92vw, 88dvh * 4 / 3);
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin: auto;
+}
+
+/* Pesannya di tengah pemandangan login, lalu layarnya gelap sebelum menyala lagi. */
+.restarting {
+  background-color: #000;
+}
+
+.restarting p {
+  display: flex;
+  align-self: start;
+  align-items: center;
+  gap: 0.875rem;
+  max-width: 100%;
+  /* Setinggi "Selamat datang", di langitnya. */
+  margin: calc(34dvh - 0.6em) 0 0;
+  padding-inline: 1rem;
+  outline: none;
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.125rem);
+  font-weight: 300;
+  line-height: 1.3;
+  text-shadow: 0 0 0.125em rgb(2 16 44), 0 0.0625em 0.3em rgb(2 16 44 / 0.9), 0 0 1em rgb(2 16 44 / 0.7);
+}
+
+/* Lingkaran sibuk: cahayanya berputar di cincin kaca. */
+.restarting p::before {
+  content: '';
+  flex: none;
+  width: 1.125em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(from 30deg, rgb(120 208 255 / 0.12), #2b9be6 45%, #c9f1ff 86%, #fff 94%, rgb(120 208 255 / 0.12));
+  mask: radial-gradient(closest-side, transparent 60%, #000 66%, #000 94%, transparent);
+  filter: drop-shadow(0 0 0.125rem rgb(2 16 44 / 0.9));
+  animation: turn 0.9s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.restarting::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #000;
+  animation: appear 0.35s 1.75s ease-in both;
 }
 
 body[data-stage='boot'] .led-disk {
@@ -1874,7 +1961,8 @@ body[data-stage='boot'] .led-disk {
 }
 
 .boot,
-.off {
+.off,
+.rouse {
   position: fixed;
   inset: 0;
   z-index: 1;
@@ -2143,6 +2231,65 @@ body[data-stage='boot'] .led-disk {
   animation: dark 0.3s calc(var(--fade) + 0.1s) both;
 }
 
+/*
+ * Tidur: layar yang ditinggalkan mengecil di monitornya, padam, lalu tinggal petunjuk redup dan lampunya
+ * yang berkedip kuning. Bangun: tabungnya menyambar, dan layar yang sama membesar lagi.
+ */
+:is(.doze, .rouse) .tube-main {
+  background: center / cover;
+}
+
+:is(.doze, .rouse) .tube-main img {
+  display: none;
+}
+
+.rouse .tube-beam {
+  animation: warm 0.5s 0.12s both;
+}
+
+.rouse .tube-main {
+  animation: appear 0.45s 0.36s both;
+}
+
+.screen .wake {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  padding: 1rem;
+  border: 0;
+  outline: none;
+  background: none;
+  box-shadow: none;
+  color: transparent;
+}
+
+body[data-stage='sleep'] .room-glass::before {
+  background:
+    linear-gradient(168deg, rgb(190 220 255 / 0.1), transparent 34%),
+    radial-gradient(ellipse 90% 88% at 50% 46%, #0d1822, #04080c 78%);
+}
+
+body[data-stage='sleep'] .room-glass .room-hint {
+  animation: appear 0.9s 2.1s both;
+}
+
+/* Diperbesar 400% di laptop monitornya tidak terlihat, jadi petunjuknya di bawah. */
+@media (max-width: 30rem) and (min-aspect-ratio: 27/25) {
+  .screen .wake {
+    color: #fff;
+    text-shadow: 0 0 0.375rem #000, 0 0 0.125rem #000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doze .tube {
+    display: none;
+  }
+}
+
 @keyframes dark {
   to {
     opacity: 0;
@@ -2391,8 +2538,7 @@ body[data-stage='boot'] .led-disk {
 /* Tombol kaca biru di atas foto */
 .blue-button,
 .screen .boot-skip,
-.login .sound-button,
-.login .shut-down {
+.login .sound-button {
   display: inline-block;
   min-height: 0;
   padding: 0.25rem 1rem;
@@ -2404,7 +2550,7 @@ body[data-stage='boot'] .led-disk {
   text-decoration: none;
 }
 
-:is(.blue-button, .screen .boot-skip, .login .sound-button, .login .shut-down):hover {
+:is(.blue-button, .screen .boot-skip, .login .sound-button):hover {
   box-shadow:
     inset 0 0 0 1px rgb(255 255 255 / 0.7),
     0 0 0.875rem #8fe6ff;
@@ -2466,23 +2612,35 @@ body[data-stage='boot'] .led-disk {
 }
 
 .login .sound-button,
-.login .shut-down {
+.login .power-buttons {
   grid-area: 1 / 1;
   justify-self: start;
+}
+
+.login :is(.sound-button, .power-buttons button) {
   padding: 0.5rem 0.8125rem;
   border-radius: 0.3125rem;
   background: linear-gradient(#5fb0e6, #2b7fc4 48%, #0f559c 50%, #3d9adb);
 }
 
-.login .shut-down {
+.login .power-buttons {
   grid-area: 1 / 3;
   justify-self: end;
-  border-color: #4a0a02;
-  background: linear-gradient(#f0a08c, #cf4a30 48%, #a01c08 50%, #df6446);
 }
 
-.login .shut-down svg {
+/* Tidur, mulai ulang, dan matikan: di login dan di menu Mulai. */
+.power-buttons {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.power-buttons svg {
   display: block;
+}
+
+.login .power-buttons .shut-down {
+  border-color: #4a0a02;
+  background: linear-gradient(#f0a08c, #cf4a30 48%, #a01c08 50%, #df6446);
 }
 
 /* Layar tegak: bahasanya di atas, suara dan tombol matikannya di bawahnya. */
@@ -2518,7 +2676,7 @@ body[data-stage='boot'] .led-disk {
     grid-area: 2 / 1;
   }
 
-  .login .shut-down {
+  .login .power-buttons {
     grid-area: 2 / 2;
   }
 }
@@ -2664,6 +2822,42 @@ body[data-stage='desktop'] .desktop {
   transition: none;
 }
 
+/*
+ * Tanpa kartu grafis: foto malamnya memudar menjadi pagi. Lamanya di bawah WELCOME_MS. Keduanya bergeser bersama ke letaknya
+ * di desktop, supaya gedungnya selalu berimpit.
+ */
+.welcome.is-plain::before,
+.welcome.is-plain::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: inherit;
+  background-position: center 30%;
+  animation: look-down 2.3s 0.1s ease-in-out backwards;
+}
+
+.welcome.is-plain::after {
+  background-image: url('../images/foto/rumput.webp');
+  animation: look-down 2.3s 0.1s ease-in-out backwards, appear 2.3s 0.1s ease-in-out backwards;
+}
+
+@keyframes look-down {
+  from {
+    background-position: center 74.5%;
+  }
+}
+
+/* Paginya memudar ke latar pilihan pengunjung, di belakang ikon dan jendelanya. */
+.is-dawning.is-elsewhere .desktop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../images/foto/rumput.webp') center 30% / cover;
+  pointer-events: none;
+  animation: leave 1.4s ease-in-out forwards;
+}
+
 /* Setelah matahari terbit latarnya sudah tampil di layar selamat datang. Yang masuk tinggal isinya. */
 .is-dawning .desktop {
   animation: none;
@@ -2719,17 +2913,6 @@ body[data-busy] * {
 .bubbles span:nth-child(7) { --left: 90%; --size: 2.75rem; --time: 32s; --delay: -7s; }
 .bubbles span:nth-child(8) { --left: 20%; --size: 2.5rem; --time: 38s; --delay: -30s; }
 .bubbles span:nth-child(9) { --left: 80%; --size: 3.5rem; --time: 36s; --delay: -16s; }
-
-/* Di HP ikonnya memenuhi lebar layar, jadi gelembungnya sedikit, kecil, dan lewat di sela-selanya. */
-@media (max-width: 767px) and (orientation: portrait) {
-  .bubbles span:nth-child(n + 4) {
-    display: none;
-  }
-
-  .bubbles span:nth-child(1) { --left: 24%; --size: 1.125rem; }
-  .bubbles span:nth-child(2) { --left: 48%; --size: 0.875rem; }
-  .bubbles span:nth-child(3) { --left: 73%; --size: 1.375rem; }
-}
 
 /* Meletus: gelembungnya hilang, percikannya menyebar sebentar. */
 .bubbles [data-popped] {
@@ -2907,6 +3090,218 @@ body[data-busy] * {
   display: contents;
 }
 
+/* Catatan tempel: kertas bergaris yang sudah agak kusut, dipaku, dan ujungnya terlipat. Letaknya diisi scripts/notes.ts. */
+.notes {
+  position: absolute;
+  /* Lapisannya sendiri: catatan yang terakhir digeser di atas catatan lain, bukan di atas jendela. */
+  z-index: 0;
+  inset: 0 0 var(--taskbar);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+
+/* Yang baru diklik di depan jendela. */
+.notes[data-front] {
+  z-index: 1;
+}
+
+.note {
+  --paper: #fdf09c;
+  --back: #fff8cd, #e6cf6a;
+  --rule: rgb(70 120 190 / 0.32);
+  --aged: rgb(166 104 14 / 0.3);
+  --pen: #2b2a4c;
+  --row: 1.4375rem;
+  --head: 2rem;
+  --fold: 1.625rem;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 13.5rem;
+  padding-bottom: 1.75rem;
+  /* Mengikuti bentuk lipatannya. */
+  filter: drop-shadow(0 0.0625rem 0.0625rem rgb(4 24 48 / 0.4)) drop-shadow(0.125rem 0.375rem 0.3125rem rgb(4 24 48 / 0.4));
+  color: var(--pen);
+  font-family: Tangan, 'Klee One', 'UD Digi Kyokasho N-R', 'YuKyokasho', KaiTi, 'Kaiti SC', STKaiti, cursive;
+  font-size: 1rem;
+  line-height: var(--row);
+  translate: var(--x, 0) var(--y, 0);
+  rotate: 1.2deg;
+  pointer-events: auto;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Kertasnya: garis, tepi yang menguning, lalu kusutnya dikalikan dengan warnanya. */
+.note::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--rule) calc(var(--row) - 1px) var(--row)) 0 calc(var(--head) - 0.1875rem) / 100% auto no-repeat,
+    url('../images/foto/catatan.webp') center / cover,
+    var(--paper);
+  background-blend-mode: normal, multiply;
+  box-shadow: inset 0 0 1.75rem var(--aged);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--fold)), calc(100% - var(--fold)) 100%, 0 100%);
+}
+
+/* Ujung kertas yang terlipat ke depan. */
+.note::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--fold);
+  height: var(--fold);
+  background: linear-gradient(135deg, var(--back) 50%);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  filter: brightness(0.98);
+}
+
+.note[hidden] {
+  display: none;
+}
+
+.note[data-note='rencana'] {
+  --paper: #cfe9d2;
+  --back: #eefaee, #9cc8a3;
+  --rule: rgb(40 110 90 / 0.3);
+  --aged: rgb(96 116 30 / 0.3);
+  --pen: #183a34;
+
+  rotate: -1.4deg;
+}
+
+.note[data-top] {
+  z-index: 1;
+}
+
+.note[data-held] {
+  filter: drop-shadow(0 0.0625rem 0.125rem rgb(4 24 48 / 0.3)) drop-shadow(0.375rem 1rem 0.625rem rgb(4 24 48 / 0.35));
+  cursor: grabbing;
+}
+
+.note > :not(.note-bar) {
+  margin: 0 0.875rem;
+}
+
+.note-bar {
+  display: flex;
+  position: relative;
+  height: var(--head);
+}
+
+/* Paku payungnya. Ujungnya menancap di tengah atas kertasnya. */
+.note-bar::before {
+  content: '';
+  position: absolute;
+  bottom: 0.25rem;
+  left: calc(50% - 0.75rem);
+  width: 2.5rem;
+  height: 2.5rem;
+  background: url('../images/game/paku.webp') center / contain no-repeat;
+  filter: drop-shadow(0.25rem 0.25rem 0.125rem rgb(60 30 0 / 0.4));
+  pointer-events: none;
+}
+
+.note-bar button {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+}
+
+.note-grip {
+  flex: 1;
+  cursor: grab;
+}
+
+.note[data-held] .note-grip {
+  cursor: grabbing;
+}
+
+.note-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  opacity: 0.75;
+}
+
+.note-close:hover {
+  opacity: 1;
+}
+
+.note-close svg {
+  width: 0.625rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.note .note-hello {
+  font-size: 1.5rem;
+}
+
+.note .note-more {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #0a4f94;
+  font: inherit;
+  text-decoration: underline;
+  text-shadow: none;
+  text-underline-offset: 0.15em;
+}
+
+.note .note-more:hover {
+  color: #06315e;
+}
+
+.note :focus-visible {
+  outline: 2px solid #0a4a86;
+  outline-offset: -2px;
+}
+
+.note dt {
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.note dd {
+  margin: 0;
+}
+
+.is-dawning .note {
+  animation: stick 0.35s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+}
+
+.is-dawning .note + .note {
+  animation-delay: 0.7s;
+}
+
+@keyframes stick {
+  from {
+    opacity: 0;
+    scale: 1.12;
+  }
+}
+
 /* Bilah gadget: kaca setinggi desktop. */
 .sidebar {
   --scene: clamp(4.5rem, 22dvh - 6rem, 7.5rem);
@@ -2933,13 +3328,74 @@ body[data-busy] * {
   width: 100%;
 }
 
+/* Panah di kiri dan kanan jam: halaman gadget yang lain. */
+.gadget-arrow {
+  position: absolute;
+  top: 50%;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-top: -0.875rem;
+  padding: 0;
+  border: 1px solid #0b3a6b;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 80% 48% at 50% 20%, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.15) 90%, transparent),
+    radial-gradient(circle at 50% 110%, #6fe0ff, #1a74c8 52%, #0b4390);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.55),
+    0 0.125rem 0.25rem rgb(0 25 60 / 0.4);
+}
+
+.gadget-arrow[data-gadget-page='1'] {
+  left: 0;
+}
+
+.gadget-arrow[data-gadget-page='2'] {
+  right: 0;
+}
+
+.gadget-arrow:enabled:hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.8),
+    0 0 0.75rem #4fd0ff;
+}
+
+.gadget-arrow:disabled {
+  border-color: rgb(6 40 78 / 0.4);
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: none;
+}
+
+.gadget-arrow svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  margin: auto;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gadget-arrow:disabled svg {
+  stroke: rgb(255 255 255 / 0.55);
+}
+
+@media (min-width: 768px) {
+  .sidebar[data-page='1'] > [data-on='2'],
+  .sidebar[data-page='2'] > [data-on='1'] {
+    display: none;
+  }
+}
+
 /* Jam analog. Jam tulisan dan tanggalnya ada di taskbar, jadi di sini hanya untuk pembaca layar. */
 .clock {
   display: flex;
   position: relative;
-  flex: 2 1 4.5rem;
+  /* Mengikuti tinggi layarnya, bukan gadget di bawahnya, supaya jamnya diam saat halamannya diganti. */
+  flex: 0 1 clamp(4.5rem, 4.5rem + (100vh - 49rem) * 0.6, 6.75rem);
   min-height: 4.5rem;
-  max-height: 11rem;
 }
 
 /* Jarumnya bisa diputar. */
@@ -2978,7 +3434,7 @@ body[data-busy] * {
   scale: 1.05;
 }
 
-.clock [data-hand] {
+:is(.clock, .clock-big) [data-hand] {
   transform-origin: 80px 80px;
 }
 
@@ -3273,9 +3729,10 @@ body[data-busy] * {
 /* Bola selalu bundar dan sebesar ruang yang tersisa. */
 .globe-room {
   display: grid;
-  flex: 1 1 5.5rem;
+  /* Mengisi sisa ruangnya. Di bilah yang sesak bolanya mengecil, bukan terdorong ke kolom kedua. */
+  flex: 1 1 3.75rem;
   place-items: center;
-  min-height: 5.5rem;
+  min-height: 3.75rem;
   container-type: size;
 }
 
@@ -3331,6 +3788,218 @@ body[data-busy] * {
   }
 }
 
+/* Bulan di langit malam. Di ruang yang pendek wajahnya di samping tulisannya. */
+.gadget-moon {
+  flex: 3 1 7.5rem;
+  min-height: 7.5rem;
+  max-height: 24rem;
+  container-type: size;
+  background: linear-gradient(#050d24, #0c2350 62%, #1d4a86);
+}
+
+.moon-sky {
+  display: grid;
+  box-sizing: border-box;
+  grid-template: 'face text' minmax(0, 1fr) 'slide slide' auto / auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  height: 100%;
+  padding: 0.5rem 0.625rem 0.375rem;
+}
+
+.moon-face {
+  position: relative;
+  grid-area: face;
+  width: min(4.5rem, 30cqw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 1.5rem rgb(170 205 255 / 0.35);
+}
+
+.moon-face :is(img, canvas) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.moon-text {
+  grid-area: text;
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.gadget .moon-text strong {
+  font-size: 0.875rem;
+}
+
+.gadget-moon input[type='range'] {
+  grid-area: slide;
+  width: 100%;
+  margin: 0;
+}
+
+@container (min-height: 14.5rem) {
+  .moon-sky {
+    grid-template: 'face' minmax(0, 1fr) 'text' auto 'slide' auto / minmax(0, 1fr);
+    justify-items: center;
+    padding: 0.75rem 0.75rem 0.5rem;
+    background:
+      radial-gradient(circle at 12% 18%, #fff 0 0.5px, transparent 1.25px),
+      radial-gradient(circle at 88% 12%, #dcebff 0 0.75px, transparent 1.5px),
+      radial-gradient(circle at 93% 47%, #fff 0 0.5px, transparent 1.25px),
+      radial-gradient(circle at 5% 56%, #dcebff 0 0.75px, transparent 1.5px),
+      radial-gradient(circle at 27% 6%, #fff 0 0.5px, transparent 1px);
+  }
+
+  .moon-face {
+    width: min(11rem, 78cqw, 100cqh - 8.5rem);
+  }
+
+  .moon-text {
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+
+  .gadget .moon-text strong {
+    font-size: 1rem;
+  }
+}
+
+/* Puzzle geser: kepingnya sedikit menonjol seperti ubin plastik. */
+.gadget-puzzle {
+  flex: none;
+}
+
+.puzzle-board {
+  position: relative;
+  aspect-ratio: 1;
+  background: linear-gradient(#04172f, #0a2c55);
+  box-shadow: inset 0 0.125rem 0.5rem #000a1c;
+}
+
+.puzzle-board button {
+  position: absolute;
+  top: calc(var(--y) * 100% / 3);
+  left: calc(var(--x) * 100% / 3);
+  width: calc(100% / 3);
+  height: calc(100% / 3);
+  padding: 0;
+  border: 0;
+  border-radius: 0.1875rem;
+  background: var(--picture) calc(var(--u) * 50%) calc(var(--v) * 50%) / 300%;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.4),
+    inset 0 0.125rem 0.125rem rgb(255 255 255 / 0.45),
+    inset 0 -0.125rem 0.1875rem rgb(0 14 40 / 0.55);
+  transition: top 0.14s ease-out, left 0.14s ease-out, opacity 0.4s, box-shadow 0.4s;
+}
+
+.puzzle-board button:hover {
+  filter: brightness(1.12);
+}
+
+.puzzle-board button:focus-visible {
+  z-index: 1;
+  outline: 2px solid #fff;
+  outline-offset: -3px;
+}
+
+.puzzle-board .is-blank {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gadget-puzzle[data-done] .puzzle-board button {
+  border-radius: 0;
+  opacity: 1;
+  box-shadow: none;
+}
+
+/* Gambar jadinya di atas kepingnya. */
+.puzzle-board::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--picture) center / cover;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+/* Sudah utuh: tidak ada lagi yang perlu diintip, dan nama tempatnya perlu ruang. */
+.gadget-puzzle[data-done] [data-puzzle-peek] {
+  display: none;
+}
+
+.gadget-puzzle[data-peek] .puzzle-board::after {
+  opacity: 1;
+}
+
+.puzzle-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.3125rem 0.375rem 0 0.625rem;
+}
+
+.puzzle-bar p {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.gadget .puzzle-bar strong {
+  font-size: 0.8125rem;
+}
+
+.puzzle-bar span {
+  font-size: 0.75rem;
+}
+
+.puzzle-bar button {
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+  background: none;
+  box-shadow: none;
+}
+
+.puzzle-bar button:is(:hover, [aria-pressed='true']) {
+  border-color: rgb(190 235 255 / 0.65);
+  background: linear-gradient(rgb(200 238 255 / 0.32), rgb(120 200 255 / 0.12) 50%, rgb(90 185 255 / 0.28));
+}
+
+.puzzle-bar button:focus-visible {
+  outline: 2px solid #fff;
+}
+
+.puzzle-bar svg {
+  display: block;
+  width: 1rem;
+  margin: auto;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.puzzle-credit {
+  padding: 0.125rem 0.625rem 0.3125rem;
+  color: #d3e6f7;
+  font-size: 0.6875rem;
+}
+
+.puzzle-credit a {
+  color: inherit;
+}
+
 /* Laptop pendek: ramalannya disimpan, supaya keempat gadgetnya tetap ada. */
 @media (min-width: 768px) and (max-height: 49rem) {
   .forecast {
@@ -3347,7 +4016,7 @@ body[data-busy] * {
   }
 
   .clock {
-    flex-basis: 3.5rem;
+    flex-basis: clamp(3.5rem, 100vh - 36.375rem, 4.5rem);
     min-height: 3.5rem;
   }
 
@@ -3370,8 +4039,7 @@ body[data-busy] * {
   }
 
   .globe-room {
-    flex-basis: 4.75rem;
-    min-height: 4.75rem;
+    flex-basis: 3.75rem;
   }
 
   .gadget-works img {
@@ -3384,6 +4052,15 @@ body[data-busy] * {
   .gadget-map,
   .slide-text span {
     display: none;
+  }
+
+  /* Panah halamannya ikut hilang bersama jamnya, jadi kembali ke halaman pertama. */
+  .sidebar > [data-on='2'] {
+    display: none;
+  }
+
+  .sidebar[data-page='2'] > :is(.gadget-weather, .gadget-works) {
+    display: block;
   }
 }
 
@@ -4500,8 +5177,15 @@ body[data-busy] * {
     overflow: visible;
   }
 
+  /* Selalu sebaris. Kalau tidak muat, deretannya digeser. */
   .photo-picks ul {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: none;
+    grid-auto-columns: minmax(3rem, 4.25rem);
+    grid-auto-flow: column;
+    /* Nama untuk pembaca layar ikut tergeser, tidak melebarkan jendelanya. */
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }
 
@@ -4693,6 +5377,84 @@ body[data-busy] * {
   box-shadow: 0 0.25rem 1rem rgb(0 14 40 / 0.6);
 }
 
+/* Benderanya utuh, apa pun bentuknya. */
+.guess-photo.is-flag {
+  width: min(24cqw, 17rem);
+  aspect-ratio: auto;
+  object-fit: contain;
+}
+
+.is-pick .guess-stage {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+/* Empat bendera di bawah petanya. */
+.guess-picks {
+  z-index: 1;
+  display: grid;
+  grid-area: 2 / 1 / 3 / -1;
+  grid-template-columns: repeat(4, minmax(0, 12rem));
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-top: 1px solid rgb(190 232 255 / 0.7);
+  background: linear-gradient(#3f8fd0, #1c5c9f 50%, #124a88);
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.5);
+}
+
+.guess-picks[hidden] {
+  display: none;
+}
+
+.guess-picks button {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.375rem 0.25rem;
+  border: 1px solid #0a3a66;
+  border-radius: 0.375rem;
+  background: linear-gradient(#fff, #e9f3fb 48%, #cfe2f1 50%, #e8f4fc);
+  color: #0b2f55;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.guess-picks button:enabled:is(:hover, :focus-visible) {
+  box-shadow: 0 0 0 2px #fff, 0 0 1rem 0.25rem #8fe6ff;
+}
+
+.guess-picks img {
+  display: block;
+  width: 100%;
+  height: clamp(3.25rem, 17cqh, 7rem);
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px rgb(0 20 50 / 0.9));
+}
+
+.guess-picks span {
+  min-height: 1.25em;
+  overflow-wrap: anywhere;
+}
+
+.guess-picks .is-right {
+  background: linear-gradient(#d9f7bb, #9fdc5e 48%, #7fc93a 50%, #b4ea7c);
+  color: #0c2c00;
+  font-weight: 600;
+}
+
+.guess-picks .is-wrong {
+  background: linear-gradient(#ffe1d8, #ffb39f 48%, #f8927a 50%, #ffc6b5);
+  color: #5c0f00;
+}
+
+.guess-picks .is-out {
+  opacity: 0.35;
+}
+
+.is-pick .guess-map {
+  cursor: default;
+}
+
 .guess-frame {
   position: relative;
   grid-column: 2;
@@ -4745,8 +5507,17 @@ body[data-busy] * {
   display: none;
 }
 
+/* Negara yang ditanyakan atau yang benar. */
+.guess-map .guess-land {
+  fill: rgb(255 214 0 / 0.62);
+  stroke: #fff;
+  stroke-width: 1;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
 /* Jejak pesawatnya. */
-.guess-map path {
+.guess-map [data-guess-line] {
   fill: none;
   stroke: #fff;
   stroke-width: 3;
@@ -5118,9 +5889,9 @@ body[data-busy] * {
 
 .guess-menu ul {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
-  width: min(56rem, 100%);
+  width: min(54rem, 100%);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -5136,7 +5907,7 @@ body[data-busy] * {
   padding: 0.4375rem 0.4375rem 0.625rem;
   border: 1px solid rgb(200 238 255 / 0.75);
   border-radius: 0.5rem;
-  background: linear-gradient(rgb(120 190 238 / 0.92), rgb(34 104 170 / 0.92) 60%, rgb(12 60 118 / 0.95));
+  background: linear-gradient(rgb(120 190 238 / 0.92), rgb(30 96 160 / 0.94) 36%, rgb(12 60 118 / 0.95));
   box-shadow:
     inset 0 1px rgb(255 255 255 / 0.7),
     0 0.25rem 0.875rem rgb(0 10 34 / 0.6);
@@ -5155,7 +5926,9 @@ body[data-busy] * {
 .guess-menu button > img {
   display: block;
   width: 100%;
-  height: auto;
+  /* Setinggi yang membuat semua barisnya muat sekali lihat. */
+  height: clamp(3rem, 16cqh, 11rem);
+  object-fit: cover;
   margin-bottom: 0.375rem;
   border-radius: 0.25rem;
   box-shadow: 0 0 0 1px rgb(0 26 64 / 0.7);
@@ -5270,8 +6043,11 @@ body[data-busy] * {
 
   .guess-menu ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    /* Selebar yang membuat kedua barisnya muat sekali lihat. */
-    width: min(100%, max(17rem, (100cqh - 15rem) / 0.625));
+    width: min(100%, 34rem);
+  }
+
+  .guess-menu button > img {
+    height: clamp(2.5rem, 100cqh / 12, 7rem);
   }
 
   .guess-ask {
@@ -5331,9 +6107,27 @@ body[data-busy] * {
   .guess-stage:not(:has(.guess-photo:not([hidden]))) .guess-frame {
     grid-row: 1 / -1;
   }
+
+  .guess-photo.is-flag {
+    width: min(100cqw - 1.5rem, 13rem);
+  }
+
+  .is-pick .guess-stage:not(:has(.guess-photo:not([hidden]))) .guess-frame {
+    grid-row: 1;
+  }
+
+  .guess-picks {
+    grid-template-columns: repeat(2, minmax(0, 12rem));
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+
+  .guess-picks img {
+    height: clamp(3.25rem, 13cqh, 6.5rem);
+  }
 }
 
-/* Pendek: empat pilihannya sebaris, gambarnya lebih rendah. */
+/* Pendek: semua pilihannya sebaris, gambarnya lebih rendah. */
 @container game (max-height: 27rem) {
   .guess-menu {
     gap: 0.375rem;
@@ -5345,14 +6139,46 @@ body[data-busy] * {
   }
 
   .guess-menu ul {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 0.5rem;
     width: 100%;
   }
 
   .guess-menu button > img {
-    height: clamp(2.5rem, 100cqh - 9.5rem, 6rem);
-    object-fit: cover;
+    height: clamp(2.5rem, 100cqh - 11rem, 6rem);
+  }
+
+  /* Benderanya di samping petanya. */
+  .is-pick .guess-stage {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+
+  .is-pick .guess-frame {
+    grid-column: 1;
+  }
+
+  .guess-picks {
+    grid-area: 1 / 2;
+    grid-template-columns: repeat(2, 7.5rem);
+    align-content: center;
+    gap: 0.375rem;
+    padding: 0.375rem;
+    border-top: 0;
+    border-left: 1px solid rgb(190 232 255 / 0.7);
+  }
+
+  .guess-picks button {
+    gap: 0;
+    padding: 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .guess-picks img {
+    height: clamp(2.25rem, 50cqh - 5.5rem, 6rem);
+  }
+
+  .guess-menu strong {
+    font-size: 0.875rem;
   }
 
   .guess-menu button > span:not(.guess-record) {
@@ -5651,6 +6477,8 @@ body[data-dragging] * {
 .desktop[data-latar='air'] { background-image: url('../images/foto/air.webp'); }
 
 @media (max-width: 767px) {
+  .welcome.is-plain::after,
+  .is-dawning.is-elsewhere .desktop::before,
   .skies > :first-child { background-image: url('../images/foto/rumput-hp.webp'); }
   .skies > :nth-child(2) { background-image: url('../images/foto/senja-hp.webp'); }
   .skies > :nth-child(3) { background-image: url('../images/foto/malam-hp.webp'); }
@@ -5659,7 +6487,11 @@ body[data-dragging] * {
   .desktop[data-latar='aurora'] { background-image: url('../images/foto/aurora-hp.webp'); }
 
   .wallpapers {
-    padding: 0.25rem 0 1rem;
+    padding: 0.875rem 0.625rem 1rem;
+  }
+
+  .wallpapers p {
+    margin-inline: 0.5rem;
   }
 
   .wallpapers ul {
@@ -7183,14 +8015,38 @@ figure {
   background: rgb(0 28 66 / 0.32);
 }
 
-.start-side .blue-button {
+.start-side .power-buttons {
   align-self: flex-end;
   flex: none;
   margin-top: auto;
 }
 
+.start-side .power-buttons svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.start-side .power-buttons button {
+  padding-inline: 0.5rem;
+}
+
+.start-side .power-buttons .shut-down {
+  padding-inline: 0.875rem;
+}
+
+.start-side .shut-down svg {
+  display: none;
+}
+
 .start-menu .start-side :focus-visible {
   outline-color: #fff;
+}
+
+/* Laptop pendek: barisnya dirapatkan, supaya tombol di dasarnya tetap masuk. */
+@media (min-width: 768px) and (max-height: 44rem) {
+  .start-side li :is(a, button) {
+    line-height: 1.3;
+  }
 }
 
 /* Layar pendek: foto dan perkenalan mengalah, kedua kolom bisa digulir. */
@@ -8649,24 +9505,13 @@ body:not([data-stage]) {
     border-radius: 0;
   }
 
-  .title-bar {
-    flex-wrap: wrap;
-    align-items: flex-start;
-    padding: 0 0 0.375rem 0.5rem;
-  }
-
-  /* Baris sendiri di bawah alamat, hanya di jendela yang berisi karya. */
+  /* Baris sendiri di bawah judulnya, hanya di folder karyanya. */
   .window .search-box {
     display: none;
   }
 
-  [data-window='unggulan'] .search-box,
   [data-window='proyek'] .search-box {
     display: flex;
-    flex: 1 0 calc(100% - 0.5rem);
-    order: 1;
-    height: 2.25rem;
-    margin-right: 0.5rem;
     font-size: 1rem;
   }
 
@@ -8691,102 +9536,9 @@ body:not([data-stage]) {
     padding: 0.25rem 0.625rem;
   }
 
-  /* Desktop HP sudah punya ikonnya, dan bilah ini tidak muat menampilkannya utuh. */
+  /* Layar utama HP sudah punya ikonnya, dan bilah ini tidak muat menampilkannya utuh. */
   .commands .wide-only {
     display: none;
-  }
-
-  /* Desktop HP muat delapan ikon yang letaknya tetap. Tempat Sampah tetap ada di menu Start. */
-  :is(.icons, .context-menu) .wide-only {
-    display: none;
-  }
-
-  .start-others .narrow-only {
-    display: list-item;
-  }
-
-  .covers {
-    --titles: 4.25rem;
-    --widest: 86cqw;
-    --mirror: 4rem;
-  }
-
-  .covers:has(li:nth-child(2):last-child) {
-    --widest: 76cqw;
-  }
-
-  /*
-   * Bilah alamat browser memotong tinggi layar HP. Panggungnya selalu cukup tinggi untuk gambar
-   * selebar 86%. Sisa tingginya untuk rincian, dan yang tidak muat digulir.
-   */
-  [data-window='unggulan'] .window-body {
-    --stage: calc(86vw * 9 / 16 + 8.75rem);
-
-    grid-template-rows: max-content var(--stage) minmax(max-content, 1fr);
-    overflow: hidden auto;
-  }
-
-  .player-tabs {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-  }
-
-  .cover-titles {
-    grid-auto-columns: minmax(0, 1fr);
-    justify-content: stretch;
-  }
-
-  .cover-titles button {
-    padding-inline: 0.25rem;
-    font-size: 0.9375rem;
-  }
-
-  .cover-details > div {
-    flex-wrap: wrap;
-    align-content: flex-start;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.625rem 0.75rem;
-  }
-
-  .cover-details > div > div {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .cover-details .figures {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-  }
-
-  .cover-details .figures li:nth-child(odd) {
-    border-left: 0;
-    box-shadow: none;
-  }
-
-  /* Tujuan dan alat sudah jelas dari isinya. Namanya tinggal untuk pembaca layar. */
-  .cover-details dl {
-    display: block;
-  }
-
-  .cover-details dt {
-    position: absolute;
-    overflow: hidden;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
-  }
-
-  .cover-details dd + dt + dd {
-    margin-top: 0.25rem;
-    color: #3d5d76;
-  }
-
-  .cover-details img {
-    width: 3rem;
-    height: 3rem;
   }
 
   .hero-bar .languages {
@@ -8818,262 +9570,6 @@ body:not([data-stage]) {
 
   .exhibit + .exhibit {
     margin-top: 3rem;
-  }
-
-  .window-nav,
-  .address {
-    margin-top: 0.375rem;
-  }
-
-  .address {
-    height: 2.25rem;
-  }
-
-  .crumb,
-  .address img,
-  .tray-clock,
-  .taskbar .show-desktop,
-  .tasks button:not([data-running]),
-  .start-side .photo-frame,
-  .start-side p {
-    display: none;
-  }
-
-  .window-buttons {
-    position: static;
-  }
-
-  .start-menu {
-    display: block;
-    overflow: auto;
-    max-height: calc(100% - var(--taskbar) - 1rem);
-  }
-
-  .start-side {
-    padding: 0.5rem 0 0;
-  }
-
-  .start-left .search-box {
-    order: 0;
-  }
-
-  .start-side .languages a {
-    padding-block: 0.25rem;
-    font-size: 0.9375rem;
-  }
-
-  .window-buttons [data-window-action='maximize'] {
-    display: none;
-  }
-
-  .window-buttons button,
-  .window-buttons button:last-child {
-    width: 3rem;
-    height: 2.25rem;
-  }
-
-  .desktop {
-    background-image: url('../images/foto/rumput-hp.webp');
-  }
-
-  /* Dari atas: jam dan cuaca, ikon, karya, lalu bola dunia. */
-  .surface {
-    /* Jamnya di depan pemandangan, tetapi tetap di belakang jendela. */
-    isolation: isolate;
-    display: grid;
-    position: absolute;
-    grid-template:
-      'sky' max-content
-      'icons' max-content
-      'works' max-content
-      'map' max-content / minmax(0, 1fr);
-    align-content: start;
-    gap: 0.75rem;
-    overflow: hidden auto;
-    inset: 0 0 var(--taskbar);
-    padding: 0.75rem;
-    scrollbar-width: none;
-  }
-
-  .sidebar {
-    --scene: 6.75rem;
-    --line: 3.5rem;
-
-    display: contents;
-  }
-
-  /* Jam dan cuaca menjadi satu: jamnya berdiri di depan pemandangan, waktu dan suhunya di kaca di bawahnya. */
-  .clock,
-  .gadget-weather {
-    grid-area: sky;
-  }
-
-  .clock {
-    --face: 6rem;
-
-    z-index: 1;
-    align-self: start;
-    align-items: end;
-    gap: 0.75rem;
-    max-height: none;
-    height: calc(var(--scene) + var(--line));
-    padding: 0 0.75rem 0.25rem;
-    pointer-events: none;
-  }
-
-  .clock-wheel {
-    flex: none;
-    order: -1;
-    width: var(--face);
-    height: var(--face);
-    margin: 0;
-    pointer-events: auto;
-  }
-
-  .clock p {
-    display: grid;
-    position: static;
-    align-content: center;
-    width: auto;
-    height: calc(var(--line) - 0.5rem);
-    color: #fff;
-    font-size: 0.875rem;
-    line-height: 1.3;
-    clip-path: none;
-  }
-
-  .clock time {
-    font-size: 1.5rem;
-    font-weight: 300;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
-  }
-
-  .weather-line {
-    display: block;
-    padding: 0 0.875rem 0.375rem;
-  }
-
-  .degree,
-  .degree:empty {
-    display: block;
-    height: var(--line);
-    font-size: 2.125rem;
-    line-height: var(--line);
-    text-align: right;
-  }
-
-  .weather-line p:last-child {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0 1rem;
-  }
-
-  .gadget-works,
-  .gadget-map {
-    font-size: 0.875rem;
-  }
-
-  .gadget-works {
-    grid-area: works;
-  }
-
-  .slide-buttons {
-    top: 0.625rem;
-    right: 0.625rem;
-    gap: 0.5rem;
-  }
-
-  .slide-buttons button {
-    width: 2.25rem;
-    height: 2.25rem;
-  }
-
-  .slide-text {
-    padding: 0.5rem 0.875rem 0.625rem;
-  }
-
-  .gadget .slide-text strong {
-    font-size: 1rem;
-  }
-
-  .gadget-map {
-    display: grid;
-    grid-area: map;
-    grid-template-columns: 7.5rem minmax(0, 1fr);
-    align-items: center;
-    gap: 0.75rem;
-    max-height: none;
-    padding: 0.75rem;
-    text-align: left;
-  }
-
-  .globe-room {
-    height: 7.5rem;
-  }
-
-  .icons,
-  .icons[data-size] {
-    --icon: 3.25rem;
-
-    display: grid;
-    grid-area: icons;
-    grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr));
-    gap: 0.25rem 0;
-    height: auto;
-    margin: 0 -0.375rem;
-    padding: 0;
-  }
-
-  .icons :is(button, a) {
-    padding-inline: 0;
-    font-size: 0.8125rem;
-  }
-
-  .icons .label {
-    padding-inline: 0.125rem;
-  }
-
-}
-
-@media (max-width: 23rem), (min-width: 560px) and (max-width: 767px) {
-  .clock {
-    --face: 5rem;
-
-    gap: 0.5rem;
-  }
-
-  .clock p {
-    font-size: 0.8125rem;
-  }
-
-  .degree,
-  .degree:empty {
-    font-size: 1.75rem;
-  }
-}
-
-/* HP miring dan jendela yang lebih lebar: ikon di kiri, gadgetnya di kanan. */
-@media (min-width: 560px) and (max-width: 767px) {
-  .surface {
-    grid-template:
-      'icons sky' max-content
-      'icons works' max-content
-      'icons map' max-content / minmax(0, 1fr) 19rem;
-  }
-
-  /* Tinggi kotaknya mengikuti gadget di sebelahnya, tetapi barisnya tidak ikut melar. */
-  .icons {
-    align-content: start;
-  }
-}
-
-/* HP tegak. Di HP miring gambar tegaknya hanya tampak bagian yang terang. */
-@media (max-width: 767px) and (max-aspect-ratio: 11/10) {
-  .screen-night {
-    background-image: url('../images/foto/malam-hp.webp');
   }
 }
 
@@ -9111,18 +9607,9 @@ body:not([data-stage]) {
   }
 }
 
-/* HP miring yang sempit: pencarian muat di baris judul. */
-@media (min-width: 560px) and (max-width: 767px) and (max-height: 30rem) {
-  .title-bar .search-box {
-    flex: 0 1 13.25rem;
-    order: 0;
-    margin: 0.375rem 0 0;
-  }
-}
-
 /* Setelah semua efek di atas: pengunjung yang mengurangi gerakan tidak melihat animasi. */
 @media (prefers-reduced-motion: reduce) {
-  body:is([data-stage='boot'], [data-stage='shutdown']) .power,
+  body:is([data-stage='boot'], [data-stage='shutdown'], [data-stage='waking']) .power,
   .tube-text {
     display: none;
   }
@@ -9186,3 +9673,5 @@ body:not([data-stage]) {
     grid-column: 1 / -1;
   }
 }
+
+/* HP sempit: tombol di pojoknya merapat, supaya nama jendela yang dipakai tetap utuh. */

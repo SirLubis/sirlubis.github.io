@@ -17,11 +17,15 @@ export interface Note {
   rise?: number;
   /** Untuk desis: makin besar makin sempit, sampai terdengar seperti siulan. */
   narrow?: number;
+  /** Nada kedua yang menggetarkan nada ini, seperti di kartu suara lama: `ratio` kali tingginya, sekuat `depth`, lalu hilang selama `fade` detik. */
+  fm?: { ratio: number; depth: number; fade: number };
+  /** Nada di atas sekian Hz diredam, dan terbuka sampai `to` selagi nadanya mengembang. */
+  soft?: { from: number; to: number };
 }
 
 /** Disusun dari nada di file ini. */
 export type Tune =
-  | 'power' | 'boot' | 'login' | 'click' | 'back' | 'shutdown' | 'lamp' | 'clock' | 'right' | 'wrong'
+  | 'power' | 'boot' | 'login' | 'click' | 'back' | 'shutdown' | 'sleep' | 'wake' | 'lamp' | 'clock' | 'right' | 'wrong'
   | 'dip' | 'curtain' | 'degauss' | 'mouse' | 'aurora' | 'gear' | 'plane' | 'medal' | 'ring' | 'quake';
 
 const bell = (at: number, pitch: number, length: number, loudness = 0.4): Note[] => [
@@ -56,11 +60,27 @@ const hiss = (at: number, length: number, pitch: number, slideTo: number, loudne
   wave: 'hiss',
 });
 
-/** Nada yang mengembang pelan, dua suara yang sedikit berbeda supaya terasa lebar. */
-const pad = (at: number, pitch: number, length: number, loudness: number, rise: number): Note[] => [
-  { at, pitch: pitch * 0.9975, length, wave: 'triangle', loudness, rise },
-  { at, pitch: pitch * 1.0035, length, wave: 'sine', loudness: loudness * 0.8, rise },
+/** Piano listrik dan lonceng dari kartu suara tahun 90-an: satu nada menggetarkan nada lain. */
+const keys = (at: number, pitch: number, length: number, loudness = 0.34): Note[] => [
+  { at, pitch, length, wave: 'sine', loudness, fm: { ratio: 1, depth: 1.1, fade: length * 0.45 } },
+  { at, pitch: pitch * 1.004, length: length * 0.8, wave: 'sine', loudness: loudness * 0.45, fm: { ratio: 14, depth: 0.32, fade: 0.16 } },
 ];
+const chime = (at: number, pitch: number, length: number, loudness: number): Note[] => [
+  { at, pitch, length, wave: 'sine', loudness, fm: { ratio: 3.5, depth: 1.7, fade: length * 0.6 } },
+];
+
+/** Alat gesek tiruan yang mengembang: tiga gigi gergaji yang sedikit sumbang, diredam seperti pita kaset. */
+const strings = (at: number, pitch: number, length: number, loudness: number, rise: number): Note[] =>
+  [0.9945, 1, 1.0055].map((off) => ({ at, pitch: pitch * off, length, wave: 'sawtooth', loudness: loudness / 2, rise, soft: { from: 420, to: 2100 } }));
+
+/** Gema yang sama dua kali, makin pelan. */
+const echo = (notes: Note[], apart: number): Note[] => [
+  ...notes,
+  ...[1, 2].flatMap((turn) => notes.map((note) => ({ ...note, at: note.at + apart * turn, loudness: note.loudness * 0.3 ** turn }))),
+];
+
+/** Kepala disket yang mencari jalurnya: dengung pendek dari motornya. */
+const seek = (at: number, pitch: number, length: number): Note => ({ at, pitch, length, wave: 'square', loudness: 0.2, rise: 0.008, soft: { from: 700, to: 500 } });
 
 /** Saat penerbangan di atas Buminya mulai, dalam detik sejak tombol Power ditekan. */
 const FLY = FLIGHT_AT / 1000;
@@ -75,6 +95,8 @@ export const TUNES: Record<Tune, readonly Note[]> = {
   // Sakelar, relai di dalam casing, tabung monitornya yang menyambar, lalu kipas dan hard disk yang mulai berputar.
   power: [
     tick(0, 900, 0.5),
+    // Trafonya mendengung sebentar.
+    { at: 0.05, pitch: 100, length: 0.3, wave: 'sawtooth', loudness: 0.16, soft: { from: 900, to: 300 } },
     tick(0.05, 260, 0.6),
     { at: 0.2, pitch: 64, slideTo: 47, length: 0.42, wave: 'sine', loudness: 0.95 },
     hiss(0.2, 0.5, 5200, 7600, 0.16, 0.004, 0.6),
@@ -83,35 +105,37 @@ export const TUNES: Record<Tune, readonly Note[]> = {
     { at: 0.12, pitch: 296, slideTo: 744, length: 1.7, wave: 'sine', loudness: 0.035, rise: 0.8 },
   ],
   boot: [
-    // Bip tanda siap, lalu hard disk membaca.
-    { at: 0.6, pitch: 988, length: 0.14, wave: 'square', loudness: 0.12 },
-    ...[0.86, 0.92, 1, 1.07, 1.13, 1.2, 1.26, 1.45, 1.5, 1.57].map((at, i) => tick(at, i % 2 ? 320 : 240, 0.24)),
-    // Terbang: angin yang lewat, dan nada rendah di bawahnya.
-    hiss(FLY - 0.1, 2.5, 240, 1500, 0.34, 0.75, 0.55),
-    hiss(FLY + 0.2, 2.2, 900, 240, 0.2, 0.9, 0.7),
-    { at: FLY, pitch: 49, length: 3.6, wave: 'sine', loudness: 0.55, rise: 0.8 },
-    ...pad(FLY + 0.05, 146.83, 3.4, 0.17, 0.8),
-    ...pad(FLY + 0.25, 196, 3.3, 0.14, 0.9),
-    ...pad(FLY + 0.55, 293.66, 3.2, 0.11, 0.8),
-    // Tulisannya terkumpul: satu nada kaca tiap beberapa huruf, makin rapat.
-    ...RISING.flatMap((pitch, i) => glass(GATHER + (FORMED - GATHER) * (i / RISING.length) ** 0.8, pitch, 0.9, 0.13)),
-    // Utuh dan berkilau.
-    ...bell(FORMED, 392, 2.6, 0.3),
-    ...bell(FORMED + 0.02, 587.33, 2.6, 0.24),
-    ...glass(FORMED + 0.05, 1174.66, 2.8, 0.2),
-    ...glass(FORMED + 0.16, 1479.98, 2.6, 0.15),
-    ...glass(FORMED + 0.27, 2349.32, 2.4, 0.09),
-    hiss(FORMED, 1.5, 6200, 9000, 0.05, 0.12, 1.4),
+    // Bip dari pengeras suara kecil di casingnya, disket yang dibaca, lalu hard disk.
+    { at: 0.6, pitch: 1000, length: 0.16, wave: 'square', loudness: 0.12, rise: 0.002 },
+    seek(0.8, 82, 0.1),
+    seek(0.93, 82, 0.1),
+    seek(1.06, 123, 0.17),
+    ...[0.86, 0.92, 1, 1.07, 1.13, 1.2, 1.26, 1.45, 1.5, 1.57].map((at, i) => tick(at, i % 2 ? 320 : 240, 0.2)),
+    // Terbang: angin yang lewat, dan akor yang mengembang di bawahnya.
+    hiss(FLY - 0.1, 2.5, 240, 1500, 0.26, 0.75, 0.55),
+    { at: FLY, pitch: 49, length: 3.6, wave: 'sine', loudness: 0.5, rise: 0.8 },
+    ...strings(FLY + 0.05, 98, 3.6, 0.2, 1.1),
+    ...strings(FLY + 0.15, 196, 3.5, 0.16, 1.2),
+    ...strings(FLY + 0.3, 293.66, 3.4, 0.13, 1.2),
+    ...strings(FLY + 0.6, 440, 3.1, 0.08, 1),
+    // Tulisannya terkumpul: satu denting tiap beberapa huruf, makin rapat.
+    ...RISING.flatMap((pitch, i) => chime(GATHER + (FORMED - GATHER) * (i / RISING.length) ** 0.8, pitch, 0.7, 0.1)),
+    // Utuh: akor piano listrik yang dipetik dari bawah.
+    ...[196, 293.66, 392, 493.88, 587.33, 880].flatMap((pitch, i) => keys(FORMED + i * 0.035, pitch, 2.6, 0.2)),
+    ...chime(FORMED + 0.24, 1174.66, 2.6, 0.12),
+    ...strings(FORMED, 587.33, 2.6, 0.08, 0.3),
   ],
   // Akor naik: G, D, A, B. Dua nada terakhir berbunyi saat mataharinya sudah di atas cakrawala.
   login: [
-    ...bell(0, 392, 1.6),
-    ...bell(0.14, 587.33, 1.5),
-    ...bell(0.28, 880, 1.4),
-    ...bell(0.46, 987.77, 1.6),
-    ...pad(0.3, 196, 2.8, 0.12, 0.9),
-    ...bell(1.35, 783.99, 1.8),
-    ...bell(1.5, 1174.66, 1.9),
+    ...echo([...keys(0, 392, 1.7), ...keys(0.14, 587.33, 1.6), ...keys(0.28, 880, 1.5), ...keys(0.46, 987.77, 1.7)], 0.31),
+    ...strings(0.1, 98, 3.4, 0.2, 0.8),
+    ...strings(0.2, 196, 3.3, 0.18, 0.9),
+    ...strings(0.35, 293.66, 3.2, 0.15, 0.9),
+    ...strings(0.55, 493.88, 3, 0.1, 0.9),
+    ...keys(1.35, 783.99, 1.9),
+    ...keys(1.5, 1174.66, 2),
+    ...chime(1.5, 1174.66, 2, 0.12),
+    ...chime(1.66, 1760, 1.8, 0.06),
   ],
   click: [tick(0, 1400)],
   // Kembali: klik yang turun, dengan hembusan pendek seperti lembaran yang dibalik.
@@ -131,10 +155,33 @@ export const TUNES: Record<Tune, readonly Note[]> = {
   quake: [hiss(0, 1.5, 60, 130, 0.5, 0.2, 0.9), { at: 0, pitch: 46, slideTo: 33, length: 1.4, wave: 'triangle', loudness: 0.5 }],
   // Akor yang sama, turun, lalu kipasnya melambat.
   shutdown: [
-    ...bell(0, 987.77, 0.9),
-    ...bell(0.2, 587.33, 1),
-    ...bell(0.42, 392, 1.3),
+    ...keys(0, 987.77, 1),
+    ...keys(0.2, 587.33, 1.1),
+    ...keys(0.42, 392, 1.5),
+    ...strings(0, 196, 1.9, 0.16, 0.15),
+    ...strings(0, 293.66, 1.7, 0.12, 0.15),
     hiss(0.3, 1.8, 420, 130, 0.26, 0.05, 0.9),
+  ],
+  // Tidur: dua nada turun, tabungnya padam, lalu kipasnya melambat sampai diam.
+  sleep: [
+    ...keys(0, 587.33, 1.1, 0.28),
+    ...keys(0.24, 392, 1.6, 0.28),
+    ...strings(0, 196, 1.5, 0.12, 0.2),
+    tick(1.55, 420, 0.4),
+    hiss(1.55, 0.18, 6200, 1800, 0.1, 0.004, 0.6),
+    hiss(0.3, 2.1, 380, 110, 0.2, 0.05, 0.9),
+  ],
+  // Bangun: relai dan tabungnya menyambar, hard disk berputar, lalu dua nada yang sama naik lagi.
+  wake: [
+    tick(0, 700, 0.5),
+    tick(0.05, 260, 0.5),
+    { at: 0.12, pitch: 64, slideTo: 47, length: 0.36, wave: 'sine', loudness: 0.7 },
+    hiss(0.12, 0.4, 5200, 7600, 0.12, 0.004, 0.6),
+    hiss(0.1, 1.7, 170, 420, 0.24, 0.5, 0.9),
+    ...[0.34, 0.41, 0.5, 0.56].map((at, i) => tick(at, i % 2 ? 320 : 240, 0.16)),
+    ...keys(0.8, 392, 1.4, 0.26),
+    ...keys(1.02, 587.33, 1.7, 0.28),
+    ...strings(0.8, 196, 1.7, 0.12, 0.4),
   ],
   // Kainnya bergeser, dan kaitnya berbunyi kecil-kecil di rel.
   /** Ikan yang menembus kaca monitornya: percikan kecil, lalu setetes. */
