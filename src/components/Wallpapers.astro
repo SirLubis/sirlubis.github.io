@@ -11,6 +11,7 @@ import siang from '../images/foto/rumput.webp';
 import senjaTall from '../images/foto/senja-hp.webp';
 import senja from '../images/foto/senja.webp';
 import type { Locale } from '../lib/i18n';
+import { PHONE_QUERY } from '../lib/screens';
 
 interface Props {
   lang: Locale;
@@ -50,7 +51,7 @@ const tall = Object.fromEntries(
             aria-pressed={name === 'siang' ? 'true' : 'false'}
           >
             <picture>
-              <source media="(max-width: 767px)" srcset={tall[name]} width="352" height="563" />
+              <source media={PHONE_QUERY} srcset={tall[name]} width="352" height="563" />
               <Image src={choices[name][0]} width={400} height={250} quality={68} alt="" loading="lazy" />
             </picture>
             <span>{ui[`wallpaper.${name}`]}</span>

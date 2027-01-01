@@ -3201,7 +3201,7 @@
   flex: none;
 }
 
-@media (min-width: 768px) {
+@media (--laptop) {
   @container window (max-width: 40rem) {
     .window-body {
       grid-template:

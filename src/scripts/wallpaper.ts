@@ -1,3 +1,4 @@
+import { onPhone } from './on-phone';
 import { readItem, saveItem } from './storage';
 
 const KEY = 'latar';
@@ -37,7 +38,7 @@ export function setupWallpaper(desktop: HTMLElement, store: Storage | null) {
       // Diganti setelah gambarnya siap, supaya desktopnya tidak sempat kosong.
       const [wide, tall] = button.dataset.backdrops!.split(' ');
       const photo = new Image();
-      photo.src = window.matchMedia('(max-width: 767px)').matches ? tall! : wide!;
+      photo.src = onPhone.matches ? tall! : wide!;
       await photo.decode().catch(() => undefined);
       if (latest === name) choose(name);
     });

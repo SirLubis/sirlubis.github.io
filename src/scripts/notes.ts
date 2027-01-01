@@ -1,4 +1,5 @@
 import { APART, keepInside, stack, type Spot } from '../lib/notes';
+import { onPhone } from './on-phone';
 import { readItem, saveItem } from './storage';
 
 const KEY = 'catatan-tempel';
@@ -37,7 +38,7 @@ export function setupNotes(
 ) {
   const layer = desktop.querySelector<HTMLElement>('[data-notes]')!;
   const notes = new Map([...layer.querySelectorAll<HTMLElement>('[data-note]')].map((note) => [note.dataset.note!, note]));
-  const phone = window.matchMedia('(max-width: 767px)');
+  const phone = onPhone;
   const saved = read(store);
   let spots: Record<string, Spot> = {};
   /** Dipanggil dari menu: tampil juga di layar yang tidak punya ruang kosong untuknya. */

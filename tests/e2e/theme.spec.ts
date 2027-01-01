@@ -3,7 +3,7 @@ import { LOCALES } from '../../src/lib/i18n';
 import { enter, launch, leave } from './enter';
 import { roomReady } from './room';
 
-const SCREENS = [
+const SCREENS: { name: string; width: number; height: number; touch?: boolean }[] = [
   { name: 'laptop', width: 1366, height: 768 },
   { name: 'HP', width: 375, height: 667 },
 ];
@@ -275,11 +275,11 @@ for (const { name, ...viewport } of [...SCREENS, { name: 'HP miring', width: 667
   });
 }
 
-for (const { name, ...viewport } of SCREENS) {
+for (const { name, touch = false, ...viewport } of [...SCREENS, { name: 'HP miring', width: 844, height: 390, touch: true }]) {
   test.describe(`kontras teks di ${name}`, () => {
-    test.use({ viewport, contextOptions: { reducedMotion: 'reduce' } });
+    test.use({ viewport, hasTouch: touch, isMobile: touch, contextOptions: { reducedMotion: 'reduce' } });
 
-    if (name === 'HP') {
+    if (name !== 'laptop') {
       test('layar utama, menu bola bumi, dan semua aplikasinya', async ({ page }) => {
         await goToDesktop(page);
         expect(await lowContrast(page), 'halaman pertama').toEqual([]);
@@ -310,7 +310,7 @@ for (const { name, ...viewport } of SCREENS) {
       });
     }
 
-    if (name !== 'HP') test('desktop, jendela, dan menu Start', async ({ page }) => {
+    if (name === 'laptop') test('desktop, jendela, dan menu Start', async ({ page }) => {
       test.setTimeout(90_000);
       await goToDesktop(page);
       await page.keyboard.press('Escape');
@@ -361,7 +361,7 @@ for (const { name, ...viewport } of SCREENS) {
         await page.waitForLoadState('networkidle');
         expect(await lowContrast(page), photo).toEqual([]);
       }
-      if (name === 'HP') return;
+      if (name !== 'laptop') return;
       await page.mouse.click(560, 200, { button: 'right' });
       expect(await lowContrast(page), 'menu klik kanan').toEqual([]);
     });

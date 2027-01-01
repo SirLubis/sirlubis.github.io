@@ -11,6 +11,8 @@ const GAP = 12;
 const MIN_ROOM = 600;
 /** Lebar kolom Tempat Sampah di sebelah bilah gadget. */
 const TRASH_ROOM = 108;
+/** Tinggi jendela paling sedikit di tablet tegak, dalam rem, supaya jam dan catatannya layak diberi tempat di atasnya. */
+const TALL_ROOM = 40;
 const ALL = { query: '', kind: null };
 /** Sedekat apa kursornya dari tepi layar sampai jendelanya menempel. */
 const SNAP = 6;
@@ -47,6 +49,7 @@ export function createWindowManager(
   /** Diberi tahu setiap kali jendela terdepannya berganti. */
   let watcher: ((active: WindowId | null) => void) | undefined;
 
+  const touch = window.matchMedia('(pointer: coarse)');
   const viewport = () => ({ width: window.innerWidth, height: window.innerHeight });
   /** Ruang jendela: seluruh layar di atas bilah tugas. */
   const room = () => ({ width: layer?.clientWidth ?? window.innerWidth, height: layer?.clientHeight ?? window.innerHeight });
@@ -127,10 +130,21 @@ export function createWindowManager(
     const whole = { ...area };
 
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // Tablet tegak: jendelanya menutupi bilah gadget, jadi dibuka di antara baris jam dan catatan di atas, dan Tempat Sampah di bawah.
+    if (sidebar?.offsetLeft && area.right > sidebar.offsetLeft && touch.matches) {
+      const row = [...root.querySelectorAll<HTMLElement>('.sidebar .clock, [data-note]')].filter((item) => item.offsetHeight && item.offsetTop < 3 * rem);
+      const top = Math.max(0, ...row.map((item) => box(item)!.bottom)) + rem;
+      if (area.bottom - top >= TALL_ROOM * rem) {
+        area.top = top;
+        const trash = box(root.querySelector('[data-icon="sampah"]:not([hidden])'));
+        if (trash && trash.top > area.bottom - 8 * rem) area.bottom = trash.top - GAP;
+      }
+    }
+    const below = area.top > whole.top;
     const [roomX, roomY] = [area.right - area.left, area.bottom - area.top];
     const size = {
       width: Math.min(roomX, Math.max(57 * rem, roomX * 0.8)),
-      height: Math.min(roomY, Math.max(40 * rem, roomY * 0.86)),
+      height: Math.min(roomY, Math.max(40 * rem, roomY * (below ? 1 : 0.86))),
     };
     // Catatan tempel dan Tempat Sampahnya tetap terlihat, selama jendelanya masih cukup lebar.
     const beside = { left: area.left, right: Math.min(notesLeft() - GAP, area.right - TRASH_ROOM) };

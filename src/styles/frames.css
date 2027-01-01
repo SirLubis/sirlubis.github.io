@@ -1352,6 +1352,39 @@ button.crumb[aria-expanded='true']::after {
   }
 }
 
+/* Jendela di tablet: keenam tabnya muat di sebelah kotak pencarian. */
+@media (--laptop) and (pointer: coarse) {
+  @container window (min-width: 40.01rem) and (max-width: 46rem) {
+    .player-tabs {
+      gap: 0.125rem;
+      padding-inline: 0.25rem;
+    }
+
+    .player-tabs .nav-pane {
+      mask-image: linear-gradient(90deg, #000 calc(100% - 0.5rem), transparent);
+    }
+
+    .player-tabs .nav-pane ul {
+      padding-right: 0.5rem;
+    }
+
+    .player-tabs .nav-pane button {
+      padding-inline: 0.3125rem;
+      font-size: 0.875rem;
+    }
+
+    /* Nama bagiannya paling panjang di kedua bahasa ini. */
+    .player-tabs:is(:lang(es), :lang(pt)) .nav-pane button {
+      padding-inline: 0.1875rem;
+      font-size: 0.8125rem;
+    }
+
+    .player-tabs:is(:lang(es), :lang(pt)) .search-box {
+      flex-basis: 6rem;
+    }
+  }
+}
+
 /* Jendela yang diperbesar: gambarnya ikut besar. */
 @container window (min-width: 64rem) {
   .files ul {
@@ -1434,7 +1467,7 @@ button.crumb[aria-expanded='true']::after {
   }
 }
 
-@media (min-width: 768px) {
+@media (--laptop) {
   @container window (min-width: 40.01rem) {
     /* Panel Kontrol: sisi kirinya kaca biru ke hijau, berisi daftar isi jendelanya dan kontak. */
     .window[data-frame='panel'] .window-body {
@@ -1519,7 +1552,7 @@ button.crumb[aria-expanded='true']::after {
   }
 }
 
-@media (max-width: 767px) {
+@media (--hp) {
   .caption {
     height: 2.625rem;
     margin-right: 0;

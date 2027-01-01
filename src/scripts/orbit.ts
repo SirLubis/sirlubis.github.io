@@ -1,5 +1,6 @@
 import { FLIGHT_AT, FLIGHT_MS, flight, LAND_MS, landing, type Orbit } from '../lib/orbit';
 import type { Stage } from '../lib/stage';
+import { onPhone } from './on-phone';
 import { createShaderSoon, NOISE, type Shader } from './shader';
 import { createTitle } from './title';
 
@@ -155,7 +156,7 @@ export function setupOrbit(boot: HTMLElement, login: HTMLElement, still: () => b
 
   async function load(): Promise<void> {
     const map = new Image();
-    const small = matchMedia('(max-width: 767px)').matches;
+    const small = onPhone.matches;
     map.src = (small ? tube.dataset.mapSmall : tube.dataset.map)!;
     const font = document.fonts.load('1em Judul', name.textContent!).catch(() => undefined);
     const [created] = await Promise.all([createShaderSoon(canvas, FRAGMENT), map.decode(), font]);

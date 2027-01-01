@@ -2983,7 +2983,7 @@ body[data-busy] * {
 }
 
 /* Kotak tiap ikon. Letaknya di kisi dihitung scripts/icons.ts, jadi ikonnya bisa diseret. */
-@media (min-width: 768px) {
+@media (--laptop) {
   .icons li {
     position: absolute;
     top: 0;
@@ -3382,7 +3382,7 @@ body[data-busy] * {
   stroke: rgb(255 255 255 / 0.55);
 }
 
-@media (min-width: 768px) {
+@media (--laptop) {
   .sidebar[data-page='1'] > [data-on='2'],
   .sidebar[data-page='2'] > [data-on='1'] {
     display: none;
@@ -4001,13 +4001,13 @@ body[data-busy] * {
 }
 
 /* Laptop pendek: ramalannya disimpan, supaya keempat gadgetnya tetap ada. */
-@media (min-width: 768px) and (max-height: 49rem) {
+@media (--laptop) and (max-height: 49rem) {
   .forecast {
     display: none;
   }
 }
 
-@media (min-width: 768px) and (max-height: 45rem) {
+@media (--laptop) and (max-height: 45rem) {
   .sidebar {
     --scene: 4rem;
 
@@ -4047,7 +4047,7 @@ body[data-busy] * {
   }
 }
 
-@media (min-width: 768px) and (max-height: 35rem) {
+@media (--laptop) and (max-height: 35rem) {
   .clock,
   .gadget-map,
   .slide-text span {
@@ -4064,7 +4064,7 @@ body[data-busy] * {
   }
 }
 
-@media (min-width: 768px) and (max-height: 23rem) {
+@media (--laptop) and (max-height: 23rem) {
   .gadget-weather {
     display: none;
   }
@@ -5226,7 +5226,7 @@ body[data-busy] * {
   line-height: 1.35;
 }
 
-@media (max-width: 47.999rem) {
+@media (max-width: 47.999rem), (--hp) {
   .contact-sheet {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.875rem 0.625rem;
@@ -6476,7 +6476,7 @@ body[data-dragging] * {
 .desktop[data-latar='aurora'] { background-image: url('../images/foto/aurora.webp'); }
 .desktop[data-latar='air'] { background-image: url('../images/foto/air.webp'); }
 
-@media (max-width: 767px) {
+@media (--hp) {
   .welcome.is-plain::after,
   .is-dawning.is-elsewhere .desktop::before,
   .skies > :first-child { background-image: url('../images/foto/rumput-hp.webp'); }
@@ -6665,7 +6665,7 @@ body[data-dragging] * {
 }
 
 /* Laptop pendek: semua tombolnya muat tanpa digulir. */
-@media (min-width: 768px) and (max-height: 44rem) {
+@media (--laptop) and (max-height: 44rem) {
   .pool {
     padding-block: 0.875rem;
   }
@@ -8043,14 +8043,14 @@ figure {
 }
 
 /* Laptop pendek: barisnya dirapatkan, supaya tombol di dasarnya tetap masuk. */
-@media (min-width: 768px) and (max-height: 44rem) {
+@media (--laptop) and (max-height: 44rem) {
   .start-side li :is(a, button) {
     line-height: 1.3;
   }
 }
 
 /* Layar pendek: foto dan perkenalan mengalah, kedua kolom bisa digulir. */
-@media (min-width: 768px) and (max-height: 39.99rem) {
+@media (--laptop) and (max-height: 39.99rem) {
   .start-menu {
     max-height: calc(100% - var(--taskbar) - 0.5rem);
   }
@@ -9344,7 +9344,7 @@ body:not([data-stage]) {
 }
 
 /* HP: jendela selalu penuh, dan desktopnya satu halaman. Batasnya sama di window-manager.ts. */
-@media (max-width: 767px) {
+@media (--hp) {
   .window {
     inset: 0 !important;
     width: auto;
@@ -9450,7 +9450,7 @@ body:not([data-stage]) {
   }
 }
 
-@media (min-width: 768px) and (max-height: 30rem) {
+@media (--laptop) and (max-height: 30rem) {
   .title-bar {
     padding-top: 1.625rem;
   }

@@ -2,6 +2,7 @@ import {
   anchor, arrange, drop, flow, gridFor, leftBlock, neighbour,
   type Anchor, type Arrow, type Layout,
 } from '../lib/icons';
+import { onPhone } from './on-phone';
 import { readItem, saveItem } from './storage';
 
 const KEY = 'ikon';
@@ -52,7 +53,7 @@ export function setupIcons(desktop: HTMLElement, { store, still, play }: Options
   const list = desktop.querySelector<HTMLElement>('.icons')!;
   const sidebar = desktop.querySelector<HTMLElement>('.sidebar');
   const status = desktop.querySelector<HTMLElement>('[data-icon-status]');
-  const phone = window.matchMedia('(max-width: 767px)');
+  const phone = onPhone;
   const items = new Map([...list.querySelectorAll<HTMLElement>('[data-icon]')].map((item) => [item.dataset.icon!, item]));
   const ids = [...items.keys()];
   const groups = ['bagian', 'aplikasi'].map((name) => ids.filter((id) => items.get(id)!.dataset.group === name));

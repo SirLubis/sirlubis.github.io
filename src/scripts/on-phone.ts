@@ -1,2 +1,4 @@
-/** Layar HP: susunannya sendiri, di src/styles/phone.css. Batasnya sama di semua berkas gaya. */
-export const onPhone = window.matchMedia('(max-width: 767px)');
+import { PHONE_QUERY } from '../lib/screens';
+
+/** Layar HP, tegak atau miring: susunannya sendiri, di src/styles/phone.css. */
+export const onPhone = window.matchMedia(PHONE_QUERY);

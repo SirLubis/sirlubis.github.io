@@ -370,11 +370,11 @@ test.describe('aplikasi', () => {
     await expect(desktop(page)).not.toHaveAttribute('data-app');
   });
 
-  test('HP diputar selagi aplikasinya terbuka: tetap terbuka, tegak maupun miring', async ({ page }) => {
+  test('HP diputar selagi aplikasinya terbuka: tetap terbuka, di layar lebar maupun tegak', async ({ page }) => {
     await goHome(page);
     await icon(page, 'galeri').click();
     await expect(win(page, 'galeri')).toBeVisible();
-    await page.setViewportSize({ width: 844, height: 390 });
+    await page.setViewportSize({ width: 1024, height: 768 });
     await expect(win(page, 'galeri')).toBeVisible();
     await expect(page.locator('.taskbar')).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });

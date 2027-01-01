@@ -1,4 +1,5 @@
 import type { WindowId } from '../lib/content';
+import { onPhone } from './on-phone';
 
 const WIDTH = 240;
 /** Lama menunjuk sampai gambar kecilnya muncul. */
@@ -24,7 +25,7 @@ export function setupTaskPreview(desktop: HTMLElement, windows: Windows): void {
   const layer = desktop.querySelector<HTMLElement>('.windows');
   const corner = desktop.querySelector<HTMLElement>('.show-desktop');
   if (!tasks || !layer) return;
-  const phone = window.matchMedia('(max-width: 767px)');
+  const phone = onPhone;
 
   // Untuk mouse saja: tombol taskbar sudah menyebut nama jendelanya, dan semua ini juga ada di jendelanya sendiri.
   const preview = document.createElement('div');

@@ -1,4 +1,5 @@
 import { sunOver, type View } from '../lib/globe';
+import { onPhone } from './on-phone';
 
 export interface Globe {
   draw(view: View, time: Date): void;
@@ -70,7 +71,7 @@ const frame = () => new Promise((done) => requestAnimationFrame(done));
 /** Peta siang, peta lampu kota, dan Indonesia dari dekat. */
 function loadMaps(canvas: HTMLCanvasElement): Promise<TexImageSource[]> {
   const { texture = '', textureSmall = texture, lights = '', region = '' } = canvas.dataset;
-  const small = window.matchMedia('(max-width: 767px)').matches;
+  const small = onPhone.matches;
   return Promise.all([small ? textureSmall : texture, lights, region].map(load));
 }
 

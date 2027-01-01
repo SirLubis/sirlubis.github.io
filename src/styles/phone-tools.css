@@ -18,7 +18,7 @@
   display: none;
 }
 
-@media (max-width: 767px) {
+@media (--hp) {
   .window .for-phone {
     display: inline-flex;
   }
@@ -802,14 +802,14 @@
   }
 }
 
-@media (max-width: 767px) {
+@media (--hp) {
   .beat-board button {
     min-height: 0;
   }
 }
 
 /* Papan beat di layar tegak: ketukannya turun dari atas, delapan bunyi bersebelahan, jadi kotaknya cukup untuk jari. */
-@media (max-width: 767px) and (orientation: portrait) {
+@media (--hp) and (orientation: portrait) {
   .beat-board {
     grid-template-columns: repeat(8, minmax(0, 1fr));
     gap: 0.25rem;
@@ -830,7 +830,7 @@
   }
 }
 
-@media (max-width: 767px) and (max-height: 640px) {
+@media (--hp) and (max-height: 640px) {
   .player-keys .player-play {
     width: 4.25rem;
     height: 4.25rem;
@@ -916,7 +916,7 @@
 }
 
 /* HP miring: yang dilihat di kiri, tombolnya di kanan. */
-@media (max-width: 767px) and (max-height: 480px) and (orientation: landscape) {
+@media (--hp) and (max-height: 480px) and (orientation: landscape) {
   [data-window='musik'] .window-body {
     grid-template:
       'metro aurora bars songs beat' auto
@@ -1014,7 +1014,7 @@
 }
 
 /* Layar yang lebar: gambarnya tidak perlu digulir satu per satu. */
-@media (min-width: 560px) and (max-width: 767px) {
+@media (min-width: 560px) and (--hp) {
   .wallpapers ul {
     grid-template-columns: repeat(3, minmax(0, 11rem));
   }

@@ -172,7 +172,7 @@ test.describe('Galeri', () => {
     await open(page, 'galeri');
     const app = win(page, 'galeri');
     await app.locator('[data-photo-pick]').nth(2).click();
-    await page.setViewportSize({ width: 844, height: 390 });
+    await page.setViewportSize({ width: 1024, height: 768 });
     await expect(app.locator('[data-photo]:not([hidden])')).toHaveCount(1);
     await expect(app.locator('[data-photo]').nth(2)).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });

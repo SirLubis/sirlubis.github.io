@@ -76,6 +76,32 @@ test('semua tautan dan gambar internal ada filenya', () => {
   expect(broken).toEqual([]);
 });
 
+// Di versi contoh tabnya lebih banyak, jadi diperiksa di hasil yang terbit.
+for (const viewport of [{ width: 820, height: 1180 }, { width: 1180, height: 820 }]) {
+  test.describe(`tablet ${viewport.width}x${viewport.height}`, () => {
+    test.use({ viewport, hasTouch: true, isMobile: true, contextOptions: { reducedMotion: 'reduce' } });
+
+    test('semua tab Karya Unggulan terlihat utuh di tiap bahasa', async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.route(`${SITE}/**`, (route) => {
+        const file = published.get(decodeURIComponent(new URL(route.request().url()).pathname));
+        return file ? route.fulfill({ path: `${OUT}/${file}` }) : route.fulfill({ status: 404 });
+      });
+      await page.addInitScript(() => {
+        sessionStorage.setItem('desktop', '1');
+        sessionStorage.setItem('balloon', '1');
+      });
+      for (const lang of LOCALES) {
+        await page.goto(`${SITE}${BASE}${lang}/`);
+        const tabs = page.locator('[data-window="unggulan"] .player-tabs .nav-pane');
+        await expect(tabs).toBeVisible();
+        const cut = await tabs.evaluate((pane) => pane.querySelector('li:last-child')!.getBoundingClientRect().right - pane.getBoundingClientRect().right);
+        expect(cut, lang).toBeLessThanOrEqual(0.5);
+      }
+    });
+  });
+}
+
 test('tidak ada data pribadi, contoh, atau draf yang ikut terbit', () => {
   // Judul karya yang masih draf, contoh, atau menunggu izin kelompok.
   const hidden = ['projects', 'gallery'].flatMap((folder) =>
