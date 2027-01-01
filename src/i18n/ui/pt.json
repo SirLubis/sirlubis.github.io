@@ -561,5 +561,8 @@
   "contact.write": "Enviar e-mail",
   "contact.open": "Abrir {name}",
   "contact.copy": "Copiar endereço",
-  "contact.copied": "Copiado"
+  "contact.copied": "Copiado",
+  "missing.title": "Página não encontrada",
+  "missing.text": "Este endereço não existe neste site. Pode ter sido digitado errado, ou a página mudou de lugar.",
+  "missing.desktop": "Abrir a área de trabalho"
 }

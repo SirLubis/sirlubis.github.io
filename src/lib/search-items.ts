@@ -1,6 +1,7 @@
 import { UI } from '../i18n';
 import { CREATURES } from './aquarium';
 import { APPS, roleLine, type IconId, type Kind, type WindowId } from './content';
+import { byCategory, type Category } from './gallery';
 import { t, type Locale, type LocalizedText } from './i18n';
 import { TRACKS } from './music';
 
@@ -21,14 +22,14 @@ interface Contacts {
   experience?: readonly { organization: string; roles: readonly { title: LocalizedText; unit?: string }[] }[];
 }
 
-/** Satu baris di menu Start: sebuah bagian portofolio atau sebuah karya. */
+/** Satu baris di menu Start: sebuah bagian portofolio, sebuah karya, atau sebuah gambar di Galeri. */
 export interface SearchItem {
   title: string;
   /** Keterangan satu baris. Boleh kosong. */
   note: string;
   /** Semua teks yang ikut dicari. */
   keywords: string;
-  open: { section: WindowId } | { project: string };
+  open: { section: WindowId } | { project: string } | { photo: number };
 }
 
 /** Keterangan bagian utama di menu Start. Bagian lain cukup namanya. */
@@ -60,13 +61,14 @@ export function sectionNote(
   }
 }
 
-/** Semua yang bisa dicari di menu Start: bagian yang terisi, lalu semua karya. */
+/** Semua yang bisa dicari di menu Start: bagian yang terisi, semua karya, aplikasinya, lalu isi Galeri. */
 export function searchItems(
   site: {
     icons: readonly IconId[];
     projects: readonly Work[];
     featured: readonly Pick<Work, 'title'>[];
     profile: Contacts;
+    gallery?: readonly { title: LocalizedText; note?: LocalizedText; category: Category }[];
   },
   lang: Locale,
 ): SearchItem[] {
@@ -104,5 +106,12 @@ export function searchItems(
       }[app];
       return { title, note, keywords: [title, note, ui['apps.title'], ...more].join('\n'), open: { section: app } };
     }),
+    // Nomornya sama dengan urutan gambarnya di jendela Galeri.
+    ...byCategory(site.gallery ?? [])
+      .flatMap(({ items }) => items)
+      .map(({ title, note, category }, photo) => {
+        const [name, kind] = [t(title, lang), ui[`gallery.${category}`]];
+        return { title: name, note: kind, keywords: [name, kind, note ? t(note, lang) : ''].join('\n'), open: { photo } };
+      }),
   ];
 }

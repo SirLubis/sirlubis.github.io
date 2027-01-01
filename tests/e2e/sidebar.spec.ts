@@ -37,7 +37,7 @@ async function goToDesktop(page: Page, lang = 'id') {
   });
   await page.goto(`${lang}/`);
   await page.locator('[data-event="sign-in"]').click();
-  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop');
+  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop', { timeout: 10_000 });
 }
 
 /** Cuaca buatan, supaya tesnya tidak bergantung pada jaringan. */

@@ -44,8 +44,22 @@ describe('searchItems', () => {
   const find = (query: string) =>
     items.filter(({ keywords }) => matches(query, keywords)).map(({ title }) => title);
 
+  test('gambar di Galeri ditemukan dari judul dan jenisnya, sesuai urutan tampilnya', () => {
+    const gallery = [
+      { title: { id: 'Kartu Biro' }, category: 'desain' as const },
+      { title: { id: 'Peta Lereng', en: 'Slope Map' }, category: 'peta' as const },
+    ];
+    const found = searchItems({ ...site, gallery }, 'id').filter(({ open }) => 'photo' in open);
+    expect(found.map(({ title, open }) => [title, open])).toEqual([
+      ['Peta Lereng', { photo: 0 }],
+      ['Kartu Biro', { photo: 1 }],
+    ]);
+    expect(matches('kartu desain', found[1]!.keywords)).toBe(true);
+    expect(searchItems({ ...site, gallery }, 'en').some(({ title }) => title === 'Slope Map')).toBe(true);
+  });
+
   test('semua bagian, semua karya, lalu aplikasinya', () => {
-    expect(items.map(({ open }) => ('section' in open ? open.section : open.project))).toEqual([
+    expect(items.map(({ open }) => ('section' in open ? open.section : 'project' in open ? open.project : open.photo))).toEqual([
       ...site.icons,
       'kost',
       'pdf',

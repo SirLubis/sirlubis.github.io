@@ -561,5 +561,8 @@
   "contact.write": "Send an email",
   "contact.open": "Open {name}",
   "contact.copy": "Copy address",
-  "contact.copied": "Copied"
+  "contact.copied": "Copied",
+  "missing.title": "Page not found",
+  "missing.text": "This address doesn’t exist on this website. It may be mistyped, or the page has moved.",
+  "missing.desktop": "Open the desktop"
 }

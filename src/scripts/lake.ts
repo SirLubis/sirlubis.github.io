@@ -1,4 +1,4 @@
-import { dawning, SHORE, viewOf } from '../lib/lake';
+import { dawning, viewOf } from '../lib/lake';
 import type { Box } from '../lib/paper';
 import { createRipples, type Ripples } from '../lib/ripples';
 import { WELCOME_MS, type Stage } from '../lib/stage';

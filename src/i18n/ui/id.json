@@ -561,5 +561,8 @@
   "contact.write": "Kirim email",
   "contact.open": "Buka {name}",
   "contact.copy": "Salin alamat",
-  "contact.copied": "Tersalin"
+  "contact.copied": "Tersalin",
+  "missing.title": "Halaman tidak ditemukan",
+  "missing.text": "Alamat ini tidak ada di website ini. Mungkin salah ketik, atau halamannya sudah dipindah.",
+  "missing.desktop": "Buka desktop"
 }

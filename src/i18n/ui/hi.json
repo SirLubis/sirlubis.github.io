@@ -561,5 +561,8 @@
   "contact.write": "ईमेल भेजें",
   "contact.open": "{name} खोलें",
   "contact.copy": "पता कॉपी करें",
-  "contact.copied": "कॉपी हो गया"
+  "contact.copied": "कॉपी हो गया",
+  "missing.title": "पेज नहीं मिला",
+  "missing.text": "यह पता इस वेबसाइट पर नहीं है। शायद टाइप करने में गलती हुई है, या पेज कहीं और चला गया है।",
+  "missing.desktop": "डेस्कटॉप खोलें"
 }

@@ -1,0 +1,219 @@
+---
+import Icon from '../components/Icon.astro';
+import { loadSite } from '../data';
+import { UI } from '../i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { htmlLang, localePath, LOCALES } from '../lib/i18n';
+
+const base = import.meta.env.BASE_URL;
+const { profile } = await loadSite();
+---
+
+{/* GitHub Pages memakai halaman ini untuk semua alamat yang tidak ada. Bahasanya dipilih di browser. */}
+<BaseLayout lang="en" title={`${UI.en['missing.title']} | ${profile.name}`} description={UI.en['missing.text']}>
+  <main class="missing">
+    {
+      LOCALES.map((lang) => (
+        <section
+          class="window"
+          lang={htmlLang(lang)}
+          aria-labelledby={`hilang-${lang}`}
+          data-missing={lang}
+          data-title={`${UI[lang]['missing.title']} | ${profile.name}`}
+          hidden={lang !== 'en'}
+        >
+          <header class="title-bar">
+            <p class="caption">{UI[lang]['site.title']}</p>
+            <div class="window-buttons">
+              <a href={localePath(base, lang)} aria-label={UI[lang]['window.close']}>
+                <span aria-hidden="true">&#215;</span>
+              </a>
+            </div>
+          </header>
+          <div class="missing-body">
+            <Icon name="tebak" size={64} />
+            <div>
+              <h1 id={`hilang-${lang}`}>{UI[lang]['missing.title']}</h1>
+              <p>{UI[lang]['missing.text']}</p>
+              <p class="missing-path" data-missing-path hidden />
+            </div>
+          </div>
+          <p class="missing-actions">
+            <a class="gel" href={localePath(base, lang)}>{UI[lang]['missing.desktop']}</a>
+            <a href={localePath(base, lang, 'ringkas/')}>{UI[lang]['compact.link']}</a>
+          </p>
+        </section>
+      ))
+    }
+  </main>
+</BaseLayout>
+
+<script>
+  import { LOCALES, pickLocale } from '../lib/i18n';
+  import { openStorage, readItem } from '../scripts/storage';
+
+  const path = location.pathname;
+  const first = path.slice(import.meta.env.BASE_URL.replace(/\/$/, '').length).split('/')[1];
+  // Bahasa di alamatnya didahulukan, lalu pilihan yang tersimpan, lalu bahasa browser.
+  const lang =
+    LOCALES.find((locale) => locale === first) ??
+    pickLocale(navigator.languages, readItem(openStorage('localStorage'), 'locale'));
+
+  for (const part of document.querySelectorAll<HTMLElement>('[data-missing]')) {
+    part.hidden = part.dataset.missing !== lang;
+    if (part.hidden) continue;
+    document.documentElement.lang = part.lang;
+    document.title = part.dataset.title!;
+    const shown = part.querySelector<HTMLElement>('[data-missing-path]')!;
+    try {
+      shown.textContent = decodeURIComponent(path);
+    } catch {
+      // Alamatnya memuat tanda % yang rusak: ditampilkan apa adanya.
+      shown.textContent = path;
+    }
+    shown.hidden = false;
+  }
+</script>
+
+<style>
+  .missing {
+    display: grid;
+    box-sizing: border-box;
+    min-height: 100dvh;
+    padding: 1.25rem;
+    place-items: center;
+    background: #3f8ad0 url('../images/foto/rumput.webp') center 30% / cover;
+  }
+
+  .window {
+    position: relative;
+    box-sizing: border-box;
+    width: min(100%, 34rem);
+    height: auto;
+    /* Bahasanya berganti seketika, tanpa jendela bahasa Inggris yang memudar. */
+    transition: none;
+  }
+
+  .window[hidden] {
+    display: none;
+  }
+
+  .title-bar {
+    padding: 0.5rem 0;
+  }
+
+  .caption {
+    margin: 0;
+    padding-left: 0.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .window-buttons a {
+    display: grid;
+    width: 3.375rem;
+    height: 1.5rem;
+    border: 1px solid var(--glass-edge);
+    border-top: 0;
+    border-radius: 0 0 0.3125rem 0.3125rem;
+    place-items: center;
+    background: linear-gradient(#cf6a52, #b03a23 12%, #a32a14 48%, #90200b 50%, #b54529);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.45);
+    color: #fff;
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  .window-buttons a:hover {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.6),
+      0 0 0.875rem #ff8a5c;
+  }
+
+  .missing-body {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    border: 1px solid #3f7097;
+    border-bottom: 0;
+    background: #fff;
+  }
+
+  .missing-body > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .missing-body :global(img) {
+    flex: none;
+    align-self: start;
+  }
+
+  h1 {
+    margin: 0 0 0.375rem;
+    color: #0b4a8f;
+    font-size: 1.375rem;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  .missing-body p {
+    margin: 0;
+  }
+
+  .missing-body .missing-path {
+    margin-top: 0.875rem;
+    padding: 0.25rem 0.625rem;
+    border: 1px solid #8fb3cf;
+    background: #f5fafe;
+    color: #2d4a63;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+
+  .missing-path[hidden] {
+    display: none;
+  }
+
+  .missing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin: 0;
+    padding: 0.875rem 1.5rem;
+    border: 1px solid #3f7097;
+    border-top-color: #cfdfeb;
+    background: #eef5fb;
+  }
+
+  .missing-actions a:not(.gel) {
+    padding-block: 0.5rem;
+  }
+
+  /* Di HP bilahnya sama dengan bilah aplikasinya. */
+  @media (max-width: 767px) {
+    .title-bar {
+      padding: 0.625rem 1.25rem;
+      background: linear-gradient(rgb(255 255 255 / 0.62) 1px, rgb(255 255 255 / 0.26) 1px, rgb(255 255 255 / 0.06) 49%, transparent 50%), linear-gradient(#2a7dc6, #0b4a8c 55%, #0f62ad);
+    }
+
+    .caption {
+      padding: 0;
+      color: #fff;
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .missing-body {
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1.25rem;
+    }
+
+    .missing-actions {
+      padding-inline: 1.25rem;
+    }
+  }
+</style>

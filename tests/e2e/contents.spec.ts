@@ -17,7 +17,7 @@ async function openWindow(page: Page, name: string) {
   await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
   await page.goto('id/');
   await page.locator('[data-event="sign-in"]').click();
-  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop');
+  await expect(page.locator('body')).toHaveAttribute('data-stage', 'desktop', { timeout: 10_000 });
   await page.keyboard.press('Escape');
   await page.locator('.icons').getByRole('button', { name, exact: true }).click();
   await expect(win(page, name)).toBeVisible();

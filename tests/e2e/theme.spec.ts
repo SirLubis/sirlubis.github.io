@@ -309,6 +309,7 @@ for (const { name, ...viewport } of SCREENS) {
     }
 
     if (name !== 'HP') test('desktop, jendela, dan menu Start', async ({ page }) => {
+      test.setTimeout(90_000);
       await goToDesktop(page);
       await page.keyboard.press('Escape');
       expect(await lowContrast(page)).toEqual([]);

@@ -3,7 +3,6 @@ import { asName, DEGAUSS_MS, KEYS, keyAt, sway, typed, type Key } from '../lib/d
 import type { Point } from '../lib/homography';
 import { following, type Saver } from '../lib/saver';
 import type { createSaver } from './saver';
-import type { SoundName } from './sound';
 
 /** Tulisan yang ditinggalkan hilang lagi setelah ini. */
 const FORGET_MS = 9000;
@@ -12,7 +11,6 @@ const SAVER_MS = 45_000;
 
 interface Options {
   still: () => boolean;
-  play: (name: SoundName) => void;
   /** Bunyi satu tuts. */
   strike: (key: string, way: 'down' | 'up') => void;
   /** Menyalakan komputernya. */
@@ -27,7 +25,7 @@ interface Options {
  * Komputer di foto mejanya ikut bekerja sebelum dinyalakan: mouse-nya memutar screensaver di monitornya, tutsnya bisa
  * ditekan, dan tombol kecil di monitornya menghilangkan belang layarnya.
  */
-export function setupDesk(room: HTMLElement, { still, play, strike, start, write, flicker }: Options) {
+export function setupDesk(room: HTMLElement, { still, strike, start, write, flicker }: Options) {
   const find = <T extends Element>(selector: string) => room.querySelector<T>(selector)!;
   const mouse = find<HTMLButtonElement>('.desk-mouse');
   const board = find<HTMLButtonElement>('.keyboard');

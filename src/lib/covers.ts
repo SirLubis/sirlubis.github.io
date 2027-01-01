@@ -47,7 +47,7 @@ const arrow = (x: number, y: number, s: number) =>
   dots(([[0, 0], [-0.86, 0], [-0.5, 0.36], [-1.5, 1.36], [-1.14, 1.72], [-0.14, 0.72], [0.22, 1.08], [0.22, -0.22], [0, -0.22]] as const).slice(0, 8).map(([a, b]) => [x + a * s, y + b * s] as const));
 const tower = (x: number, wide: number, tall: number, slope = 0) => dots([[x, 48], [x, 48 - tall], [x + wide, 48 - tall - slope], [x + wide, 48]]);
 const wave = (y: number, tall: number, shift: number) =>
-  `M-6 ${n(y)}${Array.from({ length: 4 }, (_, i) => `q${n(4 + shift)} ${n(-tall)} 8 0t8 0`).join('')}V54H-6z`;
+  `M-6 ${n(y)}${Array.from({ length: 4 }, () => `q${n(4 + shift)} ${n(-tall)} 8 0t8 0`).join('')}V54H-6z`;
 /** Not seperdelapan: kepala, tangkai, dan benderanya. */
 const note = (x: number, y: number, s: number) =>
   `M${n(x)} ${n(y)}c${n(-1.2 * s)} ${n(-0.5 * s)} ${n(-3 * s)} ${n(0.2 * s)} ${n(-3.2 * s)} ${n(1.7 * s)}c${n(-0.2 * s)} ${n(1.5 * s)} ${n(1.3 * s)} ${n(2.2 * s)} ${n(2.7 * s)} ${n(1.6 * s)}c${n(1 * s)} ${n(-0.4 * s)} ${n(1.6 * s)} ${n(-1.2 * s)} ${n(1.6 * s)} ${n(-2.4 * s)}v${n(-6.6 * s)}c${n(1.6 * s)} ${n(0.6 * s)} ${n(2.4 * s)} ${n(1.8 * s)} ${n(1.7 * s)} ${n(3.8 * s)}c${n(1.9 * s)} ${n(-2.8 * s)} ${n(0.7 * s)} ${n(-5 * s)} ${n(-1.7 * s)} ${n(-7 * s)}h${n(-1.1 * s)}z`;

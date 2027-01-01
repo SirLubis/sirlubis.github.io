@@ -561,5 +561,8 @@
   "contact.write": "发送邮件",
   "contact.open": "打开 {name}",
   "contact.copy": "复制地址",
-  "contact.copied": "已复制"
+  "contact.copied": "已复制",
+  "missing.title": "找不到页面",
+  "missing.text": "本网站没有这个地址。可能是输入有误，或页面已移动。",
+  "missing.desktop": "打开桌面"
 }

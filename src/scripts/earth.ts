@@ -422,6 +422,10 @@ export function setupEarth(frame: HTMLElement, still: () => boolean, hang: (url:
   }
 
   /** Nama tempat yang dipilih didahulukan. Nama lain yang akan menumpuknya tidak ditampilkan. */
+  const zoomBar = app.querySelector<HTMLElement>('.earth-zoom')!;
+  /** Pojok kanan atas yang ditempati tombol zoom. */
+  let corner: { left: number; bottom: number } | null = null;
+
   function drawPins(): void {
     const dots = pins.map((pin) => {
       const at = project(Number(pin.dataset.lat), Number(pin.dataset.lon), { ...view, zoom: 1 });
@@ -441,6 +445,8 @@ export function setupEarth(frame: HTMLElement, still: () => boolean, hang: (url:
         return (
           from > 0 &&
           to < width &&
+          // Tombol zoom di pojok kanan atas menutupi yang di baliknya.
+          !(corner && to > corner.left && y - 10 < corner.bottom) &&
           !names.some((name) => from < name.right && to > name.left && Math.abs(y - name.y) < 18) &&
           !dots.some((dot) => !dot.pin.hidden && dot.x > from && dot.x < to && Math.abs(y - dot.y) < 14)
         );
@@ -844,12 +850,16 @@ export function setupEarth(frame: HTMLElement, still: () => boolean, hang: (url:
     });
   }
 
-  new ResizeObserver(() => {
+  const sizes = new ResizeObserver(() => {
     [width, height] = [sky.clientWidth, sky.clientHeight];
+    const [box, frame] = [zoomBar.getBoundingClientRect(), sky.getBoundingClientRect()];
+    corner = box.width ? { left: box.left - frame.left, bottom: box.bottom - frame.top } : null;
     // Tanpa menunggu bingkai berikutnya, supaya tidak berkedip saat jendelanya ditarik.
     draw();
     quakes.draw(width, height, 0);
-  }).observe(sky);
+  });
+  // Tombol zoomnya baru tampil setelah bolanya siap.
+  for (const part of [sky, zoomBar]) sizes.observe(part);
   /** Dari Tebak Letak: langsung terbang ke tempat yang barusan ditebak. */
   const visitScene = () =>
     window.setTimeout(() => {

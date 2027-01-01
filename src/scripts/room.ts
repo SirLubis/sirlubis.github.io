@@ -345,7 +345,6 @@ export function setupRoom(still: () => boolean, play: (name: SoundName) => void,
   }, TURN_MS);
   const desk = setupDesk(room, {
     still,
-    play,
     strike: (key, way) => {
       const ring = () => {
         sound.unlock();

@@ -73,6 +73,13 @@ export function setupPhotos(viewer: HTMLElement, still: () => boolean): void {
     event.preventDefault();
     select(current + step);
   });
+  // Dari pencarian menu Start: jendelanya dibuka window-manager.ts, gambarnya dipilih di sini.
+  document.addEventListener('click', ({ target }) => {
+    const found = target instanceof Element && target.closest<HTMLElement>('[data-photo-open]');
+    if (!found) return;
+    mark(Number(found.dataset.photoOpen));
+    if (onPhone.matches) slide('auto');
+  });
   onSwipe(stage, (step) => !onPhone.matches && select(current + step));
 
   // Di HP gambarnya sampai ke belakang keterangannya, jadi fotonya sendiri perlu tahu setinggi apa.

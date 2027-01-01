@@ -561,5 +561,8 @@
   "contact.write": "メールを送る",
   "contact.open": "{name} を開く",
   "contact.copy": "アドレスをコピー",
-  "contact.copied": "コピーしました"
+  "contact.copied": "コピーしました",
+  "missing.title": "ページが見つかりません",
+  "missing.text": "このアドレスのページはありません。入力ミスか、ページが移動した可能性があります。",
+  "missing.desktop": "デスクトップを開く"
 }
