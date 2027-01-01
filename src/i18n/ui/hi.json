@@ -446,7 +446,6 @@
   "chart.route": "{minutes} मिनट, {climb} मी चढ़ाई",
   "chart.ac": "AC के साथ, माध्यिका {price}",
   "chart.noAc": "बिना AC, माध्यिका {price}",
-  "chart.minutes": "{minutes} मिनट",
   "chart.hiddenName": "रेखा 15 की असली गहराई और TIN व IDW के अनुमान की तुलना का ग्राफ़",
   "chart.seabedName": "तट की ओर से समुद्र तक तीन रेखाओं की गहराई का ग्राफ़",
   "chart.shore": "तट की ओर से दूरी (मी)",

@@ -446,7 +446,6 @@
   "chart.route": "{minutes} 分、上り {climb} m",
   "chart.ac": "エアコンあり、中央値 {price}",
   "chart.noAc": "エアコンなし、中央値 {price}",
-  "chart.minutes": "{minutes} 分",
   "chart.hiddenName": "測線 15 の実際の水深と TIN・IDW の推定値を比べたグラフ",
   "chart.seabedName": "岸側から沖へ向かう 3 本の測線の水深グラフ",
   "chart.shore": "岸側からの距離 (m)",

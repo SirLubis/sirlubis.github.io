@@ -51,13 +51,28 @@ test('tiap langkah kerja berdampingan dengan gambar buktinya', async ({ page }) 
   }
 });
 
-test('temuannya punya grafik yang digambar dari datanya', async ({ page }) => {
+test('grafik Kost For You dan Peta Batimetri dari Excel, dalam bahasa halamannya, dan angkanya di teks pengganti', async ({ page }) => {
+  for (const viewport of [{ width: 1440, height: 810 }, { width: 320, height: 568 }]) {
+    await page.setViewportSize(viewport);
+    for (const [path, names] of [
+      ['id/proyek/kost-for-you/', ['climb-id', 'price-id']],
+      ['hi/proyek/peta-batimetri/', ['hidden-hi', 'seabed-hi']],
+    ] as const) {
+      await page.goto(path);
+      const charts = page.locator('.findings .chart-sheet img');
+      await expect(charts).toHaveCount(2);
+      for (const [i, name] of names.entries()) {
+        await charts.nth(i).scrollIntoViewIfNeeded();
+        await expect(charts.nth(i)).toHaveAttribute('src', new RegExp(name));
+        await expect(charts.nth(i)).toHaveJSProperty('complete', true);
+        expect((await charts.nth(i).boundingBox())!.width).toBeLessThanOrEqual(viewport.width - 32);
+      }
+    }
+  }
   await page.goto('id/proyek/kost-for-you/');
-  const findings = page.locator('.findings li');
-  await expect(findings.locator('h3')).toHaveCount(2);
-  await expect(page.getByRole('img', { name: /Grafik ketinggian/ })).toBeVisible();
-  await expect(page.locator('.chart-line')).toHaveCount(2);
-  await expect(page.locator('.chart-dot')).toHaveCount(66);
+  await expect(page.locator('.findings h3')).toHaveCount(2);
+  await expect(page.getByRole('img', { name: /Grafik ketinggian.*23,8 menit, naik 94 m/ })).toBeVisible();
+  await expect(page.getByRole('img', { name: /Dengan AC, median Rp\s1,5 jt/ })).toBeVisible();
   // Karya tanpa temuan tidak menampilkan judulnya.
   await page.goto('id/proyek/laero-pdf/');
   await expect(page.getByRole('heading', { name: 'Yang ditemukan' })).toHaveCount(0);
@@ -70,12 +85,6 @@ test('Peta Batimetri: lima langkah berbukti, dua grafik, dan asal datanya disebu
     await expect(page.locator('.steps li')).toHaveCount(5);
     await expect(page.locator('.steps li img')).toHaveCount(5);
     await expect(page.getByRole('img', { name: /Grafik kedalaman/ })).toHaveCount(2);
-    await expect(page.locator('.chart-line')).toHaveCount(6);
-    // Garisnya tidak boleh keluar dari bidang grafiknya.
-    for (const line of await page.locator('.chart-line').all()) {
-      const points = (await line.getAttribute('points'))!.split(/[ ,]/).map(Number);
-      expect(points.every((part) => part >= 0 && part <= 100)).toBe(true);
-    }
     await expect(page.getByText('bukan hasil pengukuran saya di laut')).toBeVisible();
   }
 });

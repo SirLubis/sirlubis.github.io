@@ -194,10 +194,12 @@ for (const { name, ...viewport } of [...SCREENS, { name: 'HP miring', width: 667
     if (viewport.width <= 767) {
       test('layar kunci, saat malam dan selagi mataharinya terbit', async ({ page }) => {
         await page.addInitScript(() => sessionStorage.setItem('booted', '1'));
-        for (const lang of LOCALES) {
+        // Panjang tanggalnya menentukan awan mana yang ada di belakangnya, jadi harinya tetap: yang pendek dan yang panjang.
+        for (const [lang, date] of LOCALES.flatMap((lang) => [[lang, new Date(2027, 0, 2, 12, 38)], [lang, new Date(2027, 8, 29, 20, 38)]] as const)) {
+          await page.clock.setFixedTime(date);
           await page.goto(`${lang}/`, { waitUntil: 'networkidle' });
           await expect(page.locator('body')).toHaveAttribute('data-stage', 'login');
-          expect(await lowContrast(page), lang).toEqual([]);
+          expect(await lowContrast(page), `${lang}, ${date.toDateString()}`).toEqual([]);
         }
         await page.locator('#lock-language').click();
         expect(await lowContrast(page), 'daftar bahasa').toEqual([]);

@@ -446,7 +446,6 @@
   "chart.route": "{minutes} minutos, {climb} m de subida",
   "chart.ac": "Con aire acondicionado, mediana {price}",
   "chart.noAc": "Sin aire acondicionado, mediana {price}",
-  "chart.minutes": "{minutes} minutos",
   "chart.hiddenName": "Gráfico de la profundidad real en la línea 15 frente a las estimaciones de TIN e IDW",
   "chart.seabedName": "Gráfico de profundidad de tres líneas, del lado de la costa hacia el mar",
   "chart.shore": "Distancia desde el lado de la costa (m)",

@@ -1,7 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import data from '../content/temuan/kost-for-you.json';
+import homes from '../content/temuan/kost-for-you.json';
 import malls from '../content/temuan/mal-slawi.json';
 import flood from '../content/temuan/peta-banjir.json';
 import sea from '../content/temuan/peta-batimetri.json';
@@ -23,61 +23,18 @@ const median = (values: number[]) => {
   const sorted = [...values].sort((a, b) => a - b);
   return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.ceil((sorted.length - 1) / 2)]) / 2;
 };
-/** Letak sebuah nilai di antara dua batas, dalam persen. */
-const share = (value: number, [low, high]: number[]) => +(((value - low) / (high - low)) * 100).toFixed(2);
-
-const climb = {
-  name: ui['chart.climbName'],
-  across: ui['chart.distance'],
-  up: ui['chart.height'],
-  x: [0, 1650],
-  y: [110, 220],
-  xTicks: [0, 500, 1000, 1500].map((value) => [value, number.format(value)] as const),
-  yTicks: [120, 160, 200].map((value) => [value, number.format(value)] as const),
-  key: ([['steep', data.climb.steep], ['flat', data.climb.flat]] as const).map(([series, route]) => ({
-    series,
-    text: ui['chart.route'].replace('{minutes}', number.format(route.minutes)).replace('{climb}', number.format(route.climb)),
-  })),
+const { steep, flat } = homes.climb;
+const route = ({ minutes, climb }: typeof steep) =>
+  ui['chart.route'].replace('{minutes}', number.format(minutes)).replace('{climb}', number.format(climb));
+const rent = (ac: number) => money.format(median(homes.price.filter((home) => home[2] === ac).map((home) => home[1])));
+/** Nama garisnya dan kedalamannya, dari yang paling dangkal sampai yang paling dalam. */
+const depths = (text: string, points: number[][]) => {
+  const levels = points.map(([, level]) => level);
+  return `${text}: ${number.format(Math.min(...levels))}–${number.format(Math.max(...levels))}`;
 };
-const homes = data.price.map(([minutes, price, ac]) => ({ minutes, price, series: ac ? 'ac' : 'plain' }));
-const middle = (series: string) => median(homes.filter((home) => home.series === series).map((home) => home.price));
-const price = {
-  name: ui['chart.priceName'],
-  across: ui['chart.walk'],
-  up: ui['chart.price'],
-  x: [0, Math.ceil(Math.max(...homes.map(({ minutes }) => minutes)) / 5) * 5],
-  y: [0, 3_200_000],
-  xTicks: [0, 5, 10, 15, 20].map((value) => [value, number.format(value)] as const),
-  yTicks: [0, 1_000_000, 2_000_000, 3_000_000].map((value) => [value, money.format(value)] as const),
-  key: (['ac', 'plain'] as const).map((series) => ({
-    series,
-    middle: middle(series),
-    text: ui[series === 'ac' ? 'chart.ac' : 'chart.noAc'].replace('{price}', money.format(middle(series))),
-  })),
-};
-/** Penampang dasar laut: 0 m di atas, makin ke bawah makin dalam. */
-const profile = (name: string, y: number[], lines: { series: string; text: string; points: number[][] }[]) => ({
-  name,
-  across: ui['chart.shore'],
-  up: ui['chart.depth'],
-  x: [0, 302],
-  y,
-  xTicks: [0, 100, 200, 300].map((value) => [value, number.format(value)] as const),
-  yTicks: [0, 4, 8, 12].map((value) => [value, number.format(value)] as const),
-  key: lines,
-});
 const { line } = sea.hidden;
-const hidden = profile(ui['chart.hiddenName'], [13, 0], [
-  { series: 'real', text: ui['chart.real'], points: line.real },
-  { series: 'tin', text: ui['chart.tin'], points: line.tin },
-  { series: 'idw', text: ui['chart.idw'], points: line.idw },
-]);
-const seabed = profile(ui['chart.seabedName'], [14, 0], [
-  { series: 'slope', text: ui['chart.slope'], points: sea.seabed.slope },
-  { series: 'bank', text: ui['chart.bank'], points: sea.seabed.bank },
-  { series: 'channel', text: ui['chart.channel'], points: sea.seabed.channel },
-]);
-/** Grafik yang dibuat di Excel oleh scripts/peta-banjir.mjs dan scripts/mal-slawi.mjs, satu gambar untuk tiap bahasa. */
+const { slope, bank, channel } = sea.seabed;
+/** Semua grafiknya dibuat di Excel oleh scripts/grafik-karya.mjs, peta-banjir.mjs, dan mal-slawi.mjs, satu gambar untuk tiap bahasa. */
 const LEVELS = ['high', 'middle', 'low'] as const;
 type Row = { text: string; high: number; middle: number; low: number };
 const describe = (row: Row) =>
@@ -89,7 +46,23 @@ const MALLS = [
   ['Mutiara Heritage', heritage],
 ] as const;
 const REASONS = ['near', 'goods', 'cheap', 'comfort'] as const;
-const sheets: Partial<Record<Chart, { folder: string; name: string; rows: string[] }>> = {
+const sheets: Record<Chart, { folder: string; name: string; rows: string[] }> = {
+  climb: { folder: 'grafik-kos', name: ui['chart.climbName'], rows: [route(steep), route(flat)] },
+  price: {
+    folder: 'grafik-kos',
+    name: ui['chart.priceName'],
+    rows: [ui['chart.ac'].replace('{price}', rent(1)), ui['chart.noAc'].replace('{price}', rent(0))],
+  },
+  hidden: {
+    folder: 'grafik-batimetri',
+    name: `${ui['chart.hiddenName']}. ${ui['chart.depth']}`,
+    rows: [depths(ui['chart.real'], line.real), depths(ui['chart.tin'], line.tin), depths(ui['chart.idw'], line.idw)],
+  },
+  seabed: {
+    folder: 'grafik-batimetri',
+    name: `${ui['chart.seabedName']}. ${ui['chart.depth']}`,
+    rows: [depths(ui['chart.slope'], slope), depths(ui['chart.bank'], bank), depths(ui['chart.channel'], channel)],
+  },
   visitors: {
     folder: 'grafik-mal',
     name: ui['chart.visitorsName'],
@@ -122,63 +95,13 @@ const sheets: Partial<Record<Chart, { folder: string; name: string; rows: string
 };
 const sheet = sheets[chart];
 const files = import.meta.glob<{ default: ImageMetadata }>('../content/gambar/grafik-*/*.png', { eager: true });
-const plots: Partial<Record<Chart, typeof climb | typeof price | typeof hidden>> = { climb, price, hidden, seabed };
-const plot = plots[chart] ?? climb;
-const path = (points: number[][], { x, y } = plot) => points.map(([far, level]) => `${share(far, x)},${+(100 - share(level, y)).toFixed(2)}`).join(' ');
 ---
 
-{
-  sheet && (
-    <figure class="chart-sheet">
-      <Image
-        src={files[`../content/gambar/${sheet.folder}/${chart}-${lang}.png`].default}
-        alt={`${sheet.name}. ${sheet.rows.join('. ')}.`}
-        widths={[640, 1101]}
-        sizes="(max-width: 767px) 100vw, 550px"
-      />
-    </figure>
-  )
-}
-{/* Garis dan titiknya memakai persen, dan tulisannya HTML biasa, supaya tetap terbaca di layar sesempit apa pun. */}
-{!sheet && <figure class="chart">
-  <ul class="chart-key">
-    {plot.key.map(({ series, text }) => <li><i data-series={series} />{text}</li>)}
-  </ul>
-  <p class="chart-up">{plot.up}</p>
-  <div class="chart-plot" role="img" aria-label={plot.name}>
-    {plot.yTicks.map(([value, text]) => <span class="chart-y" style={`bottom:${share(value, plot.y)}%`}><b>{text}</b></span>)}
-    {
-      plot.xTicks
-        .filter(([value]) => value <= plot.x[1])
-        .map(([value, text]) => <span class="chart-x" style={`left:${share(value, plot.x)}%`}>{text}</span>)
-    }
-    {
-      chart === 'climb' ? (
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-          <polygon points={`0,100 ${path(data.climb.steep.path)} ${share(data.climb.steep.path.at(-1)![0], climb.x)},100`} />
-          <polyline class="chart-line" data-series="flat" points={path(data.climb.flat.path)} />
-          <polyline class="chart-line" data-series="steep" points={path(data.climb.steep.path)} />
-        </svg>
-      ) : chart !== 'price' ? (
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-          {(chart === 'hidden' ? hidden : seabed).key.map(({ series, points }) => <polyline class="chart-line" data-series={series} points={path(points)} />)}
-        </svg>
-      ) : (
-        <>
-          {price.key.map(({ series, middle }) => (
-            <span class="chart-middle" data-series={series} style={`bottom:${share(middle, price.y)}%`} />
-          ))}
-          {homes.map(({ minutes, price: cost, series }) => (
-            <i
-              class="chart-dot"
-              data-series={series}
-              style={`left:${share(minutes, price.x)}%;bottom:${share(cost, price.y)}%`}
-              title={`${money.format(cost)}, ${ui['chart.minutes'].replace('{minutes}', number.format(minutes))}`}
-            />
-          ))}
-        </>
-      )
-    }
-  </div>
-  <p class="chart-across">{plot.across}</p>
-</figure>}
+<figure class="chart-sheet">
+  <Image
+    src={files[`../content/gambar/${sheet.folder}/${chart}-${lang}.png`].default}
+    alt={`${sheet.name}. ${sheet.rows.join('. ')}.`}
+    widths={[640, 1101]}
+    sizes="(max-width: 767px) 100vw, 550px"
+  />
+</figure>

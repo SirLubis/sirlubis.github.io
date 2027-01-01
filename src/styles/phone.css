@@ -170,6 +170,7 @@
 
   .face-time span {
     display: block;
+    text-shadow: 0 0 0.1875rem rgb(0 24 70 / 0.6), 0 0 0.5rem rgb(0 24 70 / 0.5), 0 0.125rem 0.875rem rgb(0 24 70 / 0.55);
     margin-top: 0.25rem;
     font-size: 1.125rem;
     line-height: 1.45;

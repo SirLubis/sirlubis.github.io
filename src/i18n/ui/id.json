@@ -446,7 +446,6 @@
   "chart.route": "{minutes} menit, naik {climb} m",
   "chart.ac": "Dengan AC, median {price}",
   "chart.noAc": "Tanpa AC, median {price}",
-  "chart.minutes": "{minutes} menit",
   "chart.hiddenName": "Grafik kedalaman sebenarnya di lajur 15, dibandingkan dengan perkiraan TIN dan IDW",
   "chart.seabedName": "Grafik kedalaman tiga lajur, dari sisi pantai ke laut",
   "chart.shore": "Jarak dari sisi pantai (m)",

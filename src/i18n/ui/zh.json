@@ -446,7 +446,6 @@
   "chart.route": "{minutes} 分钟，上升 {climb} 米",
   "chart.ac": "有空调，中位数 {price}",
   "chart.noAc": "无空调，中位数 {price}",
-  "chart.minutes": "{minutes} 分钟",
   "chart.hiddenName": "第 15 号测线实测水深与 TIN、IDW 推算值的对比图",
   "chart.seabedName": "三条测线从岸侧到海中的水深图",
   "chart.shore": "距岸侧的距离（米）",
